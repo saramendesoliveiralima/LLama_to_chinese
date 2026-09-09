@@ -1,33 +1,62 @@
+"""Geração SWPC usando o Ollama local e validação da gramática SWPC."""
+
 import json
+import re
 import sqlite3
 import traceback
+from urllib.request import Request, urlopen
 from pathlib import Path
-import torch
-import xgrammar as xgr
-from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
 # Configurações iniciais
-MODEL_NAME = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
-BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = Path("assets/data/swpc_bnf_db.sqlite")
-OUT_GRAMMAR_PATH = Path("assets/grammar/swpc.bnf")
+MODEL_NAME = "llama3.1:8b"
+OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
+XGRAMMAR_REFERENCE = "https://arxiv.org/abs/2411.15100v3"
+BASE_DIR = Path(__file__).resolve().parents[2]
+DB_PATH = BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite"
+OUT_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc.bnf"
+CORE_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc_core.bnf"
 OUT_DIR = BASE_DIR / "outputs"
 OUT_FILE = OUT_DIR / "swpc_results.json"
 
-# Carregamento do Tokenizador, Modelo e Configuração
-print(f"Carregando o modelo: {MODEL_NAME}")
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_NAME, device_map="auto", torch_dtype="auto"
-)
-config = AutoConfig.from_pretrained(MODEL_NAME)
+def load_terminals_from_db(db_path: Path) -> list[str]:
+    """Retorna os terminais SWPC distintos, preservando a ordem do banco."""
+    if not db_path.exists():
+        raise FileNotFoundError(f"Banco de dados BNF não encontrado: {db_path}")
+
+    with sqlite3.connect(str(db_path)) as con:
+        rows = con.execute(
+            "SELECT component_char FROM swpc_code "
+            "WHERE component_char IS NOT NULL ORDER BY code_id"
+        ).fetchall()
+
+    terminals = list(dict.fromkeys(str(row[0]) for row in rows if str(row[0])))
+    if not terminals:
+        raise ValueError(f"Nenhum terminal SWPC encontrado em {db_path}")
+    return terminals
+
+
+def build_core_ebnf(terminals: list[str], out_path: Path) -> str:
+    """Gera as regras núcleo LR/TB/TMB e seus terminais para o XGrammar."""
+    quoted_terminals = " | ".join(
+        json.dumps(terminal, ensure_ascii=False) for terminal in terminals
+    )
+    grammar = "\n".join(
+        [
+            "root ::= expression",
+            "expression ::= lr | tb | tmb | terminal",
+            'lr ::= "LR(" expression "," expression ")"',
+            'tb ::= "TB(" expression "," expression ")"',
+            'tmb ::= "TMB(" expression "," expression "," expression ")"',
+            f"terminal ::= {quoted_terminals}",
+        ]
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(grammar + "\n", encoding="utf-8")
+    return grammar
 
 
 def build_ebnf_from_db(db_path: Path, out_path: Path) -> str:
     """Constrói uma gramática EBNF a partir do banco SQLite do SWPC."""
-    if not db_path.exists():
-        raise FileNotFoundError(f"Banco de dados BNF não encontrado: {db_path}")
-
     with sqlite3.connect(str(db_path)) as con:
         cur = con.cursor()
 
@@ -50,11 +79,7 @@ def build_ebnf_from_db(db_path: Path, out_path: Path) -> str:
         hanzi_map = {r[0]: r[1] for r in cur.fetchall()}
 
     def quote_tok(tok: str) -> str:
-        tok = str(tok)
-        if len(tok) > 0 and (not tok.isidentifier()):
-            tok = tok.replace('"', '\\"')
-            return f'"{tok}"'
-        return tok
+        return json.dumps(str(tok), ensure_ascii=False)
 
     def node_to_ebnf(node):
         if node is None:
@@ -146,116 +171,89 @@ def build_ebnf_from_db(db_path: Path, out_path: Path) -> str:
 # Gerenciamento da Gramática (DB vs Fallback)
 if DB_PATH.exists():
     print(f"Construindo EBNF a partir do DB: {DB_PATH}")
+    terminals = load_terminals_from_db(DB_PATH)
+    core_grammar = build_core_ebnf(terminals, CORE_GRAMMAR_PATH)
+    print(
+        f"Regras núcleo SWPC compiladas a partir de {len(terminals)} terminais: "
+        f"{CORE_GRAMMAR_PATH}"
+    )
     grammar = build_ebnf_from_db(DB_PATH, OUT_GRAMMAR_PATH)
     print(f"EBNF gerada salva em: {OUT_GRAMMAR_PATH}")
 else:
     grammar_path = BASE_DIR / "assets" / "grammar" / "grammar.ebnf"
     if not grammar_path.exists():
         raise FileNotFoundError(f"Gramática não encontrada em {grammar_path} nem no DB")
+    core_grammar = build_core_ebnf(
+        ["木", "目", "雨", "日", "口", "水"], CORE_GRAMMAR_PATH
+    )
     grammar = grammar_path.read_text(encoding="utf-8")
     OUT_GRAMMAR_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_GRAMMAR_PATH.write_text(grammar, encoding="utf-8")
     print(f"DB não encontrado; gramática de fallback copiada para: {OUT_GRAMMAR_PATH}")
 
-# Configuração do XGrammar Processor
-tokenizer_info = xgr.TokenizerInfo.from_huggingface(
-    tokenizer, vocab_size=config.vocab_size
-)
-compiler = xgr.GrammarCompiler(tokenizer_info)
+def validate_structure(value: str, terminals: set[str]) -> bool:
+    """Valida recursivamente uma expressão SWPC produzida pelo Ollama."""
+    value = value.strip()
+    if value in terminals:
+        return True
+    match = re.fullmatch(r"(LR|TB|TMB)\((.*)\)", value)
+    if not match:
+        return False
+    parts = []
+    depth = 0
+    start = 0
+    for index, char in enumerate(match.group(2)):
+        depth += char == "("
+        depth -= char == ")"
+        if char == "," and depth == 0:
+            parts.append(match.group(2)[start:index])
+            start = index + 1
+    parts.append(match.group(2)[start:])
+    expected = 3 if match.group(1) == "TMB" else 2
+    return len(parts) == expected and all(
+        validate_structure(part, terminals) for part in parts
+    )
 
-# Sanitize grammar to avoid xgrammar errors caused by malformed lines
-import re
 
-def sanitize_grammar(text: str) -> str:
-    """Normalize and filter grammar lines.
-
-    Keeps comment lines (starting with #) and rules with a valid LHS (alphanumeric + underscore)
-    and a non-empty RHS. Attempts to salvage rules with non-identifier LHS by replacing
-    invalid characters with underscores. Skips rules with empty RHS.
-    """
-    out_lines = []
-    for line in text.splitlines():
-        s = line.strip()
-        if not s:
-            continue
-        if s.startswith('#'):
-            out_lines.append(s)
-            continue
-        if '::=' not in s:
-            # ignore lines that don't look like rules
-            continue
-        lhs, rhs = s.split('::=', 1)
-        lhs = lhs.strip()
-        rhs = rhs.strip()
-        # replace non-identifier characters in LHS with underscore
-        lhs_clean = re.sub(r'[^A-Za-z0-9_]', '_', lhs)
-        # strip repeated underscores
-        lhs_clean = re.sub(r'_+', '_', lhs_clean).strip('_')
-        if not lhs_clean:
-            # skip if cannot produce a valid LHS
-            continue
-        if not rhs:
-            # skip empty right-hand sides
-            continue
-        out_lines.append(f"{lhs_clean} ::= {rhs}")
-    return "\n".join(out_lines)
-
-try:
-    grammar = sanitize_grammar(grammar)
-except Exception as e:
-    print(f"Warning: failed to sanitize grammar: {e}")
-
-# Attempt to compile; try building a Grammar object first which may produce clearer errors.
-try:
-    try:
-        grammar_obj = xgr.Grammar.from_ebnf(grammar)
-        compiled_grammar = compiler.compile_grammar(grammar_obj)
-    except Exception:
-        # fallback to compiling from string (original path) which may raise UnicodeDecodeError
-        compiled_grammar = compiler.compile_grammar(grammar)
-except UnicodeDecodeError as ude:
-    try:
-        print(f"UnicodeDecodeError during grammar compilation: {ude}. Running diagnostic to find bad lines...")
-        lines = grammar.splitlines()
-        good_lines = []
-        rejected = []
-        for i, line in enumerate(lines, start=1):
-            if not line.strip():
-                continue
-            # Try building a grammar object with this line appended to the current good_lines
-            trial = "\n".join(good_lines + [line])
-            try:
-                xgr.Grammar.from_ebnf(trial)
-                good_lines.append(line)
-            except Exception as e2:
-                # mark as rejected and continue
-                rejected.append((i, line, str(e2)))
-        if rejected:
-            rej_path = OUT_GRAMMAR_PATH.with_suffix('.rejected')
-            with open(rej_path, 'w', encoding='utf-8') as fh:
-                for idx, l, err in rejected:
-                    fh.write(f"# Rejected line {idx}: {err}\n{l}\n")
-            print(f"Rejected {len(rejected)} lines; details written to: {rej_path}")
-        grammar = "\n".join(good_lines)
-        # try compile again with filtered grammar (via Grammar object)
-        compiled_grammar = compiler.compile_grammar(xgr.Grammar.from_ebnf(grammar))
-    except Exception as e_diag:
-        print(f"Diagnostic compilation also failed: {e_diag}\n{traceback.format_exc()}")
-        compiled_grammar = None
-except Exception as e:
-    # Compilation failed; log and continue without grammar/processor
-    print(f"Error compiling grammar: {e}\n{traceback.format_exc()}")
-    compiled_grammar = None
-
-# If compilation succeeded above, create the logits processor; otherwise fall back to None
-try:
-    if compiled_grammar is not None:
-        processor = xgr.contrib.hf.LogitsProcessor(compiled_grammar)
-    else:
-        processor = None
-except Exception as e:
-    print(f"Warning: could not create LogitsProcessor: {e}\n{traceback.format_exc()}")
-    processor = None
+def generate_with_ollama(prompt: str, terminals: set[str]) -> dict:
+    """Gera uma estrutura via Ollama e valida o resultado contra SWPC."""
+    schema = {
+        "type": "object",
+        "properties": {"structure": {"type": "string"}},
+        "required": ["structure"],
+        "additionalProperties": False,
+    }
+    payload = {
+        "model": MODEL_NAME,
+        "stream": False,
+        "format": schema,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Responda somente JSON. O campo structure deve conter "
+                    "uma expressão SWPC usando apenas um destes terminais: "
+                    f"{', '.join(sorted(terminals))}. Use LR, TB ou TMB."
+                ),
+            },
+            {"role": "user", "content": prompt},
+        ],
+        "options": {"temperature": 0},
+    }
+    request = Request(
+        OLLAMA_URL,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urlopen(request, timeout=180) as response:
+        result = json.loads(response.read().decode("utf-8"))
+    message = json.loads(result["message"]["content"])
+    structure = str(message["structure"]).strip()
+    return {
+        "structure": structure,
+        "valid_swpc": validate_structure(structure, terminals),
+    }
 
 # Lista de Prompts
 prompts = [
@@ -272,88 +270,17 @@ prompts = [
 ]
 
 
-def generate_with_fallbacks(inputs, processor, eos_id):
-    """Executa a geração primária com gramática e aplica fallbacks de amostragem se necessário."""
-    try:
-        if processor is not None:
-            output = model.generate(**inputs, max_new_tokens=50, logits_processor=[processor])
-        else:
-            output = model.generate(**inputs, max_new_tokens=50)
-        return output, None
-    except AssertionError as e:
-        print(f"LogitsProcessor falhou por assertion: {e}. Tentando sem processador...")
-    except Exception:
-        print(f"Erro na geração primária:\n{traceback.format_exc()}")
-
-    # Fallback 1: Sem logits_processor
-    try:
-        return model.generate(**inputs, max_new_tokens=50), None
-    except Exception as e:
-        return None, traceback.format_exc()
-
-
 results = []
-eos_id = getattr(tokenizer, "eos_token_id", 2)
+terminals = set(load_terminals_from_db(DB_PATH)) if DB_PATH.exists() else set()
 
 for idx, prompt in enumerate(prompts, start=1):
     print(f"\n=== Prompt {idx}/{len(prompts)}: {prompt}")
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-
-    output, error = generate_with_fallbacks(inputs, processor, eos_id)
-    if error:
-        results.append({"prompt": prompt, "error": error})
-        continue
-
-    generated = output[0][inputs["input_ids"].shape[1] :]
-    tokens = generated.tolist()
-    decoded = tokenizer.decode(generated, skip_special_tokens=False)
-
-    is_only_eos = (len(tokens) == 1 and tokens[0] == eos_id) or (
-        decoded.strip()
-        in {
-            tokenizer.eos_token,
-            "</s>",
-        }
-    )
-
-    retry_info = None
-    if is_only_eos or len(decoded.strip()) <= 2:
-        print(
-            f"Prompt {idx} gerou saída vazia/EOS. Aplicando estratégias de amostragem..."
-        )
-        strategies = [
-            {"temperature": 0.9, "top_k": 50, "top_p": 0.95, "max_new_tokens": 100},
-            {"temperature": 1.1, "top_k": 100, "top_p": 0.99, "max_new_tokens": 150},
-        ]
-
-        success_fallback = False
-        for params in strategies:
-            try:
-                fb_output = model.generate(**inputs, do_sample=True, **params)
-                fb_generated = fb_output[0][inputs["input_ids"].shape[1] :]
-                fb_tokens = fb_generated.tolist()
-                fb_decoded = tokenizer.decode(fb_generated, skip_special_tokens=False)
-
-                if not (len(fb_tokens) == 1 and fb_tokens[0] == eos_id) and len(
-                    fb_decoded.strip()
-                ) > 2:
-                    tokens, decoded = fb_tokens, fb_decoded
-                    retry_info = {"strategy": "sampling", **params}
-                    success_fallback = True
-                    break
-            except Exception as e:
-                retry_info = {"strategy": "error", "error": str(e)}
-
-        if not success_fallback and not retry_info:
-            retry_info = {"strategy": "sampling_failed"}
-
-    print(f"Tokens gerados: {tokens}")
-    print(f"Resultado: {decoded}")
-
-    entry = {"prompt": prompt, "tokens": tokens, "result": decoded}
-    if retry_info:
-        entry["retry"] = retry_info
-    results.append(entry)
+    try:
+        generated = generate_with_ollama(prompt, terminals)
+        print(f"Estrutura: {generated['structure']}")
+        results.append({"prompt": prompt, **generated})
+    except Exception:
+        results.append({"prompt": prompt, "error": traceback.format_exc()})
 
 # Salvamento dos resultados
 OUT_DIR.mkdir(parents=True, exist_ok=True)
