@@ -65,7 +65,7 @@ Com o venv ativado, execute os scripts diretamente com Python. Exemplos:
 
 - Rodar a geração/compilação da gramática e testes:
 
-  python src/app_ia/app_com_spwc.py
+  python src/app_ia/app_com_swpc.py
 
 - Scripts auxiliares (exemplos):
 
