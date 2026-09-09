@@ -13,4 +13,4 @@ fi
 source "$VENV_DIR/bin/activate"
 
 # Executa o script Python
-python src/app_ia/app_com_spwc.py
+python src/app_ia/app_com_swpc.py
