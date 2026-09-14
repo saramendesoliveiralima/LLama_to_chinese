@@ -23,7 +23,12 @@ activate:
 permissoes:
 	chmod u+x ./run/app_sem.sh
 	chmod u+x ./run/app_com.sh
-	chmod u+x ./run/app_com_spwc.sh
+	chmod u+x ./run/app_com_swpc.sh
+	chmod u+x ./run/app_xgrammar_swpc.sh
+
+# Validação da gramática SWPC e de seu gerador
+test: $(VENV_DIR)/bin/activate
+	$(PYTHON) -m unittest discover -s tests -v
 
 # Limpeza do ambiente virtual
 clean:

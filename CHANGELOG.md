@@ -7,6 +7,20 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.2.1] - 2026-09-10
+
+### Adicionado
+
+- Detecção dinâmica do banco SQLite (`swpc_bnf.sqlite` e `swpc_bnf_db.sqlite`, com suporte a `SWPC_DB_FILENAME`).
+- Parser defensivo `extract_structure_from_content` com recuperação de campos JSON truncados e remoção de wrappers markdown.
+- Exibição do status de validação SWPC (`[Válido]` / `[Inválido]`) diretamente na saída de cada prompt.
+- Teste de regressão `test_extract_structure_tolerates_truncation_and_formatting` em `tests/test_swpc_grammar.py`.
+
+### Modificado
+
+- Aumento do valor padrão de `OLLAMA_NUM_PREDICT` de 128 para 256 tokens.
+- Refinamento do System Prompt e Few-shot no Ollama para evitar explicações discursivas e notações inválidas.
+
 ## [0.2.0] - 2026-09-09
 
 ### Adicionado
@@ -26,7 +40,7 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Instalação das dependências via `requirements.txt`.
 - Estrutura inicial do projeto.
 - Consulta o arquivo assets/data/swpc_bnf.sqlite para análise e decodificação dos caracteres chineses.
-- Implementa mecanismo de parser de xgrammer
+- Implementa mecanismo de parser do XGrammar
 
 ## [0.0.0] - 2026-08-27
 
