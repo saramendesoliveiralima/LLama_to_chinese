@@ -1,5 +1,7 @@
 __pycache__
 .venv/
 assets/data/
+output/
+outputs/
 .DS_Store
 .vscode/
