@@ -7,6 +7,21 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.3.0] - 2026-09-14
+
+### Adicionado
+
+- Criação da aplicação `src/app_ia/app_training_dataset.py` para gerar um dataset a partir dos arquivos em `assets/training`
+- Implementação de análise de tokens chineses com mapeamento para componentes SWPC usando o banco SQLite existente
+- Geração de arquivo JSONL estruturado em `outputs/training_dataset_swpc.jsonl`
+- Geração de resumo estatístico em `outputs/training_dataset_swpc_summary.json`
+- Conversão automática do JSONL para um dataset de fine-tuning de LLM em formato de mensagens em `outputs/llm_finetuning_dataset.jsonl`
+- Suporte a execução com parâmetros opcionais como `--max-files`, `--output-jsonl`, `--output-summary` e `--output-finetuning`
+
+### Verificado
+
+- Validação da aplicação com execução bem-sucedida, gerando dataset SWPC e dataset de fine-tuning a partir dos arquivos de treinamento disponíveis
+
 ## [0.2.0] - 2026-09-09
 
 ### Adicionado
