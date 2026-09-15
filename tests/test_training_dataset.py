@@ -1,0 +1,257 @@
+"""Testes unitários para o pipeline de geração de dataset de treinamento (app_training_dataset.py)."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from src.app_ia.app_training_dataset import (
+    BASE_DIR,
+    analyze_text_tokens,
+    build_training_dataset,
+    classify_token,
+    convert_jsonl_to_finetuning_dataset,
+    load_swpc_character_map,
+    read_text_file,
+    to_relative_path,
+)
+
+
+class TrainingDatasetUnitTest(unittest.TestCase):
+    def test_to_relative_path_handles_internal_and_external_paths(self) -> None:
+        internal = BASE_DIR / "assets" / "training"
+        self.assertEqual(to_relative_path(internal), "assets/training")
+
+        external = Path("/tmp/outside_repo/data.txt")
+        self.assertEqual(to_relative_path(external), str(external))
+    def test_classify_token_categories(self) -> None:
+        self.assertEqual(classify_token(" "), "space")
+        self.assertEqual(classify_token("\n"), "space")
+        self.assertEqual(classify_token("\t"), "space")
+
+        self.assertEqual(classify_token("水"), "chinese")
+        self.assertEqual(classify_token("国"), "chinese")
+        self.assertEqual(classify_token("马"), "chinese")
+
+        self.assertEqual(classify_token("0"), "digit")
+        self.assertEqual(classify_token("9"), "digit")
+
+        self.assertEqual(classify_token("a"), "latin")
+        self.assertEqual(classify_token("Z"), "latin")
+
+        for punct in ("。", "，", "；", "：", "！", "？", "、", "（", "）", "“", "”", "【", "】"):
+            with self.subTest(punct=punct):
+                self.assertEqual(classify_token(punct), "punctuation")
+
+        self.assertEqual(classify_token("@"), "other")
+        self.assertEqual(classify_token("~"), "other")
+        self.assertEqual(classify_token("#"), "other")
+
+    def test_read_text_file_normalizes_bom_and_line_breaks(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            file_path = Path(temp_dir) / "sample.txt"
+            raw_content = "\ufeffLinha 1\r\nLinha 2\rLinha 3\n"
+            file_path.write_text(raw_content, encoding="utf-8")
+
+            normalized = read_text_file(file_path)
+            self.assertNotIn("\ufeff", normalized)
+            self.assertNotIn("\r", normalized)
+            self.assertEqual(normalized, "Linha 1\nLinha 2\nLinha 3")
+
+    def test_load_swpc_character_map_from_db(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "test_swpc.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE hanzi (hanzi_id INTEGER PRIMARY KEY, character_char TEXT);
+                    CREATE TABLE swpc_code (code_id INTEGER PRIMARY KEY, component_char TEXT);
+                    CREATE TABLE hanzi_swpc (
+                        hanzi_id INTEGER,
+                        code_id INTEGER,
+                        position INTEGER
+                    );
+                    """
+                )
+                conn.execute("INSERT INTO hanzi VALUES (1, '水')")
+                conn.execute("INSERT INTO hanzi VALUES (2, '晓')")
+                conn.execute("INSERT INTO swpc_code VALUES (10, '水')")
+                conn.execute("INSERT INTO swpc_code VALUES (20, '日')")
+                conn.execute("INSERT INTO swpc_code VALUES (21, '尧')")
+
+                # 水 -> [水]
+                conn.execute("INSERT INTO hanzi_swpc VALUES (1, 10, 1)")
+                # 晓 -> [日, 尧]
+                conn.execute("INSERT INTO hanzi_swpc VALUES (2, 20, 1)")
+                conn.execute("INSERT INTO hanzi_swpc VALUES (2, 21, 2)")
+
+            mapping = load_swpc_character_map(db_path)
+            self.assertEqual(mapping.get("水"), ["水"])
+            self.assertEqual(mapping.get("晓"), ["日", "尧"])
+            self.assertNotIn("木", mapping)
+
+    def test_load_swpc_character_map_raises_when_db_missing(self) -> None:
+        missing_db = Path("/path/to/nonexistent/database.sqlite")
+        with self.assertRaises(FileNotFoundError):
+            load_swpc_character_map(missing_db)
+
+    def test_analyze_text_tokens(self) -> None:
+        swpc_map = {
+            "水": ["水"],
+            "木": ["木"],
+        }
+        text = " 水 木!1a "
+
+        tokens, summary = analyze_text_tokens(text, swpc_map)
+
+        self.assertEqual(len(tokens), 5)  # 5 caracteres sem contar espaços
+        self.assertEqual(summary["char_count"], len(text))
+        self.assertEqual(summary["non_space_char_count"], 5)
+        self.assertEqual(summary["unique_characters"], 5)
+        self.assertEqual(summary["chinese_token_count"], 2)
+        self.assertEqual(summary["swpc_mapped_token_count"], 2)
+        self.assertEqual(summary["swpc_mapping_rate"], 0.4)
+
+        token_chars = [t["token"] for t in tokens]
+        self.assertEqual(token_chars, ["水", "木", "!", "1", "a"])
+        self.assertTrue(tokens[0]["has_swpc_mapping"])
+        self.assertEqual(tokens[0]["swpc_components"], ["水"])
+        self.assertFalse(tokens[2]["has_swpc_mapping"])
+
+    def test_build_training_dataset_and_limits(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            training_dir = temp_path / "training"
+            training_dir.mkdir()
+
+            (training_dir / "001.txt").write_text("水木 123", encoding="utf-8")
+            (training_dir / "002.txt").write_text("水", encoding="utf-8")
+            (training_dir / "003.txt").write_text("木", encoding="utf-8")
+
+            db_path = temp_path / "swpc.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE hanzi (hanzi_id INTEGER PRIMARY KEY, character_char TEXT);
+                    CREATE TABLE swpc_code (code_id INTEGER PRIMARY KEY, component_char TEXT);
+                    CREATE TABLE hanzi_swpc (hanzi_id INTEGER, code_id INTEGER, position INTEGER);
+                    """
+                )
+                conn.execute("INSERT INTO hanzi VALUES (1, '水')")
+                conn.execute("INSERT INTO swpc_code VALUES (10, '水')")
+                conn.execute("INSERT INTO hanzi_swpc VALUES (1, 10, 1)")
+
+            out_jsonl = temp_path / "out.jsonl"
+            out_summary = temp_path / "summary.json"
+
+            # Executa limitando a 2 arquivos
+            result = build_training_dataset(
+                training_dir=training_dir,
+                db_path=db_path,
+                output_jsonl=out_jsonl,
+                output_summary=out_summary,
+                max_files=2,
+            )
+
+            self.assertEqual(result["dataset_records"], 2)
+            self.assertTrue(out_jsonl.exists())
+            self.assertTrue(out_summary.exists())
+
+            lines = [json.loads(line) for line in out_jsonl.read_text(encoding="utf-8").strip().split("\n")]
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(lines[0]["id"], "001")
+            self.assertIn("token_analysis", lines[0])
+            self.assertIn("summary", lines[0])
+
+            summary_data = json.loads(out_summary.read_text(encoding="utf-8"))
+            self.assertEqual(summary_data["files_processed"], 2)
+            self.assertEqual(len(summary_data["files"]), 2)
+
+    def test_build_training_dataset_missing_dir_raises(self) -> None:
+        missing_dir = Path("/path/to/nonexistent/training")
+        fake_db = Path("/fake/db.sqlite")
+        with self.assertRaises(FileNotFoundError):
+            build_training_dataset(
+                training_dir=missing_dir,
+                db_path=fake_db,
+                output_jsonl=Path("out.jsonl"),
+                output_summary=Path("summary.json"),
+            )
+
+    def test_convert_jsonl_to_finetuning_dataset(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            input_jsonl = temp_path / "dataset.jsonl"
+            output_finetuning = temp_path / "finetuning.jsonl"
+
+            records = [
+                {
+                    "id": "1",
+                    "source_file": "1.txt",
+                    "text": "水木",
+                    "token_analysis": [
+                        {
+                            "token": "水",
+                            "token_type": "chinese",
+                            "swpc_components": ["水"],
+                            "has_swpc_mapping": True,
+                        }
+                    ],
+                    "summary": {
+                        "unique_characters": 2,
+                        "chinese_token_count": 2,
+                        "swpc_mapped_token_count": 1,
+                        "swpc_mapping_rate": 0.5,
+                        "token_type_distribution": {"chinese": 2},
+                    },
+                },
+                {
+                    "id": "2",
+                    "source_file": "2.txt",
+                    "text": "雨",
+                    "token_analysis": [],
+                    "summary": {},
+                },
+            ]
+
+            with input_jsonl.open("w", encoding="utf-8") as f:
+                for r in records:
+                    f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+            result = convert_jsonl_to_finetuning_dataset(
+                input_jsonl=input_jsonl,
+                output_finetuning_path=output_finetuning,
+                max_records=1,
+            )
+
+            self.assertEqual(result["records_generated"], 1)
+            self.assertTrue(output_finetuning.exists())
+
+            converted = [
+                json.loads(line)
+                for line in output_finetuning.read_text(encoding="utf-8").strip().split("\n")
+            ]
+            self.assertEqual(len(converted), 1)
+            messages = converted[0]["messages"]
+            self.assertEqual(len(messages), 3)
+            self.assertEqual(messages[0]["role"], "system")
+            self.assertEqual(messages[1]["role"], "user")
+            self.assertEqual(messages[2]["role"], "assistant")
+            self.assertIn("水木", messages[1]["content"])
+
+            assistant_content = json.loads(messages[2]["content"])
+            self.assertEqual(assistant_content["source_file"], "1.txt")
+            self.assertIn("swpc_analysis", assistant_content)
+
+    def test_convert_jsonl_missing_input_raises(self) -> None:
+        missing_input = Path("/path/to/nonexistent.jsonl")
+        output_path = Path("out.jsonl")
+        with self.assertRaises(FileNotFoundError):
+            convert_jsonl_to_finetuning_dataset(missing_input, output_path)
+
+
+if __name__ == "__main__":
+    unittest.main()

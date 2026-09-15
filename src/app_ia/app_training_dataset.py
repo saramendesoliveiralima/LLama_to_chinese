@@ -26,6 +26,14 @@ DEFAULT_OUTPUT_FINETUNING = BASE_DIR / "outputs" / "llm_finetuning_dataset.jsonl
 CHINESE_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
+def to_relative_path(path: Path) -> str:
+    """Retorna o caminho relativo a BASE_DIR se for subcaminho, senão o caminho original em str."""
+    try:
+        return str(path.resolve().relative_to(BASE_DIR.resolve()))
+    except ValueError:
+        return str(path)
+
+
 def read_text_file(file_path: Path) -> str:
     """Lê um arquivo UTF-8 e normaliza o conteúdo."""
     content = file_path.read_text(encoding="utf-8")
@@ -175,7 +183,7 @@ def build_training_dataset(
         record = {
             "id": file_path.stem,
             "source_file": file_path.name,
-            "source_path": str(file_path.relative_to(BASE_DIR)),
+            "source_path": to_relative_path(file_path),
             "text": text,
             "token_analysis": token_analysis,
             "summary": {
@@ -201,7 +209,7 @@ def build_training_dataset(
             {
                 "id": file_path.stem,
                 "source_file": file_path.name,
-                "source_path": str(file_path.relative_to(BASE_DIR)),
+                "source_path": to_relative_path(file_path),
                 "chinese_token_count": file_summary["chinese_token_count"],
                 "swpc_mapped_token_count": file_summary["swpc_mapped_token_count"],
                 "swpc_mapping_rate": file_summary["swpc_mapping_rate"],
@@ -213,9 +221,9 @@ def build_training_dataset(
         for record in dataset_records:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    aggregate_summary["dataset_jsonl"] = str(output_jsonl.relative_to(BASE_DIR))
-    aggregate_summary["database"] = str(db_path.relative_to(BASE_DIR))
-    aggregate_summary["training_dir"] = str(training_dir.relative_to(BASE_DIR))
+    aggregate_summary["dataset_jsonl"] = to_relative_path(output_jsonl)
+    aggregate_summary["database"] = to_relative_path(db_path)
+    aggregate_summary["training_dir"] = to_relative_path(training_dir)
     aggregate_summary["generated_at"] = datetime.now(timezone.utc).isoformat()
     aggregate_summary["dataset_size"] = len(dataset_records)
 
