@@ -7,6 +7,18 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.4.0] - 2026-09-19
+
+### Adicionado
+
+- Suite de testes unitários para a aplicação `app_training_dataset.py` com cobertura de casos de uso e validação de resultados
+- 
+- Implementação de testes para a geração do dataset SWPC e do dataset de fine-tuning
+- Script `organizar_pasta_de_treinamento.py` para organizar os arquivos do THUCNews1 em lotes `dt1`, `dt2`, `dt4`, `dt8`, `dt16` e `dt32`, com nomes sequenciais em formato `000001.txt`, `000002.txt`, ... e sem subpastas internas
+- Compactação automática dos lotes em arquivos ZIP (`dt1.zip`, `dt2.zip`, etc.) na pasta `THUCNews1_training`, preservando a fonte original de dados
+- Validação da organização com contagens finais corretas: 1000, 2000, 4000, 8000, 16000 e 32000 arquivos por lote, respectivamente
+- 
+
 ## [0.3.0] - 2026-09-14
 
 ### Adicionado

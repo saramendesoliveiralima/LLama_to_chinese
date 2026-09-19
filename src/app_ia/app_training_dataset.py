@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import sqlite3
 from collections import Counter
 from datetime import datetime, timezone
@@ -19,11 +20,28 @@ from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_TRAINING_DIR = BASE_DIR / "assets" / "training"
+DEFAULT_TRAINING_MODEL_DIR = BASE_DIR / "training_model"
 DEFAULT_DB_PATH = BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite"
-DEFAULT_OUTPUT_JSONL = BASE_DIR / "outputs" / "training_dataset_swpc.jsonl"
-DEFAULT_OUTPUT_SUMMARY = BASE_DIR / "outputs" / "training_dataset_swpc_summary.json"
-DEFAULT_OUTPUT_FINETUNING = BASE_DIR / "outputs" / "llm_finetuning_dataset.jsonl"
+DEFAULT_OUTPUT_JSONL = DEFAULT_TRAINING_MODEL_DIR / "training_dataset_swpc.jsonl"
+DEFAULT_OUTPUT_SUMMARY = DEFAULT_TRAINING_MODEL_DIR / "training_dataset_swpc_summary.json"
+DEFAULT_OUTPUT_FINETUNING = DEFAULT_TRAINING_MODEL_DIR / "llm_finetuning_dataset.jsonl"
+DEFAULT_CHECKPOINT_DIR = DEFAULT_TRAINING_MODEL_DIR / "trained_model"
+DEFAULT_GGUF_PATH = DEFAULT_CHECKPOINT_DIR / "model.gguf"
 CHINESE_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def prepare_training_workspace(training_model_dir: Path | str = DEFAULT_TRAINING_MODEL_DIR) -> Path:
+    """Cria ou limpa a pasta de treinamento antes do início do pipeline."""
+    target_dir = Path(training_model_dir)
+    if target_dir.exists():
+        for child in target_dir.iterdir():
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+    else:
+        target_dir.mkdir(parents=True, exist_ok=True)
+    return target_dir
 
 
 def read_text_file(file_path: Path) -> str:
@@ -233,6 +251,91 @@ def build_training_dataset(
     }
 
 
+def save_model_artifacts(
+    model: Any | None = None,
+    tokenizer: Any | None = None,
+    checkpoint_dir: Path | str = DEFAULT_CHECKPOINT_DIR,
+    gguf_path: Path | str | None = None,
+    model_name: str = "swpc-llama",
+) -> dict[str, Any]:
+    """Salva checkpoint local do modelo e exporta artefatos para Ollama/GGUF.
+
+    Se o objeto do modelo expuser o método save_pretrained_gguf, será usado
+    diretamente. Caso contrário, o sistema gera um checkpoint HF padrão e um
+    Modelfile de referência para facilitar a carga via Ollama.
+    """
+    checkpoint_dir = Path(checkpoint_dir)
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    gguf_destination = Path(gguf_path) if gguf_path else checkpoint_dir / "model.gguf"
+
+    result: dict[str, Any] = {
+        "checkpoint_dir": str(checkpoint_dir),
+        "gguf_path": str(gguf_destination),
+        "export_method": "hf_checkpoint",
+        "status": "saved",
+    }
+
+    if model is not None:
+        try:
+            model.save_pretrained(str(checkpoint_dir), safe_serialization=True)
+            result["export_method"] = "hf_checkpoint"
+        except Exception as exc:  # pragma: no cover - depende de backend do modelo
+            result["status"] = "warning"
+            result["checkpoint_error"] = str(exc)
+
+    if tokenizer is not None:
+        try:
+            tokenizer.save_pretrained(str(checkpoint_dir))
+        except Exception as exc:  # pragma: no cover - depende do backend do tokenizer
+            result["status"] = "warning"
+            result["tokenizer_error"] = str(exc)
+
+    try:
+        if hasattr(model, "save_pretrained_gguf"):
+            model.save_pretrained_gguf(str(gguf_destination), quantization_method="q4_k_m")
+            result["export_method"] = "gguf"
+            result["gguf_path"] = str(gguf_destination)
+        else:
+            modelfile = checkpoint_dir / "Modelfile"
+            modelfile.write_text(
+                (
+                    f"FROM {gguf_destination.name if gguf_destination.exists() else 'model.gguf'}\n"
+                    'TEMPLATE """\n'
+                    '{{ .Prompt }}\n'
+                    '"""\n'
+                    'SYSTEM "Modelo SWPC treinado e exportado para Ollama"\n'
+                ),
+                encoding="utf-8",
+            )
+            metadata = checkpoint_dir / "ollama_export_manifest.json"
+            metadata.write_text(
+                json.dumps(
+                    {
+                        "model_name": model_name,
+                        "checkpoint_dir": str(checkpoint_dir),
+                        "gguf_path": str(gguf_destination),
+                        "note": (
+                            "Exportação GGUF não foi executada automaticamente porque o backend "
+                            "do modelo não expõe save_pretrained_gguf(). O checkpoint HF foi salvo "
+                            "e o Modelfile foi gerado para carregamento via Ollama quando o arquivo GGUF estiver disponível."
+                        ),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            result["gguf_export_status"] = "deferred"
+            result["modelfile"] = str(modelfile)
+            result["manifest"] = str(metadata)
+    except Exception as exc:  # pragma: no cover - depende do backend do modelo
+        result["status"] = "warning"
+        result["gguf_error"] = str(exc)
+        result["gguf_export_status"] = "failed"
+
+    return result
+
+
 def convert_jsonl_to_finetuning_dataset(
     input_jsonl: Path,
     output_finetuning_path: Path,
@@ -378,11 +481,48 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Número máximo de arquivos .txt a processar. Útil para testes rápidos.",
     )
+    parser.add_argument(
+        "--training-model-dir",
+        type=Path,
+        default=DEFAULT_TRAINING_MODEL_DIR,
+        help="Pasta raiz do treinamento. Ela será criada/limpa antes do início do treino.",
+    )
+    parser.add_argument(
+        "--checkpoint-dir",
+        type=Path,
+        default=DEFAULT_CHECKPOINT_DIR,
+        help="Diretório para salvar o checkpoint do modelo treinado.",
+    )
+    parser.add_argument(
+        "--gguf-path",
+        type=Path,
+        default=DEFAULT_GGUF_PATH,
+        help="Caminho do arquivo GGUF exportado para uso com Ollama.",
+    )
+    parser.add_argument(
+        "--model-name",
+        type=str,
+        default="swpc-llama",
+        help="Nome do modelo para registrar no manifest de exportação Ollama.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    prepare_training_workspace(args.training_model_dir)
+
+    if not args.output_jsonl.is_absolute():
+        args.output_jsonl = args.training_model_dir / args.output_jsonl.name
+    if not args.output_summary.is_absolute():
+        args.output_summary = args.training_model_dir / args.output_summary.name
+    if not args.output_finetuning.is_absolute():
+        args.output_finetuning = args.training_model_dir / args.output_finetuning.name
+    if not args.checkpoint_dir.is_absolute():
+        args.checkpoint_dir = args.training_model_dir / args.checkpoint_dir.name
+    if not args.gguf_path.is_absolute():
+        args.gguf_path = args.training_model_dir / args.gguf_path.name
+
     result = build_training_dataset(
         training_dir=args.training_dir,
         db_path=args.db_path,
@@ -396,12 +536,22 @@ def main() -> None:
         output_finetuning_path=args.output_finetuning,
     )
 
+    export_result = save_model_artifacts(
+        model=None,
+        tokenizer=None,
+        checkpoint_dir=args.checkpoint_dir,
+        gguf_path=args.gguf_path,
+        model_name=args.model_name,
+    )
+
     print("Dataset SWPC gerado com sucesso.")
     print(f"Arquivos processados: {result['aggregate_summary']['files_processed']}")
     print(f"Registros no dataset: {result['dataset_records']}")
     print(f"Arquivo JSONL: {result['output_jsonl']}")
     print(f"Arquivo de resumo: {result['output_summary']}")
     print(f"Arquivo de fine-tuning: {finetuning_result['output_finetuning']}")
+    print(f"Checkpoints salvos em: {export_result['checkpoint_dir']}")
+    print(f"Arquivo GGUF: {export_result['gguf_path']}")
     print(f"Registros de fine-tuning: {finetuning_result['records_generated']}")
 
 

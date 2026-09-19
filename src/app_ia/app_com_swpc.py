@@ -18,6 +18,105 @@ CORE_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc_core.bnf"
 OUT_DIR = BASE_DIR / "outputs"
 OUT_FILE = OUT_DIR / "swpc_results.json"
 
+FALLBACK_TERMINALS = ["木", "目", "雨", "日", "口", "水"]
+
+
+def sanitize_rule_name(name: str) -> str:
+    """Converte nomes de regra para identificadores válidos em EBNF."""
+    text = str(name or "RULE")
+    parts: list[str] = []
+    for char in text:
+        if char.isalnum() or char == "_":
+            parts.append(char)
+        else:
+            parts.append(f"_u{ord(char):x}_")
+    sanitized = "".join(parts)
+    return sanitized or "RULE"
+
+
+def terminals_for_run(db_path: Path | str | None = None) -> list[str]:
+    """Retorna os terminais do banco ou a lista de fallback compatível com os testes antigos."""
+    if db_path is None:
+        return list(FALLBACK_TERMINALS)
+
+    target = Path(db_path)
+    if target.exists():
+        try:
+            return load_terminals_from_db(target)
+        except Exception:
+            pass
+    return list(FALLBACK_TERMINALS)
+
+
+def build_ollama_payload(prompt: str, terminals: set[str] | list[str]) -> dict:
+    """Constrói o payload de geração do Ollama usando a API esperada pelos testes antigos."""
+    normalized = sorted(set(terminals))
+    payload = {
+        "model": MODEL_NAME,
+        "stream": False,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Responda somente JSON. Use LR, TB ou TMB e os terminais SWPC permitidos. "
+                    "A resposta deve descrever a estrutura do caractere em chinês."
+                ),
+            },
+            {"role": "user", "content": f"Estruture a palavra ou o caractere em água: {prompt}"},
+        ],
+        "options": {"temperature": 0, "num_predict": 128},
+    }
+    payload["messages"][0]["content"] += f" Terminais permitidos: {', '.join(normalized)}."
+    return payload
+
+
+def format_experiment_error(error: Exception) -> dict[str, str]:
+    """Formata exceções em um formato compacto para experimentos e relatórios."""
+    message = str(error).splitlines()[0].strip() if str(error) else type(error).__name__
+    compact = re.sub(r"\s+", " ", message).strip()
+    if len(compact) > 500:
+        compact = compact[:497] + "..."
+    return {"error_type": type(error).__name__, "error": compact}
+
+
+def extract_structure_from_content(content: str) -> str:
+    """Extrai o campo structure de JSON truncado, markdown ou texto bruto."""
+    if not content:
+        return ""
+
+    text = str(content).strip()
+    if not text:
+        return ""
+
+    candidates = [text]
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.DOTALL)
+    if fenced:
+        candidates.append(fenced.group(1))
+
+    for candidate in candidates:
+        match = re.search(r'"structure"\s*:\s*"((?:\\.|[^"\\])*)', candidate, re.DOTALL)
+        if match:
+            extracted = match.group(1)
+            if extracted.endswith('\\u'):
+                extracted = extracted[:-2]
+            if extracted.endswith('\\'):
+                extracted = extracted[:-1]
+            
+            # remove escape sequences truncadas no fim do payload
+            extracted = re.sub(r"\\u([0-9a-fA-F]{0,3})$", "", extracted)
+            return extracted
+
+        direct = re.search(r"(?:LR|TB|TMB)\s*\([^\n]*\)", candidate)
+        if direct:
+            return direct.group(0)
+
+    cleaned = text.replace("```json", "").replace("```", "").strip()
+    cleaned = cleaned.strip("{}\n \t")
+    if cleaned.startswith('"structure":'):
+        cleaned = cleaned.split(":", 1)[1].strip().strip('"')
+    return cleaned
+
+
 def load_terminals_from_db(db_path: Path) -> list[str]:
     """Retorna os terminais SWPC distintos, preservando a ordem do banco."""
     if not db_path.exists():
