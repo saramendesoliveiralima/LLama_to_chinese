@@ -1,0 +1,52 @@
+[
+  {
+    "prompt": "Representa a estrutura do caractere chinês para água.",
+    "structure": "氵",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Explique a composição do caractere chinês para fogo.",
+    "structure": "火",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Descreva os componentes do caractere chinês para árvore.",
+    "structure": "木",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Mostre a estrutura do caractere chinês para chuva.",
+    "structure": "雨",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Explique a etimologia do caractere chinês para sol.",
+    "structure": "☀️",
+    "valid_swpc": false
+  },
+  {
+    "prompt": "Descreva como o caractere para boca é construído.",
+    "structure": "口",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Explique os traços principais do caractere chinês para olho.",
+    "structure": "⺮",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Mostre a decomposição do caractere chinês para pedra.",
+    "structure": "𥝹",
+    "valid_swpc": false
+  },
+  {
+    "prompt": "Explique os radicais do caractere chinês para mão.",
+    "structure": "⺮",
+    "valid_swpc": true
+  },
+  {
+    "prompt": "Descreva a estrutura do caractere chinês para pessoa.",
+    "structure": "人",
+    "valid_swpc": true
+  }
+]

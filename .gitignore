@@ -3,5 +3,6 @@ __pycache__
 assets/data/
 output/
 outputs/
+/training_model/
 .DS_Store
 .vscode/
