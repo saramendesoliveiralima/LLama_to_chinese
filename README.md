@@ -59,6 +59,12 @@ mkdir -p assets/data
 
 # copiar ou mover os .sqlite para assets/data/
 
+## Pipeline de treinamento
+
+O projeto também inclui um pipeline de treinamento em etapas para processar lotes de arquivos em ZIP, gerar datasets por rodada, publicar snapshots intermediários e produzir um artefato final de release para uso em Ollama. O fluxo cobre as etapas de limpeza do workspace, extração de arquivos TXT, geração de métricas e exportação dos artefatos finais.
+
+Documentação detalhada: [TRAINING_MODEL.md](TRAINING_MODEL.md)
+
 ## Como executar os exemplos
 
 Com o venv ativado, execute os scripts diretamente com Python. Exemplos:
@@ -84,6 +90,10 @@ Observação: alguns scripts carregam modelos grandes e precisam de acesso à in
 
 - Problemas de memória ou GPU
   - Use um modelo menor, rode no modo CPU (sem device_map) ou execute em uma máquina com mais memória/GPU.
+
+## Créditos e autoria
+
+Consulte os autores e contribuições do projeto em [AUTHORS.md](AUTHORS.md).
 
 ## Recomendação para reprodução
 

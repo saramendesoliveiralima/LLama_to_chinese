@@ -168,6 +168,44 @@ python3 src/app_model_training.py
 python3 src/app_model_training.py --rounds dt1 dt4 dt8
 ```
 
+## Como usar o modelo treinado no Ollama
+
+Após a execução do pipeline, os artefatos prontos para uso ficam em `training_model/release/` e também em cada snapshot em `training_model/snapshots/`.
+
+### 1) Registrar o modelo no Ollama
+
+Para carregar a versão final do release:
+
+```bash
+ollama create swpc-reinforcement-model:release -f training_model/release/Modelfile.release
+```
+
+Se quiser testar uma rodada intermediária, basta usar o Modelfile do snapshot correspondente:
+
+```bash
+ollama create swpc-reinforcement-model:dt8 -f training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
+```
+
+### 2) Executar o modelo localmente
+
+```bash
+ollama run swpc-reinforcement-model:release
+```
+
+Ou, para uma rodada específica:
+
+```bash
+ollama run swpc-reinforcement-model:dt8
+```
+
+### 3) Exemplo de uso
+
+```text
+> Escreva uma frase curta em chinês com estrutura SWPC válida.
+```
+
+O modelo responderá usando o template configurado no `Modelfile`, com temperatura baixa e foco em respostas estruturadas.
+
 ## Observações importantes
 
 - A origem original dos dados não deve ser alterada.
