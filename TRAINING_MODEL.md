@@ -74,11 +74,13 @@ training_model/
 
 ## Fases do pipeline
 
-### 1) Limpeza do workspace
+### 1) Reset inicial do workspace
 
-Antes de cada rodada, a pasta de trabalho `training_model/work` é limpa para evitar poluição entre execuções.
+A pasta de trabalho `training_model/work` é limpa somente antes da primeira rodada, quando o processo começa pelo lote `dt1`.
 
-Isso garante que cada rodada comece em um ambiente limpo e isolado.
+Esse reset inicial garante que o ambiente de treinamento comece em um estado limpo, sem artefatos antigos de execuções anteriores.
+
+A partir de `dt2`, o pipeline não reinicia do zero: ele reutiliza o snapshot da rodada anterior como base de continuidade para o próximo ciclo de treinamento.
 
 ### 2) Extração dos arquivos TXT do ZIP
 
@@ -99,7 +101,24 @@ training_model/work/dt1/
 └── 001000.txt
 ```
 
-### 3) Geração do dataset de treinamento
+### 3) Base de aprendizado entre rodadas
+
+O pipeline implementa um fluxo de aprendizagem incremental por etapas.
+
+- `dt1` treina a partir do modelo base inicial (`llama3.1` ou outro modelo de referência configurado).
+- ao fim da rodada, o snapshot de `dt1` é publicado em `training_model/snapshots/dt1_snapshot/`
+- `dt2` identifica o snapshot anterior e usa esse artefato como modelo de entrada para a próxima rodada
+- `dt4`, `dt8`, `dt16` e `dt32` repetem o mesmo padrão, acumulando conhecimento de rodada em rodada
+
+Esse comportamento reproduz a ideia de aprendizado por reforço em etapas, em que cada nova rodada começa com o estado já refinado do ciclo anterior, em vez de resetar o processo completo para zero.
+
+A decisão da base reutilizada é resolvida automaticamente no código por `resolve_round_source_model()`, que prioriza:
+
+1. o snapshot imediatamente anterior;
+2. o artefato de release, se já existir;
+3. o modelo base inicial, como fallback.
+
+### 4) Geração do dataset de treinamento
 
 Os arquivos extraídos são processados usando a lógica já existente em `src/app_ia/app_training_dataset.py`.
 
@@ -116,7 +135,7 @@ As métricas incluem:
 - total de tokens SWPC mapeados
 - número de registros gerados
 
-### 4) Publicação do snapshot
+### 5) Publicação do snapshot
 
 Ao final de cada rodada, o pipeline copia os artefatos para a pasta de snapshot:
 
@@ -129,9 +148,9 @@ training_model/snapshots/dt1_snapshot/
 └── ...
 ```
 
-Esses snapshots servem como artefatos intermediários, preservando o estado de cada rodada em evolução.
+Esses snapshots servem como artefatos intermediários, preservando o estado de cada rodada em evolução e permitindo que a próxima etapa continue a partir do modelo já refinado.
 
-### 5) Release final
+### 6) Release final
 
 Quando todas as rodadas forem executadas, o pipeline gera o artefato final de release em:
 
@@ -156,7 +175,7 @@ A execução principal está em:
 python3 src/app_model_training.py --rounds dt1
 ```
 
-### Executar todas as rodadas
+### Executar todas as rodadas em sequência incremental
 
 ```bash
 python3 src/app_model_training.py
@@ -168,16 +187,19 @@ python3 src/app_model_training.py
 python3 src/app_model_training.py --rounds dt1 dt4 dt8
 ```
 
+Nesse caso, o pipeline usa o snapshot anterior para continuar o aprendizado quando a rodada selecionada não for a primeira.
+
 ## Observações importantes
 
 - A origem original dos dados não deve ser alterada.
-- Os ZIPs em `assets/data_training` são a fonte de entrada do treinaemnto.
-- O workspace de treinamento é limpo a cada rodada para evitar arquivos antigos e inconsistentes.
+- Os ZIPs em `assets/data_training` são a fonte de entrada do treinamento.
+- Apenas a primeira rodada limpa o workspace de treinamento; as rodadas seguintes preservam e valorizam o progresso anterior.
 - O arquivo `Modelfile` gerado é compatível com o uso em Ollama.
+- O estado da rodada anterior fica registrado em snapshots, o que facilita reprocessamento, diagnóstico e continuidade incremental do treinamento.
 
 ## Saída esperada no terminal
 
-Durante a execução, o pipeline imprime logs com o passo atual e métricas relevantes, por exemplo:
+Durante a execução, o pipeline imprime logs com o passo atual, a base do modelo e métricas relevantes. Um exemplo típico é:
 
 ```text
 [14:02:21] PIPELINE INICIADO

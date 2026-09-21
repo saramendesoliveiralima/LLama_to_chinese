@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from src.app_ia.app_model_training import resolve_round_source_model
 from src.app_ia.app_rl_swpc_parser import (
     PolicyGradientAgent,
     parse_training_documents,
@@ -74,3 +75,15 @@ def test_prepare_training_workspace_creates_and_cleans_directory(tmp_path):
     assert prepared == training_root
     assert training_root.exists()
     assert list(training_root.iterdir()) == []
+
+
+def test_resolve_round_source_model_uses_previous_snapshot_as_base(tmp_path):
+    training_root = tmp_path / "training_model"
+    previous_snapshot = training_root / "snapshots" / "dt1_snapshot"
+    previous_snapshot.mkdir(parents=True, exist_ok=True)
+    previous_modelfile = previous_snapshot / "Modelfile.dt1.snapshot"
+    previous_modelfile.write_text("FROM llama3.1\n", encoding="utf-8")
+
+    source_model = resolve_round_source_model(training_root, "dt2")
+
+    assert source_model == str(previous_modelfile)
