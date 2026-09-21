@@ -30,6 +30,16 @@ permissoes:
 test: $(VENV_DIR)/bin/activate
 	$(PYTHON) -m unittest discover -s tests -v
 
+# Execução dos testes com relatório de cobertura no terminal (Issue #8)
+test-cov: $(VENV_DIR)/bin/activate
+	$(PYTHON) -m coverage run -m unittest discover -s tests
+	$(PYTHON) -m coverage report -m
+
+# Geração de relatório de cobertura em HTML
+test-cov-html: $(VENV_DIR)/bin/activate
+	$(PYTHON) -m coverage run -m unittest discover -s tests
+	$(PYTHON) -m coverage html -d outputs/coverage_html
+
 # Limpeza do ambiente virtual
 clean:
 	rm -rf $(VENV_DIR)

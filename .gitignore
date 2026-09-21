@@ -6,3 +6,6 @@ outputs/
 /training_model/
 .DS_Store
 .vscode/
+.coverage
+.coverage.*
+htmlcov/
