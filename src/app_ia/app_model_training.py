@@ -123,16 +123,43 @@ def write_modelfile(model_path: Path, round_name: str, model_name: str, source_m
     return model_path
 
 
+def resolve_round_source_model(training_model_dir: Path, round_name: str) -> str:
+    """Resolve o modelo base para a rodada atual usando o snapshot anterior quando existir."""
+    round_order = list(ROUND_SIZES.keys())
+    if round_name == round_order[0]:
+        return "llama3.1"
+
+    previous_round = round_order[round_order.index(round_name) - 1]
+    previous_snapshot_dir = training_model_dir / "snapshots" / f"{previous_round}_snapshot"
+    previous_modelfile = previous_snapshot_dir / f"Modelfile.{previous_round}.snapshot"
+
+    if previous_modelfile.exists():
+        return str(previous_modelfile)
+
+    release_modelfile = training_model_dir / "release" / "Modelfile.release"
+    if release_modelfile.exists():
+        return str(release_modelfile)
+
+    return "llama3.1"
+
+
 def train_round(
     round_name: str,
     zip_path: Path,
     training_model_dir: Path,
     db_path: Path,
     model_name: str = "swpc-reinforcement-model",
+    source_model: str | None = None,
 ) -> dict[str, Any]:
     work_dir = training_model_dir / "work"
     log_step("RODADA INICIADA", f"Preparando ambiente para {round_name}", zip=str(zip_path), target_dir=str(work_dir))
-    clean_work_dir(work_dir)
+    if not (training_model_dir / "snapshots").exists():
+        (training_model_dir / "snapshots").mkdir(parents=True, exist_ok=True)
+
+    if round_name == next(iter(ROUND_SIZES.keys())):
+        clean_work_dir(work_dir)
+    else:
+        work_dir.mkdir(parents=True, exist_ok=True)
 
     extracted_dir = work_dir / round_name
     log_step("EXTRAÇÃO ZIP", f"Lendo arquivos do lote {round_name}", zip=str(zip_path), destino=str(extracted_dir))
@@ -183,6 +210,7 @@ def train_round(
         "dataset_records": round_result["dataset_records"],
         "model_name": model_name,
         "snapshot_name": f"{round_name}_snapshot",
+        "base_model": source_model or "llama3.1",
         "artifacts": {
             "dataset_jsonl": str(snapshot_dir / dataset_jsonl.name),
             "summary": str(snapshot_dir / dataset_summary.name),
@@ -194,7 +222,7 @@ def train_round(
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
 
     modelfile_path = snapshot_dir / f"Modelfile.{round_name}.snapshot"
-    write_modelfile(modelfile_path, round_name, model_name, source_model="llama3.1")
+    write_modelfile(modelfile_path, round_name, model_name, source_model=source_model or "llama3.1")
 
     log_step(
         "SNAPSHOT PUBLICADO",
@@ -268,15 +296,22 @@ def run_training_pipeline(
     )
 
     training_model_dir.mkdir(parents=True, exist_ok=True)
-    prepare_training_workspace(training_model_dir)
+    if selected_rounds and selected_rounds[0] == next(iter(ROUND_SIZES.keys())):
+        prepare_training_workspace(training_model_dir)
     (training_model_dir / "snapshots").mkdir(parents=True, exist_ok=True)
     (training_model_dir / "release").mkdir(parents=True, exist_ok=True)
 
     snapshots: list[dict[str, Any]] = []
     for round_name in selected_rounds:
         zip_path = ensure_round_zip(round_name, source_dir)
-        log_step("RODADA SELECIONADA", f"Iniciando processamento da rodada {round_name}", zip=str(zip_path))
-        result = train_round(round_name, zip_path, training_model_dir, db_path, model_name)
+        source_model = resolve_round_source_model(training_model_dir, round_name)
+        log_step(
+            "RODADA SELECIONADA",
+            f"Iniciando processamento da rodada {round_name} com base em {source_model}",
+            zip=str(zip_path),
+            source_model=source_model,
+        )
+        result = train_round(round_name, zip_path, training_model_dir, db_path, model_name, source_model=source_model)
         snapshots.append(result)
 
     release_result = finalize_release(training_model_dir, snapshots, model_name)

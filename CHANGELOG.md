@@ -7,6 +7,14 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.5.0] - 2026-09-21
+
+### Modificado
+
+- Organiza as etapas de treinamento para gerar artefatos intermediários (`snapshot`) e um artefato final (`release`), preservando a origem dos dados
+- Adiciona a estrutura de diretórios para entrada de dados, saída do treinamento e artefatos gerados
+- O treinamento é realizado em etapas por reforço.
+
 ## [0.4.0] - 2026-09-19
 
 ### Adicionado
