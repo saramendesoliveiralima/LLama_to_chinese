@@ -7,6 +7,19 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.6.0] - 2026-09-25
+
+### Adicionado
+
+- Ampliação da cobertura de testes unitários para o pipeline de treinamento, organização de pastas, geração de datasets e validação SWPC/RL
+- Criação do relatório de cobertura da issue 8 em `docs/testes/relatorio_cobertura_issue_8.md`
+- Suporte para passar o caractere Hanzi via argumento no script `run/app_xgrammar_swpc.sh`
+
+### Modificado
+
+- Ajuste no fluxo de execução do parser XGrammar para aceitar entradas customizadas de caracteres Hanzi sem depender de valores fixos no script
+- Reforço da validação de regressão para os testes de dataset, organização de arquivos e parser SWPC
+
 ## [0.5.0] - 2026-09-21
 
 ### Modificado
