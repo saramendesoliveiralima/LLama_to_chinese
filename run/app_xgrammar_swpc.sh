@@ -9,4 +9,7 @@ fi
 
 source "$VENV_DIR/bin/activate"
 
-python src/app_ia/app_xgrammar_swpc.py --hanzi 水 --local-files-only
+HANZI="${1:-水}"
+
+python src/app_ia/app_xgrammar_swpc.py --hanzi "$HANZI" --local-files-only
+
