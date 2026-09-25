@@ -15,7 +15,9 @@ from src.app_ia.app_training_dataset import (
     classify_token,
     convert_jsonl_to_finetuning_dataset,
     load_swpc_character_map,
+    prepare_training_workspace,
     read_text_file,
+    save_model_artifacts,
     to_relative_path,
 )
 
@@ -251,6 +253,49 @@ class TrainingDatasetUnitTest(unittest.TestCase):
         output_path = Path("out.jsonl")
         with self.assertRaises(FileNotFoundError):
             convert_jsonl_to_finetuning_dataset(missing_input, output_path)
+
+    def test_prepare_training_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            training_root = Path(temp_dir) / "training_model"
+            training_root.mkdir(parents=True, exist_ok=True)
+            (training_root / "stale_file.txt").write_text("old", encoding="utf-8")
+            sub = training_root / "sub"
+            sub.mkdir()
+            (sub / "nested.txt").write_text("nested", encoding="utf-8")
+
+            prepared = prepare_training_workspace(training_root)
+            self.assertEqual(prepared, training_root)
+            self.assertTrue(training_root.exists())
+            self.assertEqual(list(training_root.iterdir()), [])
+
+            # Teste quando o diretório ainda não existe
+            new_target = Path(temp_dir) / "brand_new_dir"
+            prepared_new = prepare_training_workspace(new_target)
+            self.assertEqual(prepared_new, new_target)
+            self.assertTrue(new_target.exists())
+
+    def test_save_model_artifacts_without_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            checkpoint_dir = Path(temp_dir) / "checkpoint"
+            gguf_path = checkpoint_dir / "custom_model.gguf"
+
+            result = save_model_artifacts(
+                model=None,
+                tokenizer=None,
+                checkpoint_dir=checkpoint_dir,
+                gguf_path=gguf_path,
+                model_name="test-llama-swpc",
+            )
+
+            self.assertEqual(result["status"], "saved")
+            self.assertEqual(result["export_method"], "hf_checkpoint")
+            self.assertEqual(result["gguf_export_status"], "deferred")
+            self.assertTrue((checkpoint_dir / "Modelfile").exists())
+            self.assertTrue((checkpoint_dir / "ollama_export_manifest.json").exists())
+
+            manifest = json.loads((checkpoint_dir / "ollama_export_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["model_name"], "test-llama-swpc")
+            self.assertIn("custom_model.gguf", manifest["gguf_path"])
 
 
 if __name__ == "__main__":

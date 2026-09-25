@@ -1,89 +1,233 @@
+"""Testes unitários para o parser RL SWPC (app_rl_swpc_parser.py)."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import tempfile
+import unittest
 from pathlib import Path
 
 from src.app_ia.app_model_training import resolve_round_source_model
 from src.app_ia.app_rl_swpc_parser import (
     PolicyGradientAgent,
+    _safe_relative_path,
+    analyze_word_candidates,
+    build_xgrammar_constraint,
+    export_parser_result,
+    load_swpc_character_map,
+    load_swpc_word_map,
     parse_training_documents,
+    read_text_file,
     score_candidate_sequence,
+    tokenise_chinese_text,
+    validate_candidate_with_grammar,
+    xgrammar_available,
 )
-from src.app_ia.app_training_dataset import prepare_training_workspace, save_model_artifacts
 
 
-def test_score_candidate_sequence_rewards_valid_swpc_mapping():
-    feature = {
-        "coverage": 1.0,
-        "grammar_validity": 1.0,
-        "cohesion": 0.8,
-    }
+def create_mock_rl_db(db_path: Path) -> None:
+    """Cria um banco SQLite com tabelas de hanzi e swwc para testes de parsing."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db_path) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE hanzi (
+                hanzi_id INTEGER PRIMARY KEY,
+                character_char TEXT
+            );
+            CREATE TABLE swpc_code (
+                code_id INTEGER PRIMARY KEY,
+                component_char TEXT
+            );
+            CREATE TABLE hanzi_swpc (
+                hanzi_id INTEGER,
+                code_id INTEGER,
+                position INTEGER
+            );
+            CREATE TABLE swwc_words (
+                word_id INTEGER PRIMARY KEY,
+                word_text TEXT,
+                swwc_expression TEXT
+            );
+            CREATE TABLE swwc_word_components (
+                word_id INTEGER,
+                position INTEGER,
+                char_text TEXT,
+                hanzi_id INTEGER
+            );
 
-    score = score_candidate_sequence(feature)
+            INSERT INTO hanzi (hanzi_id, character_char) VALUES (1, '水'), (2, '木');
+            INSERT INTO swpc_code (code_id, component_char) VALUES (10, '水'), (20, '木');
+            INSERT INTO hanzi_swpc (hanzi_id, code_id, position) VALUES (1, 10, 1), (2, 20, 1);
 
-    assert 0.0 < score <= 1.0
-
-
-def test_policy_agent_updates_weights():
-    agent = PolicyGradientAgent()
-    before = dict(agent.weights)
-
-    agent.update({
-        "coverage": 1.0,
-        "grammar_validity": 1.0,
-        "cohesion": 0.5,
-    }, reward=0.9)
-
-    after = agent.weights
-    assert after["coverage"] != before["coverage"] or after["grammar_validity"] != before["grammar_validity"]
-
-
-def test_parse_training_documents_reads_texts_and_returns_records(tmp_path):
-    sample_dir = tmp_path / "training"
-    sample_dir.mkdir()
-    (sample_dir / "demo.txt").write_text("水和木", encoding="utf-8")
-
-    records = parse_training_documents(sample_dir)
-
-    assert len(records) == 1
-    assert records[0]["source_file"] == "demo.txt"
-    assert records[0]["tokens"]
-
-
-def test_save_model_artifacts_creates_checkpoint_manifest(tmp_path):
-    checkpoint_dir = tmp_path / "trained_model"
-
-    result = save_model_artifacts(
-        model=None,
-        tokenizer=None,
-        checkpoint_dir=checkpoint_dir,
-        gguf_path=checkpoint_dir / "model.gguf",
-        model_name="swpc-llama",
-    )
-
-    assert checkpoint_dir.exists()
-    assert (checkpoint_dir / "Modelfile").exists()
-    assert (checkpoint_dir / "ollama_export_manifest.json").exists()
-    assert result["status"] in {"saved", "warning"}
+            INSERT INTO swwc_words (word_id, word_text, swwc_expression) VALUES (1, '水木', 'LR(水,木)');
+            INSERT INTO swwc_word_components (word_id, position, char_text, hanzi_id)
+            VALUES (1, 1, '水', 1), (1, 2, '木', 2);
+            """
+        )
 
 
-def test_prepare_training_workspace_creates_and_cleans_directory(tmp_path):
-    training_root = tmp_path / "training_model"
-    stale_file = training_root / "old.txt"
-    training_root.mkdir(parents=True, exist_ok=True)
-    stale_file.write_text("stale", encoding="utf-8")
+class SwpcRlParserTest(unittest.TestCase):
+    def test_read_text_file_normalizes_and_strips(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            file_path = Path(temp_dir) / "sample.txt"
+            file_path.write_text("\ufeff  水木清华 \r\n\n ", encoding="utf-8")
 
-    prepared = prepare_training_workspace(training_root)
+            normalized = read_text_file(file_path)
+            self.assertEqual(normalized, "水木清华")
 
-    assert prepared == training_root
-    assert training_root.exists()
-    assert list(training_root.iterdir()) == []
+    def test_load_swpc_character_map_success_and_error(self) -> None:
+        missing_db = Path("/path/does/not/exist.sqlite")
+        with self.assertRaises(FileNotFoundError):
+            load_swpc_character_map(missing_db)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "test.sqlite"
+            create_mock_rl_db(db_path)
+
+            char_map = load_swpc_character_map(db_path)
+            self.assertIn("水", char_map)
+            self.assertEqual(char_map["水"], ["水"])
+            self.assertIn("木", char_map)
+            self.assertEqual(char_map["木"], ["木"])
+
+    def test_load_swpc_word_map_success_and_error(self) -> None:
+        missing_db = Path("/path/does/not/exist.sqlite")
+        with self.assertRaises(FileNotFoundError):
+            load_swpc_word_map(missing_db)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "test.sqlite"
+            create_mock_rl_db(db_path)
+
+            word_map = load_swpc_word_map(db_path)
+            self.assertIn("水木", word_map)
+            self.assertEqual(word_map["水木"]["chars"], ["水", "木"])
+            self.assertEqual(word_map["水木"]["expression"], "LR(水,木)")
+
+    def test_tokenise_chinese_text(self) -> None:
+        text = "Hello 世界 123 测试！"
+        tokens = tokenise_chinese_text(text)
+        self.assertEqual(tokens, ["世界", "测试"])
+
+        empty_tokens = tokenise_chinese_text("No chinese here 123.")
+        self.assertEqual(empty_tokens, [])
+
+    def test_score_candidate_sequence(self) -> None:
+        features = {
+            "coverage": 1.0,
+            "grammar_validity": 1.0,
+            "cohesion": 0.8,
+        }
+        score = score_candidate_sequence(features)
+        self.assertTrue(0.0 < score <= 1.0)
+
+        # Testa com features zeradas e faltantes
+        zero_score = score_candidate_sequence({})
+        self.assertEqual(zero_score, 0.0)
+
+    def test_policy_gradient_agent_policy_and_update(self) -> None:
+        agent = PolicyGradientAgent(learning_rate=0.1)
+        features = {"coverage": 1.0, "grammar_validity": 0.8, "cohesion": 0.5}
+
+        policy_weights = agent.policy(features)
+        self.assertIn("coverage", policy_weights)
+        self.assertTrue(0.0 <= policy_weights["coverage"] <= 1.0)
+
+        before = dict(agent.weights)
+        agent.update(features, reward=1.0)
+        after = agent.weights
+
+        # Com recompensa 1.0 (maior que baseline 0.5), os pesos sobem
+        self.assertGreater(after["coverage"], before["coverage"])
+
+    def test_analyze_word_candidates(self) -> None:
+        swpc_map = {"水": ["水"], "木": ["木"]}
+        word_map = {"水木": {"chars": ["水", "木"], "expression": "LR(水,木)"}}
+
+        analysis = analyze_word_candidates("水木", swpc_map, word_map)
+        self.assertEqual(analysis["word"], "水木")
+        self.assertEqual(analysis["chars"], ["水", "木"])
+        self.assertEqual(analysis["coverage"], 1.0)
+        self.assertEqual(analysis["expression"], "LR(水,木)")
+        self.assertTrue(analysis["has_word_mapping"])
+
+        unmapped = analyze_word_candidates("未知", swpc_map, word_map)
+        self.assertEqual(unmapped["coverage"], 0.0)
+        self.assertFalse(unmapped["has_word_mapping"])
+
+    def test_grammar_validation_and_xgrammar_helpers(self) -> None:
+        self.assertIsInstance(xgrammar_available(), bool)
+
+        # Sem restrição
+        self.assertEqual(validate_candidate_with_grammar("LR(水,木)", None), 0.0)
+        self.assertEqual(validate_candidate_with_grammar("", {"compiled": "mock"}), 0.0)
+
+        # Com mock de restrição
+        constraint = {"compiled": "mock"}
+        self.assertEqual(validate_candidate_with_grammar("LR(水,木)", constraint), 1.0)
+        self.assertEqual(validate_candidate_with_grammar("TB(水,木)", constraint), 1.0)
+        self.assertEqual(validate_candidate_with_grammar("TMB(水,木,日)", constraint), 1.0)
+        self.assertEqual(validate_candidate_with_grammar("OTHER(水)", constraint), 0.5)
+
+    def test_safe_relative_path(self) -> None:
+        base = Path("/root/base")
+        sub = base / "child" / "file.txt"
+        self.assertEqual(_safe_relative_path(sub, base), "child/file.txt")
+
+        external = Path("/external/other.txt")
+        self.assertEqual(_safe_relative_path(external, base), str(external))
+
+    def test_parse_training_documents_and_export_result(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_dir = base / "training"
+            training_dir.mkdir()
+            (training_dir / "sample.txt").write_text("水木", encoding="utf-8")
+            (training_dir / "empty.txt").write_text("", encoding="utf-8")
+
+            db_path = base / "swpc.sqlite"
+            create_mock_rl_db(db_path)
+
+            missing_dir = base / "missing"
+            with self.assertRaises(FileNotFoundError):
+                parse_training_documents(training_dir=missing_dir, db_path=db_path)
+
+            records = parse_training_documents(
+                training_dir=training_dir,
+                db_path=db_path,
+                grammar_path=None,
+            )
+
+            self.assertEqual(len(records), 1)
+            self.assertEqual(records[0]["source_file"], "sample.txt")
+            self.assertEqual(records[0]["chars"], ["水", "木"])
+            self.assertEqual(len(records[0]["words"]), 1)
+            self.assertIn("reward", records[0])
+
+            # Exporta resultado
+            out_file = base / "output.json"
+            export_info = export_parser_result(records, output_path=out_file)
+            self.assertTrue(out_file.exists())
+            self.assertEqual(export_info["record_count"], 1)
+
+            payload = json.loads(out_file.read_text(encoding="utf-8"))
+            self.assertEqual(payload["record_count"], 1)
 
 
-def test_resolve_round_source_model_uses_previous_snapshot_as_base(tmp_path):
-    training_root = tmp_path / "training_model"
-    previous_snapshot = training_root / "snapshots" / "dt1_snapshot"
-    previous_snapshot.mkdir(parents=True, exist_ok=True)
-    previous_modelfile = previous_snapshot / "Modelfile.dt1.snapshot"
-    previous_modelfile.write_text("FROM llama3.1\n", encoding="utf-8")
+    def test_resolve_round_source_model_uses_previous_snapshot_as_base(self) -> None:
+        from src.app_ia.app_model_training import resolve_round_source_model
+        with tempfile.TemporaryDirectory() as temp_dir:
+            training_root = Path(temp_dir) / "training_model"
+            previous_snapshot = training_root / "snapshots" / "dt1_snapshot"
+            previous_snapshot.mkdir(parents=True, exist_ok=True)
+            previous_modelfile = previous_snapshot / "Modelfile.dt1.snapshot"
+            previous_modelfile.write_text("FROM llama3.1\n", encoding="utf-8")
 
-    source_model = resolve_round_source_model(training_root, "dt2")
+            source_model = resolve_round_source_model(training_root, "dt2")
+            self.assertEqual(source_model, str(previous_modelfile))
 
-    assert source_model == str(previous_modelfile)
+
+if __name__ == "__main__":
+    unittest.main()
