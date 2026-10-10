@@ -1,4 +1,5 @@
 #!/bin/bash
+export PYTHONDONTWRITEBYTECODE=1
 
 # Caminho do ambiente virtual
 VENV_DIR=".venv"
@@ -13,4 +14,4 @@ fi
 source "$VENV_DIR/bin/activate"
 
 # Executa o script Python
-python src/app_ia/app_com.py
+python src/app_legados/app_com.py

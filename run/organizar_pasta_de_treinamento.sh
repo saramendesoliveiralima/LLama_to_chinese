@@ -1,4 +1,5 @@
 #!/bin/bash
+export PYTHONDONTWRITEBYTECODE=1
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,5 +13,6 @@ fi
 
 source "$VENV_DIR/bin/activate"
 cd "$PROJECT_ROOT"
+export PYTHONPYCACHEPREFIX="${PYTHONPYCACHEPREFIX:-$HOME/.cache/ia-python}"
 
 exec python src/app_ia/organizar_pasta_de_treinamento.py "$@"

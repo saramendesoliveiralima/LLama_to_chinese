@@ -7,6 +7,35 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.7.0] - 2026-10-09
+
+### Adicionado
+
+- Aplicação `src/app_simulation` para executar 100 frases fixas em cada snapshot e na release final
+- Conjunto de 100 frases chinesas em `src/app_simulation/phrases.json`
+- Descoberta automática dos `Modelfile`s em `outputs/training_model/snapshots` e `outputs/training_model/release`
+- Execução dos modelos publicados via Ollama com tags temporárias isoladas por execução
+- Pontuação individual por frase baseada na cobertura de caracteres chineses da resposta
+- Classificação de resultados acima e abaixo de um limiar configurável
+- Tabela comparativa com quantidade analisada, resultados acima/abaixo, média e melhor modelo
+- Persistência dos resultados em JSON, `manifest.json`, `summary.txt` e `comparison_summary.txt`
+- Documentação dedicada do simulador em `APP_SIMULATION.md`
+- Documentação ampliada de treinamento, configuração e fórmulas matemáticas em `TRAINING.md`
+
+### Modificado
+
+- Padronização do pipeline atual para Llama 3
+- Uso de `llama3:8b` como modelo base nos artefatos Ollama
+- Uso de `meta-llama/Meta-Llama-3-8B` como modelo padrão no fine-tuning via Transformers
+- Atualização do `README.md`, `TRAINING_MODEL.md` e `TRAINING.md` para refletir os caminhos e comandos atuais
+- Atualização dos caminhos de saída para `outputs/training_model` e `outputs/simulation`
+- Inclusão da simulação comparativa no fluxo documentado após a publicação dos modelos
+
+### Corrigido
+
+- Remoção das referências obsoletas a `llama3.1`, TinyLlama e `assets/training` na documentação atual
+- Identificação clara do melhor modelo por média de pontuação na execução da simulação
+
 ## [0.6.0] - 2026-09-25
 
 ### Adicionado

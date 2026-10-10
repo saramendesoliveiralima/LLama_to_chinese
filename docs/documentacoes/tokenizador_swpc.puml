@@ -1,0 +1,202 @@
+@startuml tokenizador_swpc
+!pragma useIntermediatePackages false
+
+title Funcionamento do tokenizador chines SWC/SWPC
+
+skinparam backgroundColor #FAFAF7
+skinparam activity {
+  BackgroundColor #E8F1F2
+  BorderColor #315C63
+  ArrowColor #315C63
+  FontColor #17343A
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #B98724
+  FontColor #4A3813
+}
+skinparam partition {
+  BackgroundColor #F1F4F2
+  BorderColor #70847A
+  FontColor #20352C
+}
+
+start
+
+partition "Entrada e inicializacao" {
+  :Receber texto chines;
+  note right
+    Exemplo:
+    "我爱中国"
+
+    Uso programatico:
+    ChineseTokenizer(db_path).decode(text)
+  end note
+
+  :Receber caminho do banco SQLite;
+
+  if (Banco existe?) then (nao)
+    :Lancar FileNotFoundError;
+    stop
+  else (sim)
+    :Abrir conexao SQLite em modo somente leitura;
+  endif
+
+  fork
+    :Carregar character_map;
+    note right
+      hanzi + hanzi_swpc + swpc_code
+
+      Resultado:
+      caractere -> lista de componentes SWPC
+    end note
+  fork again
+    :Carregar word_map;
+    note right
+      swwc_words + swwc_word_components
+
+      Resultado:
+      palavra -> expressao SWC,
+      caracteres e ids de hanzi
+
+      Se as tabelas nao existirem,
+      usa mapa vazio.
+    end note
+  fork again
+    :Carregar structure_map;
+    note right
+      bnf_structures + hanzi
+
+      Resultado:
+      caractere -> estrutura BNF em JSON
+    end note
+  fork again
+    :Carregar code_map;
+    note right
+      swpc_code
+
+      Resultado:
+      codigo de componente -> caractere
+    end note
+  end fork
+
+  :Disponibilizar quatro mapas em memoria;
+}
+
+partition "Segmentacao lexical - tokenize" {
+  :Encontrar sequencias de caracteres chineses;
+  note right
+    CHINESE_RUN_RE identifica apenas
+    blocos U+4E00 a U+9FFF.
+
+    Texto fora desses blocos nao entra
+    na segmentacao de palavras.
+  end note
+
+  while (Existe trecho chines nao processado?) is (sim)
+    :Obter posicao atual no trecho;
+    :Buscar palavras do word_map
+    que comecam nessa posicao;
+
+    if (Ha palavras candidatas?) then (sim)
+      :Escolher a candidata mais longa;
+      note right
+        Regra de maior correspondencia:
+        evita separar uma palavra cadastrada
+        em caracteres menores.
+      end note
+    else (nao)
+      :Usar um unico caractere como token;
+      note right
+        Fallback para caracteres
+        sem palavra SWC cadastrada.
+      end note
+    endif
+
+    :Adicionar token e avancar pelo seu tamanho;
+  endwhile (nao)
+
+  :Produzir lista de palavras/token;
+}
+
+partition "Decodificacao da palavra" {
+  while (Existe token?) is (sim)
+    :Ler expressao SWC da palavra;
+    note right
+      Se houver expressao JSON valida,
+      converte para word_structure.
+      Caso contrario, preserva o valor bruto.
+    end note
+
+    while (Existe caractere chines no token?) is (sim)
+      :Chamar decode_character(caractere);
+    endwhile (nao)
+
+    :Montar decode_word();
+    note right
+      Inclui:
+      - palavra e expressao SWC
+      - estrutura da palavra
+      - caracteres decodificados
+      - componentes SWPC unicos
+      - indicador de mapeamento
+    end note
+  endwhile (nao)
+}
+
+partition "Decodificacao recursiva SWPC" {
+  :Consultar componentes do caractere;
+  :Consultar estrutura BNF do caractere;
+  :Resolver codigos para {code, char};
+  :Construir structure_tree uniforme;
+
+  if (Caractere ja esta nos ancestrais?) then (sim)
+    :Marcar cycle_detected = true;
+    :Nao expandir os filhos;
+  else (nao)
+    if (depth >= max_depth?) then (sim)
+      :Marcar max_depth_reached = true;
+      :Nao expandir os filhos;
+    else (nao)
+      :Recursar para cada componente diferente
+      do proprio caractere;
+    endif
+  endif
+
+  :Retornar no com char, depth,
+  componentes, estrutura e children;
+  note right
+    A recursao termina quando:
+    - nao ha componentes;
+    - encontra ciclo;
+    - atinge max_depth = 16.
+  end note
+}
+
+partition "Montagem da resposta decode" {
+  :Calcular character_level;
+  note right
+    Percorre todos os caracteres chineses
+    do texto original e preserva a posicao.
+  end note
+
+  :Calcular word_level;
+  :Contar palavras e caracteres;
+  :Contar palavras efetivamente decodificadas;
+
+  :Retornar JSON estruturado;
+  note right
+    {
+      text,
+      words,
+      word_level,
+      character_level,
+      word_count,
+      character_count,
+      decoded_word_count
+    }
+  end note
+}
+
+stop
+@enduml

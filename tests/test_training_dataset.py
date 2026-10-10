@@ -167,6 +167,11 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             self.assertEqual(lines[0]["id"], "001")
             self.assertIn("token_analysis", lines[0])
             self.assertIn("summary", lines[0])
+<<<<<<< HEAD
+=======
+            self.assertIn("decoded", lines[0])
+            self.assertEqual(lines[0]["decoded"]["word_count"], 2)
+>>>>>>> release/0.7.0
 
             summary_data = json.loads(out_summary.read_text(encoding="utf-8"))
             self.assertEqual(summary_data["files_processed"], 2)
@@ -247,6 +252,10 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             assistant_content = json.loads(messages[2]["content"])
             self.assertEqual(assistant_content["source_file"], "1.txt")
             self.assertIn("swpc_analysis", assistant_content)
+<<<<<<< HEAD
+=======
+            self.assertIn("decoded", assistant_content)
+>>>>>>> release/0.7.0
 
     def test_convert_jsonl_missing_input_raises(self) -> None:
         missing_input = Path("/path/to/nonexistent.jsonl")

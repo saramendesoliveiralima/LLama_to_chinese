@@ -22,6 +22,10 @@ from src.app_ia.app_model_training import (
     train_round,
     write_modelfile,
 )
+<<<<<<< HEAD
+=======
+from src.app_ia.training import FineTuningConfig, TrainingWeights
+>>>>>>> release/0.7.0
 
 
 def create_mock_swpc_db(db_path: Path) -> None:
@@ -216,6 +220,40 @@ class ModelTrainingTest(unittest.TestCase):
             self.assertEqual(args.model_name, "custom-swpc")
             self.assertEqual(args.rounds, ["dt1", "dt2"])
 
+<<<<<<< HEAD
+=======
+    def test_parse_args_supports_real_training_configuration(self) -> None:
+        with patch("sys.argv", ["script.py", "--train-model", "--base-model", "local/model", "--epochs", "2"]):
+            args = parse_args()
+            self.assertTrue(args.train_model)
+            self.assertEqual(args.base_model, "local/model")
+            self.assertEqual(args.epochs, 2.0)
+
+    def test_fine_tuning_config_is_reproducible(self) -> None:
+        config = FineTuningConfig(base_model="local/model", epochs=2.0, max_length=512)
+        self.assertEqual(config.base_model, "local/model")
+        self.assertEqual(config.max_length, 512)
+
+    def test_training_weights_calculate_batch_warmup_and_learning_rate(self) -> None:
+        weights = TrainingWeights(
+            learning_rate=1.0,
+            batch_size=2,
+            gradient_accumulation_steps=4,
+            warmup_ratio=0.2,
+        )
+        self.assertEqual(weights.effective_batch_size, 8)
+        self.assertEqual(weights.warmup_steps(10), 2)
+        self.assertEqual(weights.learning_rate_at(1, 10), 0.5)
+        self.assertEqual(weights.learning_rate_at(2, 10), 1.0)
+        self.assertEqual(weights.learning_rate_at(10, 10), 0.0)
+
+    def test_training_weights_reject_invalid_values(self) -> None:
+        with self.assertRaises(ValueError):
+            TrainingWeights(learning_rate=0)
+        with self.assertRaises(ValueError):
+            TrainingWeights(warmup_ratio=1)
+
+>>>>>>> release/0.7.0
     def test_root_app_model_training_shim_import(self) -> None:
         import src.app_model_training as root_amt
         self.assertTrue(callable(root_amt.main))

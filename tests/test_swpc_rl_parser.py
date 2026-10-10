@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from src.app_ia.app_model_training import resolve_round_source_model
-from src.app_ia.app_rl_swpc_parser import (
+from src.app_legados.app_rl_swpc_parser import (
     PolicyGradientAgent,
     _safe_relative_path,
     analyze_word_candidates,

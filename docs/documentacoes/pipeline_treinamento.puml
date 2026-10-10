@@ -1,0 +1,207 @@
+@startuml pipeline_treinamento
+!pragma useIntermediatePackages false
+
+' Pipeline implementado em src/app_ia/app_model_training.py
+
+title Pipeline de treinamento por rodadas - app_ia
+
+skinparam backgroundColor #FAFAF7
+skinparam activity {
+  BackgroundColor #E8F1F2
+  BorderColor #315C63
+  ArrowColor #315C63
+  FontColor #17343A
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #B98724
+  FontColor #4A3813
+}
+skinparam partition {
+  BackgroundColor #F1F4F2
+  BorderColor #70847A
+  FontColor #20352C
+}
+
+start
+
+partition "Inicializacao" {
+  :Receber argumentos da CLI;
+  note right
+    python -m src.app_ia.app_model_training
+
+    Entradas configuraveis:
+    - --source-dir
+    - --training-model-dir
+    - --db-path
+    - --model-name
+    - --rounds
+    - --train-model
+    - --base-model
+    - --epochs
+  end note
+
+  :Definir diretorios padrao;
+  note right
+    source_dir = assets/data_training
+    training_model_dir = outputs/training_model
+    db_path = banco SQLite SWPC
+  end note
+
+  :Selecionar rodadas solicitadas;
+  note right
+    Ordem padrao:
+    dt1 -> dt2 -> dt4 -> dt8 -> dt16 -> dt32
+
+    Tamanhos maximos:
+    1.000, 2.000, 4.000, 8.000,
+    16.000 e 32.000 arquivos.
+  end note
+}
+
+partition "Preparacao da rodada" {
+  while (Ha outra rodada?) is (sim)
+    :Garantir que o ZIP existe;
+    note right
+      source_dir/<round>.zip
+      Exemplo: assets/data_training/dt1.zip
+    end note
+
+    if (Rodada inicial dt1?) then (sim)
+      :Limpar training_model_dir/work;
+      note right
+        Remove arquivos e subpastas de execucoes anteriores.
+        Os snapshots ja publicados nao sao removidos.
+      end note
+    else (nao)
+      :Manter snapshots anteriores;
+    endif
+
+    :Resolver modelo-base da rodada;
+    note right
+      dt1: llama3:8b (padrao)
+      Rodadas seguintes:
+      snapshot da rodada anterior;
+      se ausente, release existente;
+      se ausente, modelo padrao.
+    end note
+
+    :Extrair somente arquivos .txt do ZIP;
+    note right
+      work/<round>/
+      Nomes sao achatados para o nome do arquivo.
+      Entradas sao ordenadas antes do processamento.
+    end note
+
+    if (Foi extraido algum .txt?) then (nao)
+      :Abortar rodada com ValueError;
+      stop
+    else (sim)
+      :Continuar para preparacao do dataset;
+    endif
+  
+    partition "Construcao do dataset" {
+      :Ler arquivos TXT da rodada;
+      :Normalizar texto e analisar tokens;
+      note right
+        build_training_dataset()
+
+        Usa o SQLite SWPC para:
+        - identificar palavras chinesas;
+        - decompor caracteres;
+        - mapear componentes SWPC;
+        - calcular metricas agregadas.
+      end note
+
+      :Gerar <round>_dataset.jsonl;
+      note right
+        Um registro JSON por entrada processada,
+        incluindo texto, tokens e decodificacao SWPC.
+      end note
+
+      :Gerar <round>_summary.json;
+      note right
+        Metricas da rodada:
+        arquivos, caracteres, tokens chineses,
+        tokens mapeados e registros produzidos.
+      end note
+
+      :Converter dataset para <round>_finetuning.jsonl;
+      note right
+        Formato de conversacao/chat usado
+        pelo fine-tuning opcional.
+      end note
+    }
+
+    partition "Publicacao do snapshot" {
+      :Criar snapshots/<round>_snapshot/;
+      :Copiar dataset, resumo e dataset de fine-tuning;
+
+      if (--train-model foi informado?) then (sim)
+        :Executar ModelTrainingService.train();
+        note right
+          FineTuningConfig:
+          - modelo-base Hugging Face
+          - epocas
+          - pesos e hiperparametros
+
+          Saida:
+          <round>_snapshot/checkpoint/
+        end note
+      else (nao)
+        :Registrar treinamento como prepared;
+        note right
+          O pipeline prepara artefatos sem exigir
+          Transformers, GPU ou download de modelo.
+        end note
+      endif
+
+      :Gerar <round>_snapshot_manifest.json;
+      note right
+        Registra rodada, ZIP, quantidade de arquivos,
+        modelo-base, artefatos, resultado do treino
+        e timestamp UTC.
+      end note
+
+      :Gerar Modelfile.<round>.snapshot;
+      note right
+        Referencia o modelo-base e fixa parametros
+        de inferencia para uso no Ollama.
+      end note
+    }
+
+    :Registrar snapshot da rodada;
+  endwhile (nao)
+}
+
+partition "Release final" {
+  :Selecionar o ultimo snapshot publicado;
+  :Criar outputs/training_model/release/;
+  :Gerar Modelfile.release;
+  note right
+    A release aponta para o Modelfile
+    do ultimo snapshot executado.
+  end note
+
+  :Gerar release_manifest.json;
+  note right
+    Consolida nome do modelo,
+    rodadas executadas e timestamp UTC.
+  end note
+}
+
+partition "Artefatos finais" {
+  :Disponibilizar snapshots incrementais;
+  :Disponibilizar release para inferencia Ollama;
+  note right
+    outputs/training_model/
+    +-- snapshots/
+    |   +-- dt1_snapshot/
+    |   +-- dt2_snapshot/
+    |   +-- ...
+    +-- release/
+  end note
+}
+
+stop
+@enduml

@@ -1,0 +1,217 @@
+@startuml app_simulation
+!pragma useIntermediatePackages false
+
+title Fluxo do app_simulation - avaliacao comparativa via Ollama
+
+skinparam backgroundColor #FAFAF7
+skinparam activity {
+  BackgroundColor #E8F1F2
+  BorderColor #315C63
+  ArrowColor #315C63
+  FontColor #17343A
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #B98724
+  FontColor #4A3813
+}
+skinparam partition {
+  BackgroundColor #F1F4F2
+  BorderColor #70847A
+  FontColor #20352C
+}
+
+start
+
+partition "Configuracao" {
+  :Ler argumentos da CLI;
+  note right
+    python -m src.app_simulation.simulation
+
+    Parametros:
+    - --training-model-dir
+    - --output-dir
+    - --phrases
+    - --count (padrao: 100)
+    - --timeout (padrao: 300 s)
+    - --threshold (padrao: 0.5)
+  end note
+
+  if (0 <= threshold <= 1?) then (nao)
+    :Interromper com erro de argumento;
+    stop
+  else (sim)
+    :Continuar simulacao;
+  endif
+}
+
+partition "Descoberta das entradas" {
+  :Examinar training_model_dir/snapshots/;
+  :Encontrar Modelfile.*.snapshot;
+  :Adicionar cada snapshot a lista de modelos;
+
+  :Verificar training_model_dir/release/Modelfile.release;
+  if (Release existe?) then (sim)
+    :Adicionar release a lista de modelos;
+  else (nao)
+    :Seguir sem release;
+  endif
+
+  if (Nenhum modelo encontrado?) then (sim)
+    :Lancar FileNotFoundError;
+    stop
+  else (nao)
+    :Carregar phrases.json;
+  endif
+
+  if (Ha frases suficientes?) then (nao)
+    :Lancar ValueError;
+    stop
+  else (sim)
+    :Selecionar as primeiras count frases;
+  endif
+
+  :Gerar run_id UTC;
+  :Criar output_dir/run_id/;
+  note right
+    A pasta da execucao e criada com
+    exist_ok=False para evitar sobrescrever
+    uma simulacao anterior.
+  end note
+}
+
+partition "Avaliacao de cada modelo" {
+  while (Existe modelo nao avaliado?) is (sim)
+    :Gerar tag Ollama temporaria;
+    note right
+      swpc-sim-<nome-sanitizado>-<run_id>
+    end note
+
+    :Executar ollama create;
+    note right
+      ollama create <tag> -f <modelfile>
+
+      O Modelfile pode ser de um snapshot
+      ou da release final.
+    end note
+
+    if (Criacao retornou erro?) then (sim)
+      :Lancar RuntimeError;
+      stop
+    else (nao)
+      :Modelo pronto para inferencia;
+    endif
+
+    partition "Inferencia por frase" {
+      while (Existe frase nao processada?) is (sim)
+        :Montar prompt de analise chinesa;
+        :Executar ollama run;
+        note right
+          subprocess.run com:
+          - timeout configuravel
+          - stdout capturado
+          - stderr capturado
+          - return_code preservado
+        end note
+
+        if (Timeout ou falha do processo?) then (falha)
+          :Registrar erro na resposta;
+          note right
+            A execucao nao e interrompida
+            por return_code != 0.
+            O resultado recebe ok = false.
+          end note
+        else (sucesso)
+          :Capturar resposta do modelo;
+        endif
+
+        :Extrair caracteres chineses da frase;
+        :Encontrar intersecao com a resposta;
+        :Calcular score;
+        note right
+          score = caracteres reconhecidos /
+                  caracteres chineses distintos da frase
+
+          Score arredondado para 4 casas.
+        end note
+
+        :Registrar resultado individual;
+        note right
+          phrase, response, stderr,
+          return_code, timestamps,
+          ok, score e recognized_characters.
+        end note
+      endwhile (nao)
+    }
+
+    :Classificar resultados pelo threshold;
+    note right
+      Para o modelo:
+      - analisados
+      - acima do limiar
+      - abaixo do limiar
+      - average_score
+      - threshold
+    end note
+
+    :Gravar <modelo>.json;
+    note right
+      Contem definicao do modelo,
+      tag Ollama, respostas individuais
+      e resumo agregado.
+    end note
+
+    :Adicionar resumo a model_results;
+  endwhile (nao)
+}
+
+partition "Comparacao e persistencia" {
+  :Selecionar melhor modelo;
+  note right
+    max(model_results, key=average_score)
+  end note
+
+  :Montar manifest.json;
+  note right
+    Inclui:
+    - run_id e created_at
+    - phrase_count e model_count
+    - regra de pontuacao
+    - best_model
+    - resumo de todos os modelos
+  end note
+
+  :Gravar output_dir/run_id/manifest.json;
+  :Atualizar output_dir/latest.json;
+
+  :Formatar resumo textual;
+  note right
+    Tabela por modelo:
+    analisados | acima | abaixo | media
+  end note
+
+  :Gravar run_dir/summary.txt;
+  :Atualizar output_dir/comparison_summary.txt;
+}
+
+partition "Saida" {
+  :Imprimir resumo no terminal;
+  :Imprimir resultado JSON completo;
+  :Retornar manifest e run_dir;
+  note right
+    Estrutura aproximada:
+
+    outputs/simulation/<run_id>/
+    +-- <snapshot>.json
+    +-- release.json
+    +-- manifest.json
+    +-- summary.txt
+
+    outputs/simulation/
+    +-- latest.json
+    +-- comparison_summary.txt
+  end note
+}
+
+stop
+@enduml
