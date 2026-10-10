@@ -21,7 +21,13 @@ Em seguida, foram instaladas as principais dependências necessárias para execu
 
 Essa configuração permitiu executar localmente um modelo de linguagem e controlar sua saída durante a inferência.
 
-Nota sobre os dados: os arquivos SQLite utilizados pelo projeto (por exemplo em assets/data/*.sqlite) não são incluídos no repositório por questões de proteção de direitos autorais e distribuição. Para reproduzir os experimentos, obtenha os arquivos necessários junto às fontes autorizadas ou ao responsável pelo projeto e coloque-os localmente na pasta assets/data. Certifique-se de ter permissão para usar e distribuir esses dados antes de adicioná-los ao repositório.
+Nota sobre os dados: o banco utilizado para gerar a gramática completa é
+`assets/data/swpc_bnf.sqlite` e não é incluído no repositório por questões de
+proteção de direitos autorais e distribuição. Ele deve disponibilizar as
+tabelas `swpc_code`, `macro_units`, `bnf_structures` e `hanzi`. Para reproduzir
+esse fluxo, obtenha o arquivo junto às fontes autorizadas ou ao responsável
+pelo projeto e coloque-o nesse caminho. Certifique-se de ter permissão para
+usar e distribuir esses dados antes de adicioná-lo ao repositório.
 
 ## 3. Seleção do modelo
 

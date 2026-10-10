@@ -88,11 +88,11 @@ def organize_training_data(source_dir: Path = SOURCE_DIR, target_dir: Path = TAR
     return archives
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Organiza dados THUCNews1 em pastas dtN, numeradas e compactadas em ZIP.")
     parser.add_argument("--source", type=Path, default=SOURCE_DIR, help="Diretório da fonte original de dados")
     parser.add_argument("--target", type=Path, default=TARGET_DIR, help="Diretório de destino para organizar os datasets")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     archives = organize_training_data(args.source, args.target)
 

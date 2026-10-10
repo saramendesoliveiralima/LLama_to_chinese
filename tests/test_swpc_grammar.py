@@ -1,24 +1,29 @@
-"""Testes de regressão para a geração da gramática SWPC."""
+"""Testes de regressão e unitários para a geração da gramática SWPC e utilitários."""
 
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import xgrammar as xgr
 
-from src.app_ia.app_com_swpc import (
+from src.app_legados.app_com_swpc import (
     FALLBACK_TERMINALS,
     build_core_ebnf,
     build_ebnf_from_db,
     build_ollama_payload,
     extract_structure_from_content,
     format_experiment_error,
+    load_terminals_from_db,
+    resolve_db_path,
+    sanitize_rule_name,
     terminals_for_run,
     validate_structure,
 )
-from src.app_ia.app_xgrammar_swpc import resolve_hanzi_rule
+from src.app_legados.app_xgrammar_swpc import create_parser, resolve_hanzi_rule
 
 
 class SwpcGrammarTest(unittest.TestCase):
@@ -29,6 +34,12 @@ class SwpcGrammarTest(unittest.TestCase):
     def test_hanzi_rule_can_be_selected_for_constrained_generation(self) -> None:
         grammar = Path("assets/grammar/swpc.bnf").read_text(encoding="utf-8")
         self.assertEqual(resolve_hanzi_rule(grammar, "水"), "HANZI_451")
+
+    def test_hanzi_rule_raises_value_error_for_missing_char(self) -> None:
+        grammar = Path("assets/grammar/swpc.bnf").read_text(encoding="utf-8")
+        with self.assertRaises(ValueError) as ctx:
+            resolve_hanzi_rule(grammar, "ã")
+        self.assertIn("não possui uma regra HANZI", str(ctx.exception))
 
     def test_missing_database_uses_valid_fallback_terminals(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -143,6 +154,69 @@ class SwpcGrammarTest(unittest.TestCase):
             extract_structure_from_content('{\n  "structure": "LR(木,\\u67'),
             "LR(木,",
         )
+
+        # Conteúdo sem chave structure levanta ValueError
+        with self.assertRaises(ValueError):
+            extract_structure_from_content("resposta sem padrao json")
+
+    def test_sanitize_rule_name(self) -> None:
+        self.assertEqual(sanitize_rule_name("STANDARD_RULE_1"), "STANDARD_RULE_1")
+        self.assertEqual(sanitize_rule_name("Tp↓"), "Tp_u2193_")
+        self.assertEqual(sanitize_rule_name(""), "RULE")
+        self.assertEqual(sanitize_rule_name(None), "RULE")
+
+    def test_load_terminals_from_db_and_terminals_for_run(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            missing_db = base / "non_existent.sqlite"
+            with self.assertRaises(FileNotFoundError):
+                load_terminals_from_db(missing_db)
+
+            db_path = base / "valid.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.execute("CREATE TABLE swpc_code (code_id INTEGER, component_char TEXT);")
+                conn.execute("INSERT INTO swpc_code VALUES (1, '水'), (2, '木'), (3, '水');")
+
+            terminals = load_terminals_from_db(db_path)
+            self.assertEqual(terminals, ["水", "木"])
+
+            # Teste com terminals_for_run usando banco existente
+            run_terminals = terminals_for_run(db_path)
+            self.assertEqual(run_terminals, ["水", "木"])
+
+            # Teste com banco vazio levantando ValueError
+            empty_db = base / "empty.sqlite"
+            with sqlite3.connect(empty_db) as conn:
+                conn.execute("CREATE TABLE swpc_code (code_id INTEGER, component_char TEXT);")
+            with self.assertRaises(ValueError):
+                load_terminals_from_db(empty_db)
+
+    def test_resolve_db_path(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            data_dir = base / "assets" / "data"
+            data_dir.mkdir(parents=True)
+
+            # Sem arquivo criado -> default
+            default_path = resolve_db_path(base)
+            self.assertEqual(default_path.name, "swpc_bnf.sqlite")
+
+            # Com env var customizada
+            with patch.dict(os.environ, {"SWPC_DB_FILENAME": "custom_name.sqlite"}):
+                env_path = resolve_db_path(base)
+                self.assertEqual(env_path.name, "custom_name.sqlite")
+
+            # Com swpc_bnf_db.sqlite presente
+            (data_dir / "swpc_bnf_db.sqlite").write_text("", encoding="utf-8")
+            found_path = resolve_db_path(base)
+            self.assertEqual(found_path.name, "swpc_bnf_db.sqlite")
+
+    def test_xgrammar_swpc_cli_parser(self) -> None:
+        parser = create_parser()
+        args = parser.parse_args(["--hanzi", "水", "--max-new-tokens", "64"])
+        self.assertEqual(args.hanzi, "水")
+        self.assertEqual(args.max_new_tokens, 64)
+        self.assertEqual(args.model, "TinyLlama/TinyLlama-1.1B-Chat-v1.0")
 
 
 if __name__ == "__main__":

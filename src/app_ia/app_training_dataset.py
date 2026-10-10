@@ -18,9 +18,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from src.app_ia.tokenizer import ChineseTokenizer
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_TRAINING_DIR = BASE_DIR / "assets" / "training"
-DEFAULT_TRAINING_MODEL_DIR = BASE_DIR / "training_model"
+DEFAULT_TRAINING_MODEL_DIR = BASE_DIR / "outputs" / "training_model"
 DEFAULT_DB_PATH = BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite"
 DEFAULT_OUTPUT_JSONL = DEFAULT_TRAINING_MODEL_DIR / "training_dataset_swpc.jsonl"
 DEFAULT_OUTPUT_SUMMARY = DEFAULT_TRAINING_MODEL_DIR / "training_dataset_swpc_summary.json"
@@ -28,6 +30,14 @@ DEFAULT_OUTPUT_FINETUNING = DEFAULT_TRAINING_MODEL_DIR / "llm_finetuning_dataset
 DEFAULT_CHECKPOINT_DIR = DEFAULT_TRAINING_MODEL_DIR / "trained_model"
 DEFAULT_GGUF_PATH = DEFAULT_CHECKPOINT_DIR / "model.gguf"
 CHINESE_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def to_relative_path(path: Path) -> str:
+    """Retorna o caminho relativo a BASE_DIR se for subcaminho, senão o caminho original em str."""
+    try:
+        return str(path.resolve().relative_to(BASE_DIR.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def prepare_training_workspace(training_model_dir: Path | str = DEFAULT_TRAINING_MODEL_DIR) -> Path:
@@ -168,6 +178,7 @@ def build_training_dataset(
         raise FileNotFoundError(f"Diretório de treinamento não encontrado: {training_dir}")
 
     swpc_map = load_swpc_character_map(db_path)
+    tokenizer = ChineseTokenizer(db_path, character_map=swpc_map)
 
     training_files = sorted(training_dir.glob("*.txt"))
     if max_files is not None:
@@ -189,12 +200,14 @@ def build_training_dataset(
             continue
 
         token_analysis, file_summary = analyze_text_tokens(text, swpc_map)
+        decoded = tokenizer.decode(text)
 
         record = {
             "id": file_path.stem,
             "source_file": file_path.name,
-            "source_path": str(file_path.relative_to(BASE_DIR)),
+            "source_path": to_relative_path(file_path),
             "text": text,
+            "decoded": decoded,
             "token_analysis": token_analysis,
             "summary": {
                 "char_count": file_summary["char_count"],
@@ -219,7 +232,7 @@ def build_training_dataset(
             {
                 "id": file_path.stem,
                 "source_file": file_path.name,
-                "source_path": str(file_path.relative_to(BASE_DIR)),
+                "source_path": to_relative_path(file_path),
                 "chinese_token_count": file_summary["chinese_token_count"],
                 "swpc_mapped_token_count": file_summary["swpc_mapped_token_count"],
                 "swpc_mapping_rate": file_summary["swpc_mapping_rate"],
@@ -231,9 +244,9 @@ def build_training_dataset(
         for record in dataset_records:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    aggregate_summary["dataset_jsonl"] = str(output_jsonl.relative_to(BASE_DIR))
-    aggregate_summary["database"] = str(db_path.relative_to(BASE_DIR))
-    aggregate_summary["training_dir"] = str(training_dir.relative_to(BASE_DIR))
+    aggregate_summary["dataset_jsonl"] = to_relative_path(output_jsonl)
+    aggregate_summary["database"] = to_relative_path(db_path)
+    aggregate_summary["training_dir"] = to_relative_path(training_dir)
     aggregate_summary["generated_at"] = datetime.now(timezone.utc).isoformat()
     aggregate_summary["dataset_size"] = len(dataset_records)
 
@@ -396,6 +409,7 @@ def convert_jsonl_to_finetuning_dataset(
             {
                 "source_file": record.get("source_file"),
                 "summary": summary,
+                "decoded": record.get("decoded", {}),
                 "swpc_analysis": token_summary,
             },
             ensure_ascii=False,
@@ -512,15 +526,15 @@ def main() -> None:
     args = parse_args()
     prepare_training_workspace(args.training_model_dir)
 
-    if not args.output_jsonl.is_absolute():
+    if args.output_jsonl == DEFAULT_OUTPUT_JSONL or not args.output_jsonl.is_absolute():
         args.output_jsonl = args.training_model_dir / args.output_jsonl.name
-    if not args.output_summary.is_absolute():
+    if args.output_summary == DEFAULT_OUTPUT_SUMMARY or not args.output_summary.is_absolute():
         args.output_summary = args.training_model_dir / args.output_summary.name
-    if not args.output_finetuning.is_absolute():
+    if args.output_finetuning == DEFAULT_OUTPUT_FINETUNING or not args.output_finetuning.is_absolute():
         args.output_finetuning = args.training_model_dir / args.output_finetuning.name
-    if not args.checkpoint_dir.is_absolute():
+    if args.checkpoint_dir == DEFAULT_CHECKPOINT_DIR or not args.checkpoint_dir.is_absolute():
         args.checkpoint_dir = args.training_model_dir / args.checkpoint_dir.name
-    if not args.gguf_path.is_absolute():
+    if args.gguf_path == DEFAULT_GGUF_PATH or not args.gguf_path.is_absolute():
         args.gguf_path = args.training_model_dir / args.gguf_path.name
 
     result = build_training_dataset(

@@ -1,6 +1,6 @@
 # Pipeline de treinamento por reforço com ZIPs de treino
 
-Este documento descreve o fluxo de treinamento implementado para processar os arquivos de treino organizados em ZIPs e gerar snapshots e artefatos de release para uso com Ollama.
+Este documento descreve o fluxo de treinamento Llama 3 implementado para processar os arquivos de treino organizados em ZIPs e gerar snapshots e artefatos de release para uso com Ollama.
 
 ## Visão geral
 
@@ -47,7 +47,7 @@ assets/data_training/
 Os artefatos do pipeline são gerados em:
 
 ```text
-training_model/
+outputs/training_model/
 ├── work/
 │   ├── dt1/
 │   ├── dt2/
@@ -76,7 +76,7 @@ training_model/
 
 ### 1) Reset inicial do workspace
 
-A pasta de trabalho `training_model/work` é limpa somente antes da primeira rodada, quando o processo começa pelo lote `dt1`.
+A pasta de trabalho `outputs/training_model/work` é limpa somente antes da primeira rodada, quando o processo começa pelo lote `dt1`.
 
 Esse reset inicial garante que o ambiente de treinamento comece em um estado limpo, sem artefatos antigos de execuções anteriores.
 
@@ -94,7 +94,7 @@ Para cada rodada, o script:
 Exemplo:
 
 ```text
-training_model/work/dt1/
+outputs/training_model/work/dt1/
 ├── 000001.txt
 ├── 000002.txt
 ├── ...
@@ -105,8 +105,8 @@ training_model/work/dt1/
 
 O pipeline implementa um fluxo de aprendizagem incremental por etapas.
 
-- `dt1` treina a partir do modelo base inicial (`llama3.1` ou outro modelo de referência configurado).
-- ao fim da rodada, o snapshot de `dt1` é publicado em `training_model/snapshots/dt1_snapshot/`
+- `dt1` treina a partir do modelo base Llama 3 (`llama3:8b` no Ollama ou `meta-llama/Meta-Llama-3-8B` no Transformers).
+- ao fim da rodada, o snapshot de `dt1` é publicado em `outputs/training_model/snapshots/dt1_snapshot/`
 - `dt2` identifica o snapshot anterior e usa esse artefato como modelo de entrada para a próxima rodada
 - `dt4`, `dt8`, `dt16` e `dt32` repetem o mesmo padrão, acumulando conhecimento de rodada em rodada
 
@@ -140,7 +140,7 @@ As métricas incluem:
 Ao final de cada rodada, o pipeline copia os artefatos para a pasta de snapshot:
 
 ```text
-training_model/snapshots/dt1_snapshot/
+outputs/training_model/snapshots/dt1_snapshot/
 ├── dt1_dataset.jsonl
 ├── dt1_summary.json
 ├── dt1_snapshot_manifest.json
@@ -155,7 +155,7 @@ Esses snapshots servem como artefatos intermediários, preservando o estado de c
 Quando todas as rodadas forem executadas, o pipeline gera o artefato final de release em:
 
 ```text
-training_model/release/
+outputs/training_model/release/
 ├── Modelfile.release
 └── release_manifest.json
 ```
@@ -187,7 +187,58 @@ python3 src/app_model_training.py
 python3 src/app_model_training.py --rounds dt1 dt4 dt8
 ```
 
-Nesse caso, o pipeline usa o snapshot anterior para continuar o aprendizado quando a rodada selecionada não for a primeira.
+## Como usar o modelo treinado no Ollama
+
+Após a execução do pipeline, os artefatos prontos para uso ficam em `outputs/training_model/release/` e também em cada snapshot em `outputs/training_model/snapshots/`.
+
+### 1) Registrar o modelo no Ollama
+
+Para carregar a versão final do release:
+
+```bash
+ollama create swpc-reinforcement-model:release -f outputs/training_model/release/Modelfile.release
+```
+
+Se quiser testar uma rodada intermediária, basta usar o Modelfile do snapshot correspondente:
+
+```bash
+ollama create swpc-reinforcement-model:dt8 -f outputs/training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
+```
+
+### 2) Executar o modelo localmente
+
+```bash
+ollama run swpc-reinforcement-model:release
+```
+
+Ou, para uma rodada específica:
+
+```bash
+ollama run swpc-reinforcement-model:dt8
+```
+
+## Comparação entre snapshots e release
+
+Depois de publicar os modelos, a aplicação de simulação executa as mesmas 100
+frases em cada snapshot e na release:
+
+```bash
+python3 -m src.app_simulation.simulation
+```
+
+Os resultados ficam em `outputs/simulation/<timestamp>/`. A execução produz um
+arquivo JSON por modelo, `manifest.json` com as métricas, `summary.txt` com a
+tabela da execução e `comparison_summary.txt` com o resumo mais recente. A
+tabela informa arquivos analisados, resultados acima e abaixo do limiar, média
+de pontuação e o melhor modelo.
+
+### 3) Exemplo de uso
+
+```text
+> Escreva uma frase curta em chinês com estrutura SWPC válida.
+```
+
+O modelo responderá usando o template configurado no `Modelfile`, com temperatura baixa e foco em respostas estruturadas.
 
 ## Observações importantes
 

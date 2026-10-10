@@ -7,6 +7,48 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.7.0] - 2026-10-09
+
+### Adicionado
+
+- Aplicação `src/app_simulation` para executar 100 frases fixas em cada snapshot e na release final
+- Conjunto de 100 frases chinesas em `src/app_simulation/phrases.json`
+- Descoberta automática dos `Modelfile`s em `outputs/training_model/snapshots` e `outputs/training_model/release`
+- Execução dos modelos publicados via Ollama com tags temporárias isoladas por execução
+- Pontuação individual por frase baseada na cobertura de caracteres chineses da resposta
+- Classificação de resultados acima e abaixo de um limiar configurável
+- Tabela comparativa com quantidade analisada, resultados acima/abaixo, média e melhor modelo
+- Persistência dos resultados em JSON, `manifest.json`, `summary.txt` e `comparison_summary.txt`
+- Documentação dedicada do simulador em `APP_SIMULATION.md`
+- Documentação ampliada de treinamento, configuração e fórmulas matemáticas em `TRAINING.md`
+
+### Modificado
+
+- Padronização do pipeline atual para Llama 3
+- Uso de `llama3:8b` como modelo base nos artefatos Ollama
+- Uso de `meta-llama/Meta-Llama-3-8B` como modelo padrão no fine-tuning via Transformers
+- Atualização do `README.md`, `TRAINING_MODEL.md` e `TRAINING.md` para refletir os caminhos e comandos atuais
+- Atualização dos caminhos de saída para `outputs/training_model` e `outputs/simulation`
+- Inclusão da simulação comparativa no fluxo documentado após a publicação dos modelos
+
+### Corrigido
+
+- Remoção das referências obsoletas a `llama3.1`, TinyLlama e `assets/training` na documentação atual
+- Identificação clara do melhor modelo por média de pontuação na execução da simulação
+
+## [0.6.0] - 2026-09-25
+
+### Adicionado
+
+- Ampliação da cobertura de testes unitários para o pipeline de treinamento, organização de pastas, geração de datasets e validação SWPC/RL
+- Criação do relatório de cobertura da issue 8 em `docs/testes/relatorio_cobertura_issue_8.md`
+- Suporte para passar o caractere Hanzi via argumento no script `run/app_xgrammar_swpc.sh`
+
+### Modificado
+
+- Ajuste no fluxo de execução do parser XGrammar para aceitar entradas customizadas de caracteres Hanzi sem depender de valores fixos no script
+- Reforço da validação de regressão para os testes de dataset, organização de arquivos e parser SWPC
+
 ## [0.5.0] - 2026-09-21
 
 ### Modificado
@@ -24,6 +66,7 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Script `organizar_pasta_de_treinamento.py` para organizar os arquivos do THUCNews1 em lotes `dt1`, `dt2`, `dt4`, `dt8`, `dt16` e `dt32`, com nomes sequenciais em formato `000001.txt`, `000002.txt`, ... e sem subpastas internas
 - Compactação automática dos lotes em arquivos ZIP (`dt1.zip`, `dt2.zip`, etc.) na pasta `THUCNews1_training`, preservando a fonte original de dados
 - Validação da organização com contagens finais corretas: 1000, 2000, 4000, 8000, 16000 e 32000 arquivos por lote, respectivamente
+- Pipeline de treinamento por reforço em etapas, executado sobre os ZIPs de treino em `assets/data_training`: limpeza do workspace, extração dos arquivos `.txt` por rodada (`dt1` a `dt32`), geração de datasets e métricas por lote, publicação de snapshots intermediários em `training_model/snapshots` e a criação do artefato final de release em `training_model/release` para uso em Ollama
 
 ## [0.3.0] - 2026-09-14
 
@@ -39,6 +82,20 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Verificado
 
 - Validação da aplicação com execução bem-sucedida, gerando dataset SWPC e dataset de fine-tuning a partir dos arquivos de treinamento disponíveis
+
+## [0.2.1] - 2026-09-10
+
+### Adicionado
+
+- Detecção dinâmica do banco SQLite (`swpc_bnf.sqlite` e `swpc_bnf_db.sqlite`, com suporte a `SWPC_DB_FILENAME`).
+- Parser defensivo `extract_structure_from_content` com recuperação de campos JSON truncados e remoção de wrappers markdown.
+- Exibição do status de validação SWPC (`[Válido]` / `[Inválido]`) diretamente na saída de cada prompt.
+- Teste de regressão `test_extract_structure_tolerates_truncation_and_formatting` em `tests/test_swpc_grammar.py`.
+
+### Modificado
+
+- Aumento do valor padrão de `OLLAMA_NUM_PREDICT` de 128 para 256 tokens.
+- Refinamento do System Prompt e Few-shot no Ollama para evitar explicações discursivas e notações inválidas.
 
 ## [0.2.0] - 2026-09-09
 
@@ -59,7 +116,7 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Instalação das dependências via `requirements.txt`.
 - Estrutura inicial do projeto.
 - Consulta o arquivo assets/data/swpc_bnf.sqlite para análise e decodificação dos caracteres chineses.
-- Implementa mecanismo de parser de xgrammer
+- Implementa mecanismo de parser do XGrammar
 
 ## [0.0.0] - 2026-08-27
 

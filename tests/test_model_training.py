@@ -1,0 +1,257 @@
+"""Testes unitários para o pipeline de treinamento em etapas (app_model_training.py)."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+from src.app_ia.app_model_training import (
+    build_ollama_modelfile,
+    clean_work_dir,
+    ensure_round_zip,
+    extract_txt_from_zip,
+    finalize_release,
+    log_step,
+    parse_args,
+    run_training_pipeline,
+    train_round,
+    write_modelfile,
+)
+from src.app_ia.training import FineTuningConfig, TrainingWeights
+
+
+def create_mock_swpc_db(db_path: Path) -> None:
+    """Cria um banco SQLite com esquema mínimo de SWPC para testes."""
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(db_path) as conn:
+        conn.executescript(
+            """
+            CREATE TABLE hanzi (
+                hanzi_id INTEGER PRIMARY KEY,
+                character_char TEXT
+            );
+            CREATE TABLE swpc_code (
+                code_id INTEGER PRIMARY KEY,
+                component_char TEXT
+            );
+            CREATE TABLE hanzi_swpc (
+                hanzi_id INTEGER,
+                code_id INTEGER,
+                position INTEGER
+            );
+            INSERT INTO hanzi (hanzi_id, character_char) VALUES (1, '水'), (2, '木');
+            INSERT INTO swpc_code (code_id, component_char) VALUES (10, '水'), (20, '木');
+            INSERT INTO hanzi_swpc (hanzi_id, code_id, position) VALUES (1, 10, 1), (2, 20, 1);
+            """
+        )
+
+
+class ModelTrainingTest(unittest.TestCase):
+    def test_log_step_executes_without_errors(self) -> None:
+        # Garante que log_step formata e imprime métricas sem exceções
+        log_step("TESTE", "Executando passo de teste", metric1=10, metric2="ok")
+
+    def test_clean_work_dir_removes_old_files_and_directories(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            work_dir = Path(temp_dir) / "work"
+            sub = work_dir / "old_sub"
+            sub.mkdir(parents=True)
+            (sub / "nested.txt").write_text("nested", encoding="utf-8")
+            (work_dir / "file.txt").write_text("file", encoding="utf-8")
+
+            cleaned = clean_work_dir(work_dir)
+            self.assertEqual(cleaned, work_dir)
+            self.assertTrue(work_dir.exists())
+            self.assertEqual(list(work_dir.iterdir()), [])
+
+    def test_ensure_round_zip_finds_file_or_raises_error(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source_dir = Path(temp_dir)
+            zip_file = source_dir / "dt1.zip"
+            zip_file.write_text("fake_zip", encoding="utf-8")
+
+            found = ensure_round_zip("dt1", source_dir)
+            self.assertEqual(found, zip_file)
+
+            with self.assertRaises(FileNotFoundError) as ctx:
+                ensure_round_zip("dt2", source_dir)
+            self.assertIn("dt2", str(ctx.exception))
+
+    def test_extract_txt_from_zip_filters_non_txt_and_directories(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            zip_path = base / "test.zip"
+            dest_dir = base / "extracted"
+
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "Texto 1")
+                zf.writestr("subfolder/000002.txt", "Texto 2")
+                zf.writestr("image.png", "binary")
+                zf.writestr("empty_dir/", "")
+
+            extracted = extract_txt_from_zip(zip_path, dest_dir)
+            extracted_names = [f.name for f in extracted]
+
+            self.assertEqual(extracted_names, ["000001.txt", "000002.txt"])
+            self.assertEqual((dest_dir / "000001.txt").read_text(encoding="utf-8"), "Texto 1")
+            self.assertEqual((dest_dir / "000002.txt").read_text(encoding="utf-8"), "Texto 2")
+            self.assertFalse((dest_dir / "image.png").exists())
+
+    def test_build_ollama_modelfile_and_write(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            snapshot_mf = build_ollama_modelfile("dt1_snapshot", "custom-model")
+            self.assertIn("FROM llama3.1", snapshot_mf)
+            self.assertIn("Versão snapshot do ciclo dt1_snapshot", snapshot_mf)
+            self.assertIn("PARAMETER temperature 0.1", snapshot_mf)
+
+            release_mf = build_ollama_modelfile("dt32", "custom-model", source_model="base-snapshot")
+            self.assertIn("FROM base-snapshot", release_mf)
+            self.assertIn("Versão release do ciclo dt32", release_mf)
+
+            target_path = base / "Modelfile.test"
+            written = write_modelfile(target_path, "dt1", "custom-model")
+            self.assertEqual(written, target_path)
+            self.assertTrue(target_path.exists())
+
+    def test_train_round_raises_value_error_if_no_txt(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            zip_path = base / "empty.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("doc.pdf", "data")
+
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            with self.assertRaises(ValueError) as ctx:
+                train_round("dt1", zip_path, base / "training_model", db_path)
+            self.assertIn("Nenhum arquivo .txt encontrado", str(ctx.exception))
+
+    def test_train_round_and_finalize_release_flow(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            # Cria ZIP de treinamento com arquivos .txt
+            zip_path = base / "dt1.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "水和木")
+                zf.writestr("000002.txt", "这是一个测试")
+
+            # Executa rodada dt1
+            round_result = train_round(
+                round_name="dt1",
+                zip_path=zip_path,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name="test-llama",
+            )
+
+            self.assertEqual(round_result["round"], "dt1")
+            self.assertEqual(round_result["extracted_files"], 2)
+
+            snapshot_dir = Path(round_result["snapshot_dir"])
+            self.assertTrue(snapshot_dir.exists())
+            self.assertTrue((snapshot_dir / "dt1_snapshot_manifest.json").exists())
+            self.assertTrue((snapshot_dir / "Modelfile.dt1.snapshot").exists())
+            self.assertTrue((snapshot_dir / "dt1_dataset.jsonl").exists())
+            self.assertTrue((snapshot_dir / "dt1_summary.json").exists())
+
+            # Valida conteúdo do manifesto
+            manifest = json.loads((snapshot_dir / "dt1_snapshot_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["round"], "dt1")
+            self.assertEqual(manifest["model_name"], "test-llama")
+
+            # Executa finalize_release
+            release_result = finalize_release(
+                training_model_dir=training_model_dir,
+                snapshots=[round_result],
+                model_name="test-llama",
+            )
+
+            release_dir = Path(release_result["release_dir"])
+            self.assertTrue(release_dir.exists())
+            self.assertTrue((release_dir / "Modelfile.release").exists())
+            self.assertTrue((release_dir / "release_manifest.json").exists())
+
+            release_manifest = json.loads((release_dir / "release_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(release_manifest["model_name"], "test-llama")
+            self.assertEqual(release_manifest["rounds"], ["dt1"])
+
+    def test_run_training_pipeline(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            source_dir = base / "data_training"
+            source_dir.mkdir()
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            zip_path = source_dir / "dt1.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "水和木")
+
+            pipeline_result = run_training_pipeline(
+                source_dir=source_dir,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                rounds=["dt1"],
+                model_name="pipeline-test-model",
+            )
+
+            self.assertEqual(pipeline_result["rounds_processed"], ["dt1"])
+            self.assertEqual(len(pipeline_result["snapshots"]), 1)
+            self.assertTrue(Path(pipeline_result["release"]["release_dir"]).exists())
+
+    def test_parse_args(self) -> None:
+        with patch("sys.argv", ["script.py", "--model-name", "custom-swpc", "--rounds", "dt1", "dt2"]):
+            args = parse_args()
+            self.assertEqual(args.model_name, "custom-swpc")
+            self.assertEqual(args.rounds, ["dt1", "dt2"])
+
+    def test_parse_args_supports_real_training_configuration(self) -> None:
+        with patch("sys.argv", ["script.py", "--train-model", "--base-model", "local/model", "--epochs", "2"]):
+            args = parse_args()
+            self.assertTrue(args.train_model)
+            self.assertEqual(args.base_model, "local/model")
+            self.assertEqual(args.epochs, 2.0)
+
+    def test_fine_tuning_config_is_reproducible(self) -> None:
+        config = FineTuningConfig(base_model="local/model", epochs=2.0, max_length=512)
+        self.assertEqual(config.base_model, "local/model")
+        self.assertEqual(config.max_length, 512)
+
+    def test_training_weights_calculate_batch_warmup_and_learning_rate(self) -> None:
+        weights = TrainingWeights(
+            learning_rate=1.0,
+            batch_size=2,
+            gradient_accumulation_steps=4,
+            warmup_ratio=0.2,
+        )
+        self.assertEqual(weights.effective_batch_size, 8)
+        self.assertEqual(weights.warmup_steps(10), 2)
+        self.assertEqual(weights.learning_rate_at(1, 10), 0.5)
+        self.assertEqual(weights.learning_rate_at(2, 10), 1.0)
+        self.assertEqual(weights.learning_rate_at(10, 10), 0.0)
+
+    def test_training_weights_reject_invalid_values(self) -> None:
+        with self.assertRaises(ValueError):
+            TrainingWeights(learning_rate=0)
+        with self.assertRaises(ValueError):
+            TrainingWeights(warmup_ratio=1)
+
+    def test_root_app_model_training_shim_import(self) -> None:
+        import src.app_model_training as root_amt
+        self.assertTrue(callable(root_amt.main))
+
+
+if __name__ == "__main__":
+    unittest.main()

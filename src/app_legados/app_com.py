@@ -19,7 +19,7 @@ model = AutoModelForCausalLM.from_pretrained(
 
 config = AutoConfig.from_pretrained(model_name)
 
-with open("assets/grammar/grammar.ebnf", encoding="utf-8") as f:
+with open("../../assets/grammar/grammar.ebnf", encoding="utf-8") as f:
     grammar = f.read()
 
 tokenizer_info = xgr.TokenizerInfo.from_huggingface(
@@ -44,5 +44,5 @@ output = model.generate(
 
 generated = output[0][inputs["input_ids"].shape[1]:]
 
-print("Tokens generados:", generated.tolist())
+print("Tokens gerados:", generated.tolist())
 print("Resultado:", repr(tokenizer.decode(generated, skip_special_tokens=False)))

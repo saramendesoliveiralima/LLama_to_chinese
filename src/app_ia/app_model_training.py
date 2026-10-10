@@ -31,11 +31,14 @@ from src.app_ia.app_training_dataset import (
     DEFAULT_DB_PATH,
     prepare_training_workspace,
     build_training_dataset,
+    convert_jsonl_to_finetuning_dataset,
 )
+from src.app_ia.training import FineTuningConfig
+from src.app_ia.services import ModelTrainingService
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_TRAINING_DIR = REPO_ROOT / "assets" / "data_training"
-DEFAULT_MODEL_ROOT = REPO_ROOT / "training_model"
+DEFAULT_MODEL_ROOT = REPO_ROOT / "outputs" / "training_model"
 ROUND_SIZES = OrderedDict(
     [
         ("dt1", 1000),
@@ -46,6 +49,7 @@ ROUND_SIZES = OrderedDict(
         ("dt32", 32000),
     ]
 )
+DEFAULT_OLLAMA_MODEL = "llama3:8b"
 
 
 def log_step(title: str, message: str, **metrics: Any) -> None:
@@ -102,7 +106,7 @@ def extract_txt_from_zip(zip_path: Path, destination_dir: Path) -> list[Path]:
 
 
 def build_ollama_modelfile(round_name: str, model_name: str, source_model: str | None = None) -> str:
-    from_model = source_model or "llama3.1"
+    from_model = source_model or DEFAULT_OLLAMA_MODEL
     suffix = "snapshot" if "snapshot" in round_name.lower() else "release"
     return (
         f"FROM {from_model}\n"
@@ -127,7 +131,7 @@ def resolve_round_source_model(training_model_dir: Path, round_name: str) -> str
     """Resolve o modelo base para a rodada atual usando o snapshot anterior quando existir."""
     round_order = list(ROUND_SIZES.keys())
     if round_name == round_order[0]:
-        return "llama3.1"
+        return DEFAULT_OLLAMA_MODEL
 
     previous_round = round_order[round_order.index(round_name) - 1]
     previous_snapshot_dir = training_model_dir / "snapshots" / f"{previous_round}_snapshot"
@@ -140,7 +144,7 @@ def resolve_round_source_model(training_model_dir: Path, round_name: str) -> str
     if release_modelfile.exists():
         return str(release_modelfile)
 
-    return "llama3.1"
+    return DEFAULT_OLLAMA_MODEL
 
 
 def train_round(
@@ -150,6 +154,8 @@ def train_round(
     db_path: Path,
     model_name: str = "swpc-reinforcement-model",
     source_model: str | None = None,
+    train_model: bool = False,
+    fine_tuning_config: FineTuningConfig | None = None,
 ) -> dict[str, Any]:
     work_dir = training_model_dir / "work"
     log_step("RODADA INICIADA", f"Preparando ambiente para {round_name}", zip=str(zip_path), target_dir=str(work_dir))
@@ -196,12 +202,23 @@ def train_round(
         dataset_records=round_result["dataset_records"],
     )
 
+    finetuning_jsonl = work_dir / f"{round_name}_finetuning.jsonl"
+    convert_jsonl_to_finetuning_dataset(dataset_jsonl, finetuning_jsonl)
+
     snapshot_dir = training_model_dir / "snapshots" / f"{round_name}_snapshot"
     snapshot_dir.mkdir(parents=True, exist_ok=True)
 
     for artifact in (dataset_jsonl, dataset_summary):
         target = snapshot_dir / artifact.name
         shutil.copy2(artifact, target)
+
+    finetuning_target = snapshot_dir / finetuning_jsonl.name
+    shutil.copy2(finetuning_jsonl, finetuning_target)
+    training_result: dict[str, Any] = {"status": "prepared"}
+    if train_model:
+        checkpoint_dir = snapshot_dir / "checkpoint"
+        training_config = fine_tuning_config or FineTuningConfig(base_model=source_model or FineTuningConfig().base_model)
+        training_result = ModelTrainingService(training_config).train(finetuning_target, checkpoint_dir)
 
     metadata = {
         "round": round_name,
@@ -210,11 +227,13 @@ def train_round(
         "dataset_records": round_result["dataset_records"],
         "model_name": model_name,
         "snapshot_name": f"{round_name}_snapshot",
-        "base_model": source_model or "llama3.1",
+        "base_model": source_model or DEFAULT_OLLAMA_MODEL,
         "artifacts": {
             "dataset_jsonl": str(snapshot_dir / dataset_jsonl.name),
             "summary": str(snapshot_dir / dataset_summary.name),
+            "finetuning_jsonl": str(finetuning_target),
         },
+        "training": training_result,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -222,7 +241,7 @@ def train_round(
     metadata_path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
 
     modelfile_path = snapshot_dir / f"Modelfile.{round_name}.snapshot"
-    write_modelfile(modelfile_path, round_name, model_name, source_model=source_model or "llama3.1")
+    write_modelfile(modelfile_path, round_name, model_name, source_model=source_model or DEFAULT_OLLAMA_MODEL)
 
     log_step(
         "SNAPSHOT PUBLICADO",
@@ -240,6 +259,8 @@ def train_round(
         "modelfile": str(modelfile_path),
         "dataset_jsonl": str(snapshot_dir / dataset_jsonl.name),
         "summary": str(snapshot_dir / dataset_summary.name),
+        "finetuning_jsonl": str(finetuning_target),
+        "training": training_result,
         "metadata": metadata,
     }
 
@@ -285,6 +306,8 @@ def run_training_pipeline(
     db_path: Path = DEFAULT_DB_PATH,
     rounds: list[str] | None = None,
     model_name: str = "swpc-reinforcement-model",
+    train_model: bool = False,
+    fine_tuning_config: FineTuningConfig | None = None,
 ) -> dict[str, Any]:
     selected_rounds = list(rounds) if rounds else list(ROUND_SIZES.keys())
     log_step(
@@ -311,7 +334,11 @@ def run_training_pipeline(
             zip=str(zip_path),
             source_model=source_model,
         )
-        result = train_round(round_name, zip_path, training_model_dir, db_path, model_name, source_model=source_model)
+        result = train_round(
+            round_name, zip_path, training_model_dir, db_path, model_name,
+            source_model=source_model, train_model=train_model,
+            fine_tuning_config=fine_tuning_config,
+        )
         snapshots.append(result)
 
     release_result = finalize_release(training_model_dir, snapshots, model_name)
@@ -366,6 +393,17 @@ def parse_args() -> argparse.Namespace:
         default=list(ROUND_SIZES.keys()),
         help="Rodadas a executar: dt1 dt2 dt4 dt8 dt16 dt32.",
     )
+    parser.add_argument(
+        "--train-model",
+        action="store_true",
+        help="Executa fine-tuning real com Transformers em cada rodada (requer modelo e recursos locais).",
+    )
+    parser.add_argument(
+        "--base-model",
+        default=FineTuningConfig().base_model,
+        help="Modelo Hugging Face usado no fine-tuning real.",
+    )
+    parser.add_argument("--epochs", type=float, default=1.0, help="Numero de epocas do fine-tuning.")
     return parser.parse_args()
 
 
@@ -377,6 +415,8 @@ def main() -> None:
         db_path=args.db_path,
         model_name=args.model_name,
         rounds=args.rounds,
+        train_model=args.train_model,
+        fine_tuning_config=FineTuningConfig(base_model=args.base_model, epochs=args.epochs),
     )
 
     print("\n=== RESUMO FINAL ===")
