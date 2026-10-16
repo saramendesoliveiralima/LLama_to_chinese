@@ -448,70 +448,56 @@ def convert_jsonl_to_finetuning_dataset(
     output_finetuning_path: Path,
     max_records: int | None = None,
 ) -> dict[str, Any]:
-    """Converte o JSONL gerado em um dataset de fine-tuning em formato chat.
-
-    Cada exemplo do dataset final é transformado em um registro do tipo:
-    {
-        "messages": [
-            {"role": "system", "content": ...},
-            {"role": "user", "content": ...},
-            {"role": "assistant", "content": ...}
-        ]
-    }
-    """
+    """Converte o JSONL gerado em um dataset de fine-tuning em formato chat."""
     if not input_jsonl.exists():
         raise FileNotFoundError(f"Arquivo JSONL de entrada não encontrado: {input_jsonl}")
 
-    records: list[dict[str, Any]] = []
-    with input_jsonl.open("r", encoding="utf-8") as handle:
-        for raw_line in handle:
+    output_finetuning_path.parent.mkdir(parents=True, exist_ok=True)
+    records_count = 0
+
+    with input_jsonl.open("r", encoding="utf-8") as in_handle, output_finetuning_path.open("w", encoding="utf-8") as out_handle:
+        for raw_line in in_handle:
             line = raw_line.strip()
-            if line:
-                records.append(json.loads(line))
+            if not line:
+                continue
 
-    if max_records is not None:
-        records = records[:max_records]
+            record = json.loads(line)
+            text = str(record.get("text", "")).strip()
+            summary = record.get("summary", {}) or {}
+            if not text:
+                continue
 
-    finetuning_records: list[dict[str, Any]] = []
-    for record in records:
-        text = str(record.get("text", "")).strip()
-        summary = record.get("summary", {}) or {}
-        if not text:
-            continue
-
-        text_preview = text[:3000]
-        token_summary = {
-            "source_file": record.get("source_file"),
-            "id": record.get("id"),
-            "unique_characters": summary.get("unique_characters"),
-            "chinese_token_count": summary.get("chinese_token_count"),
-            "swpc_mapped_token_count": summary.get("swpc_mapped_token_count"),
-            "swpc_mapping_rate": summary.get("swpc_mapping_rate"),
-            "token_type_distribution": summary.get("token_type_distribution"),
-            "top_swpc_mapped_tokens": [
-                {
-                    "token": token.get("token"),
-                    "token_type": token.get("token_type"),
-                    "swpc_components": token.get("swpc_components", []),
-                }
-                for token in record.get("token_analysis", [])
-                if token.get("has_swpc_mapping")
-            ][:20],
-        }
-
-        content_for_assistant = json.dumps(
-            {
+            text_preview = text[:3000]
+            token_summary = {
                 "source_file": record.get("source_file"),
-                "summary": summary,
-                "decoded": record.get("decoded", {}),
-                "swpc_analysis": token_summary,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
+                "id": record.get("id"),
+                "unique_characters": summary.get("unique_characters"),
+                "chinese_token_count": summary.get("chinese_token_count"),
+                "swpc_mapped_token_count": summary.get("swpc_mapped_token_count"),
+                "swpc_mapping_rate": summary.get("swpc_mapping_rate"),
+                "token_type_distribution": summary.get("token_type_distribution"),
+                "top_swpc_mapped_tokens": [
+                    {
+                        "token": token.get("token"),
+                        "token_type": token.get("token_type"),
+                        "swpc_components": token.get("swpc_components", []),
+                    }
+                    for token in record.get("token_analysis", [])
+                    if token.get("has_swpc_mapping")
+                ][:20],
+            }
 
-        finetuning_records.append(
-            {
+            content_for_assistant = json.dumps(
+                {
+                    "source_file": record.get("source_file"),
+                    "summary": summary,
+                    "decoded": record.get("decoded", {}),
+                    "swpc_analysis": token_summary,
+                },
+                ensure_ascii=False,
+            )
+
+            entry = {
                 "messages": [
                     {
                         "role": "system",
@@ -535,17 +521,16 @@ def convert_jsonl_to_finetuning_dataset(
                     {"role": "assistant", "content": content_for_assistant},
                 ]
             }
-        )
 
-    output_finetuning_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_finetuning_path.open("w", encoding="utf-8") as handle:
-        for entry in finetuning_records:
-            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            out_handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            records_count += 1
+            if max_records is not None and records_count >= max_records:
+                break
 
     return {
         "input_jsonl": str(input_jsonl),
         "output_finetuning": str(output_finetuning_path),
-        "records_generated": len(finetuning_records),
+        "records_generated": records_count,
     }
 
 
