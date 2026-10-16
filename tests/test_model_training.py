@@ -22,10 +22,7 @@ from src.app_ia.app_model_training import (
     train_round,
     write_modelfile,
 )
-<<<<<<< HEAD
-=======
 from src.app_ia.training import FineTuningConfig, TrainingWeights
->>>>>>> release/0.7.0
 
 
 def create_mock_swpc_db(db_path: Path) -> None:
@@ -109,7 +106,7 @@ class ModelTrainingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             base = Path(temp_dir)
             snapshot_mf = build_ollama_modelfile("dt1_snapshot", "custom-model")
-            self.assertIn("FROM llama3.1", snapshot_mf)
+            self.assertIn("FROM llama3:8b", snapshot_mf)
             self.assertIn("Versão snapshot do ciclo dt1_snapshot", snapshot_mf)
             self.assertIn("PARAMETER temperature 0.1", snapshot_mf)
 
@@ -220,8 +217,7 @@ class ModelTrainingTest(unittest.TestCase):
             self.assertEqual(args.model_name, "custom-swpc")
             self.assertEqual(args.rounds, ["dt1", "dt2"])
 
-<<<<<<< HEAD
-=======
+
     def test_parse_args_supports_real_training_configuration(self) -> None:
         with patch("sys.argv", ["script.py", "--train-model", "--base-model", "local/model", "--epochs", "2"]):
             args = parse_args()
@@ -253,7 +249,6 @@ class ModelTrainingTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             TrainingWeights(warmup_ratio=1)
 
->>>>>>> release/0.7.0
     def test_root_app_model_training_shim_import(self) -> None:
         import src.app_model_training as root_amt
         self.assertTrue(callable(root_amt.main))

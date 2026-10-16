@@ -189,32 +189,20 @@ python3 src/app_model_training.py --rounds dt1 dt4 dt8
 
 ## Como usar o modelo treinado no Ollama
 
-<<<<<<< HEAD:TRAINING_MODEL.md
-Após a execução do pipeline, os artefatos prontos para uso ficam em `training_model/release/` e também em cada snapshot em `training_model/snapshots/`.
-=======
 Após a execução do pipeline, os artefatos prontos para uso ficam em `outputs/training_model/release/` e também em cada snapshot em `outputs/training_model/snapshots/`.
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 
 ### 1) Registrar o modelo no Ollama
 
 Para carregar a versão final do release:
 
 ```bash
-<<<<<<< HEAD:TRAINING_MODEL.md
-ollama create swpc-reinforcement-model:release -f training_model/release/Modelfile.release
-=======
 ollama create swpc-reinforcement-model:release -f outputs/training_model/release/Modelfile.release
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 ```
 
 Se quiser testar uma rodada intermediária, basta usar o Modelfile do snapshot correspondente:
 
 ```bash
-<<<<<<< HEAD:TRAINING_MODEL.md
-ollama create swpc-reinforcement-model:dt8 -f training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
-=======
 ollama create swpc-reinforcement-model:dt8 -f outputs/training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 ```
 
 ### 2) Executar o modelo localmente
@@ -229,8 +217,6 @@ Ou, para uma rodada específica:
 ollama run swpc-reinforcement-model:dt8
 ```
 
-<<<<<<< HEAD:TRAINING_MODEL.md
-=======
 ## Comparação entre snapshots e release
 
 Depois de publicar os modelos, a aplicação de simulação executa as mesmas 100
@@ -246,7 +232,6 @@ tabela da execução e `comparison_summary.txt` com o resumo mais recente. A
 tabela informa arquivos analisados, resultados acima e abaixo do limiar, média
 de pontuação e o melhor modelo.
 
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 ### 3) Exemplo de uso
 
 ```text
