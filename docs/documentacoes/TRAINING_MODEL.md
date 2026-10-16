@@ -240,10 +240,42 @@ de pontuação e o melhor modelo.
 
 O modelo responderá usando o template configurado no `Modelfile`, com temperatura baixa e foco em respostas estruturadas.
 
+## Treinamento a partir de arquivos Parquet
+
+Além dos arquivos ZIP contendo `.txt`, o pipeline suporta nativamente a leitura e treinamento com arquivos Parquet de grande porte (por exemplo, datasets disponibilizados em `assets/dataset/*.parquet`).
+
+### 1) Gerar dataset SWPC a partir de arquivo Parquet
+
+Você pode gerar os arquivos de dataset JSONL e fine-tuning diretamente de um arquivo Parquet usando o script auxiliar:
+
+```bash
+./run/app_parquet_dataset.sh assets/dataset/corpus_20.parquet --max-files 1000
+```
+
+Ou diretamente via Python:
+
+```bash
+python3 -m src.app_ia.app_training_dataset \
+  --source-parquet assets/dataset/corpus_20.parquet \
+  --max-files 1000
+```
+
+### 2) Executar as rodadas do pipeline com Parquet
+
+Para rodar as rodadas de reforço (`dt1`, `dt2`, etc.) consumindo diretamente do Parquet:
+
+```bash
+python3 -m src.app_ia.app_model_training \
+  --source-parquet assets/dataset/corpus_20.parquet \
+  --rounds dt1 dt2
+```
+
+O leitor `ParquetReader` utiliza leitura em stream (`iter_batches`) via `pyarrow`, garantindo baixo consumo de memória RAM mesmo com arquivos de vários gigabytes.
+
 ## Observações importantes
 
 - A origem original dos dados não deve ser alterada.
-- Os ZIPs em `assets/data_training` são a fonte de entrada do treinamento.
+- Os ZIPs em `assets/data_training` ou Parquets em `assets/dataset/` são as fontes de entrada do treinamento.
 - Apenas a primeira rodada limpa o workspace de treinamento; as rodadas seguintes preservam e valorizam o progresso anterior.
 - O arquivo `Modelfile` gerado é compatível com o uso em Ollama.
 - O estado da rodada anterior fica registrado em snapshots, o que facilita reprocessamento, diagnóstico e continuidade incremental do treinamento.
@@ -271,3 +303,4 @@ Durante a execução, o pipeline imprime logs com o passo atual, a base do model
 ```
 
 Esses logs servem para acompanhar o progresso do treinamento de maneira clara e facilmente auditável.
+

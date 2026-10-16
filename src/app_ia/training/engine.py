@@ -94,15 +94,21 @@ class FineTuningEngine:
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 
-        raw_dataset = load_dataset("json", data_files=str(dataset_path), split="train")
+        is_parquet = dataset_path.suffix.lower() == ".parquet"
+        dataset_format = "parquet" if is_parquet else "json"
+        raw_dataset = load_dataset(dataset_format, data_files=str(dataset_path), split="train")
 
         def format_example(example: dict[str, Any]) -> dict[str, str]:
-            messages = example.get("messages", [])
-            if hasattr(tokenizer, "apply_chat_template") and tokenizer.chat_template:
-                text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
-            else:
-                text = "\n".join(f"{item['role']}: {item['content']}" for item in messages)
-            return {"text": text}
+            if "messages" in example and example["messages"]:
+                messages = example.get("messages", [])
+                if hasattr(tokenizer, "apply_chat_template") and tokenizer.chat_template:
+                    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+                else:
+                    text = "\n".join(f"{item['role']}: {item['content']}" for item in messages)
+                return {"text": text}
+            elif "text" in example and example["text"]:
+                return {"text": str(example["text"])}
+            raise ValueError("Exemplo do dataset deve conter a coluna 'messages' ou 'text'")
 
         text_dataset = raw_dataset.map(format_example, remove_columns=raw_dataset.column_names)
 

@@ -13,14 +13,19 @@ import json
 import re
 import shutil
 import sqlite3
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from src.app_ia.tokenizer import ChineseTokenizer
-
 BASE_DIR = Path(__file__).resolve().parents[2]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from src.app_ia.parquet_reader import ParquetReader
+from src.app_ia.tokenizer import ChineseTokenizer
+DEFAULT_DATASET_DIR = BASE_DIR / "assets" / "dataset"
 DEFAULT_TRAINING_DIR = BASE_DIR / "assets" / "training"
 DEFAULT_TRAINING_MODEL_DIR = BASE_DIR / "outputs" / "training_model"
 DEFAULT_DB_PATH = BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite"
@@ -264,6 +269,95 @@ def build_training_dataset(
     }
 
 
+def build_training_dataset_from_parquet(
+    parquet_source: Path | str | list[Path | str],
+    db_path: Path,
+    output_jsonl: Path,
+    output_summary: Path,
+    max_records: int | None = None,
+    start_offset: int = 0,
+    text_column: str = "text",
+    batch_size: int = 1000,
+) -> dict[str, Any]:
+    """Gera o dataset JSONL e o resumo SWPC a partir de arquivos Parquet em streaming."""
+    reader = ParquetReader(parquet_source, default_text_column=text_column)
+    swpc_map = load_swpc_character_map(db_path)
+    tokenizer = ChineseTokenizer(db_path, character_map=swpc_map)
+
+    output_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    output_summary.parent.mkdir(parents=True, exist_ok=True)
+
+    dataset_records_count = 0
+    aggregate_summary: dict[str, Any] = {
+        "files_processed": len(reader.files),
+        "total_chars": 0,
+        "total_non_space_chars": 0,
+        "total_chinese_tokens": 0,
+        "total_swpc_mapped_tokens": 0,
+        "parquet_source": [to_relative_path(f) for f in reader.files],
+        "files": [],
+    }
+
+    with output_jsonl.open("w", encoding="utf-8") as handle:
+        for item in reader.iter_texts(
+            text_column=text_column,
+            max_records=max_records,
+            offset=start_offset,
+            batch_size=batch_size,
+        ):
+            text = item["text"]
+            if not text:
+                continue
+
+            token_analysis, file_summary = analyze_text_tokens(text, swpc_map)
+            decoded = tokenizer.decode(text)
+
+            record_id = f"parquet_{item['index']:07d}"
+            record = {
+                "id": record_id,
+                "source_file": item["source_file"],
+                "source_path": to_relative_path(Path(item["source_path"])),
+                "text": text,
+                "decoded": decoded,
+                "token_analysis": token_analysis,
+                "summary": {
+                    "char_count": file_summary["char_count"],
+                    "non_space_char_count": file_summary["non_space_char_count"],
+                    "unique_characters": file_summary["unique_characters"],
+                    "token_type_distribution": file_summary["token_type_distribution"],
+                    "chinese_token_count": file_summary["chinese_token_count"],
+                    "swpc_mapped_token_count": file_summary["swpc_mapped_token_count"],
+                    "swpc_mapping_rate": file_summary["swpc_mapping_rate"],
+                    "unique_characters_list": file_summary["unique_characters_list"],
+                },
+            }
+
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            dataset_records_count += 1
+
+            aggregate_summary["total_chars"] += file_summary["char_count"]
+            aggregate_summary["total_non_space_chars"] += file_summary["non_space_char_count"]
+            aggregate_summary["total_chinese_tokens"] += file_summary["chinese_token_count"]
+            aggregate_summary["total_swpc_mapped_tokens"] += file_summary["swpc_mapped_token_count"]
+
+    aggregate_summary["dataset_jsonl"] = to_relative_path(output_jsonl)
+    aggregate_summary["database"] = to_relative_path(db_path)
+    aggregate_summary["generated_at"] = datetime.now(timezone.utc).isoformat()
+    aggregate_summary["dataset_size"] = dataset_records_count
+
+    output_summary.write_text(
+        json.dumps(aggregate_summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    return {
+        "dataset_records": dataset_records_count,
+        "output_jsonl": str(output_jsonl),
+        "output_summary": str(output_summary),
+        "aggregate_summary": aggregate_summary,
+    }
+
+
 def save_model_artifacts(
     model: Any | None = None,
     tokenizer: Any | None = None,
@@ -460,6 +554,18 @@ def parse_args() -> argparse.Namespace:
         description="Gera um dataset JSONL com análise SWPC para arquivos em assets/training e converte para fine-tuning de LLM."
     )
     parser.add_argument(
+        "--source-parquet",
+        type=Path,
+        default=None,
+        help="Caminho para arquivo .parquet ou pasta contendo arquivos Parquet.",
+    )
+    parser.add_argument(
+        "--parquet-text-column",
+        type=str,
+        default="text",
+        help="Nome da coluna de texto no arquivo Parquet (padrão: 'text').",
+    )
+    parser.add_argument(
         "--training-dir",
         type=Path,
         default=DEFAULT_TRAINING_DIR,
@@ -537,13 +643,23 @@ def main() -> None:
     if args.gguf_path == DEFAULT_GGUF_PATH or not args.gguf_path.is_absolute():
         args.gguf_path = args.training_model_dir / args.gguf_path.name
 
-    result = build_training_dataset(
-        training_dir=args.training_dir,
-        db_path=args.db_path,
-        output_jsonl=args.output_jsonl,
-        output_summary=args.output_summary,
-        max_files=args.max_files,
-    )
+    if args.source_parquet is not None:
+        result = build_training_dataset_from_parquet(
+            parquet_source=args.source_parquet,
+            db_path=args.db_path,
+            output_jsonl=args.output_jsonl,
+            output_summary=args.output_summary,
+            max_records=args.max_files,
+            text_column=args.parquet_text_column,
+        )
+    else:
+        result = build_training_dataset(
+            training_dir=args.training_dir,
+            db_path=args.db_path,
+            output_jsonl=args.output_jsonl,
+            output_summary=args.output_summary,
+            max_files=args.max_files,
+        )
 
     finetuning_result = convert_jsonl_to_finetuning_dataset(
         input_jsonl=args.output_jsonl,

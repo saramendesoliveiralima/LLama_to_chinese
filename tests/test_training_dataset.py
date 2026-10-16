@@ -12,6 +12,7 @@ from src.app_ia.app_training_dataset import (
     BASE_DIR,
     analyze_text_tokens,
     build_training_dataset,
+    build_training_dataset_from_parquet,
     classify_token,
     convert_jsonl_to_finetuning_dataset,
     load_swpc_character_map,
@@ -20,6 +21,9 @@ from src.app_ia.app_training_dataset import (
     save_model_artifacts,
     to_relative_path,
 )
+from src.app_ia.services import DatasetService
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 
 class TrainingDatasetUnitTest(unittest.TestCase):
@@ -299,6 +303,83 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             manifest = json.loads((checkpoint_dir / "ollama_export_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["model_name"], "test-llama-swpc")
             self.assertIn("custom_model.gguf", manifest["gguf_path"])
+
+
+    def test_build_training_dataset_from_parquet(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            db_path = base / "swpc.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE hanzi (hanzi_id INTEGER PRIMARY KEY, character_char TEXT);
+                    CREATE TABLE swpc_code (code_id INTEGER PRIMARY KEY, component_char TEXT);
+                    CREATE TABLE hanzi_swpc (hanzi_id INTEGER, code_id INTEGER, position INTEGER);
+                    INSERT INTO hanzi (hanzi_id, character_char) VALUES (1, '水'), (2, '木');
+                    INSERT INTO swpc_code (code_id, component_char) VALUES (10, '水'), (20, '木');
+                    INSERT INTO hanzi_swpc (hanzi_id, code_id, position) VALUES (1, 10, 1), (2, 20, 1);
+                    """
+                )
+
+            parquet_file = base / "corpus.parquet"
+            table = pa.Table.from_pydict({"text": ["水木清华", "测试文本"]})
+            pq.write_table(table, str(parquet_file))
+
+            out_jsonl = base / "output.jsonl"
+            out_summary = base / "summary.json"
+
+            result = build_training_dataset_from_parquet(
+                parquet_source=parquet_file,
+                db_path=db_path,
+                output_jsonl=out_jsonl,
+                output_summary=out_summary,
+                max_records=1,
+            )
+
+            self.assertEqual(result["dataset_records"], 1)
+            self.assertTrue(out_jsonl.exists())
+            self.assertTrue(out_summary.exists())
+
+            lines = [json.loads(line) for line in out_jsonl.read_text(encoding="utf-8").strip().split("\n")]
+            self.assertEqual(len(lines), 1)
+            self.assertEqual(lines[0]["text"], "水木清华")
+            self.assertIn("token_analysis", lines[0])
+            self.assertIn("summary", lines[0])
+            self.assertIn("decoded", lines[0])
+
+            summary_data = json.loads(out_summary.read_text(encoding="utf-8"))
+            self.assertEqual(summary_data["dataset_size"], 1)
+            self.assertEqual(summary_data["files_processed"], 1)
+
+    def test_dataset_service_build_from_parquet(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            db_path = base / "swpc.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE hanzi (hanzi_id INTEGER PRIMARY KEY, character_char TEXT);
+                    CREATE TABLE swpc_code (code_id INTEGER PRIMARY KEY, component_char TEXT);
+                    CREATE TABLE hanzi_swpc (hanzi_id INTEGER, code_id INTEGER, position INTEGER);
+                    INSERT INTO hanzi (hanzi_id, character_char) VALUES (1, '水');
+                    INSERT INTO swpc_code (code_id, component_char) VALUES (10, '水');
+                    INSERT INTO hanzi_swpc (hanzi_id, code_id, position) VALUES (1, 10, 1);
+                    """
+                )
+
+            parquet_file = base / "corpus.parquet"
+            table = pa.Table.from_pydict({"text": ["水之歌"]})
+            pq.write_table(table, str(parquet_file))
+
+            service = DatasetService(db_path=db_path)
+            res = service.build_from_parquet(
+                parquet_source=parquet_file,
+                output_jsonl=base / "out.jsonl",
+                output_summary=base / "sum.json",
+                output_finetuning=base / "ft.jsonl",
+            )
+            self.assertEqual(res["dataset_records"], 1)
+            self.assertTrue((base / "ft.jsonl").exists())
 
 
 if __name__ == "__main__":
