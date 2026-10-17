@@ -7,6 +7,32 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.8.0] - 2026-10-17
+
+### Adicionado
+
+- Módulo `src/app_ia/parquet_reader.py` com as classes `ParquetReader` e `ParquetFileInfo` para leitura em stream de arquivos Parquet via `pyarrow`, permitindo o processamento eficiente de datasets de grande porte (como arquivos de 23GB+) com baixo consumo de memória RAM
+- Suporte a leitura de arquivos Parquet a partir de arquivo único, diretório ou listas de caminhos, com resolução automática da coluna de texto (`text`, `content`, `body`, etc.)
+- Iterador de texto em stream (`iter_texts`) com suporte a paginação/lotes (`batch_size`), deslocamento (`offset`) e limite máximo (`max_records`)
+- Função `build_training_dataset_from_parquet` e suporte a fonte Parquet em `src/app_ia/app_training_dataset.py` com novos argumentos CLI `--source-parquet` e `--parquet-text-column`
+- Método `DatasetService.build_from_parquet` em `src/app_ia/services.py` para integração do leitor Parquet via API de serviços
+- Integração de arquivos Parquet no pipeline de treinamento por rodadas de reforço (`train_round` e `run_training_pipeline`) em `src/app_ia/app_model_training.py`
+- Suporte ao formato nativo Parquet e a registros de texto direto (`text`) além de `messages` no motor de treinamento `FineTuningEngine` (`src/app_ia/training/engine.py`)
+- Script de conveniência `run/app_parquet_dataset.sh` para geração rápida de dataset a partir de arquivos `.parquet`
+- Dependência `pyarrow>=14.0.0` adicionada ao `requirements.txt`
+- Seção "Treinamento a partir de arquivos Parquet" adicionada à documentação `docs/documentacoes/TRAINING_MODEL.md`
+- Suíte completa de testes unitários para o leitor Parquet (`tests/test_parquet_reader.py`) e testes de integração em `tests/test_training_dataset.py` e `tests/test_model_training.py`
+
+### Modificado
+
+- Otimização do gerador de fine-tuning (`convert_jsonl_to_finetuning_dataset`) para escrita em stream linha a linha, reduzindo o uso de memória e compactando o JSON para economia de espaço em disco
+- Rastreamento da origem dos dados nos metadados de snapshots (`source_type` e `source_file`), diferenciando entradas ZIP e Parquet
+- Regras do `.gitignore` atualizadas para ignorar a pasta `assets/dataset/` e arquivos `*.parquet`
+
+### Corrigido
+
+- Resolução de conflitos de merge e limpeza de marcadores remanescentes em arquivos de documentação, scripts e testes
+
 ## [0.7.0] - 2026-10-09
 
 ### Adicionado
