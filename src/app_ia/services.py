@@ -11,6 +11,7 @@ from src.app_ia.app_training_dataset import (
     DEFAULT_OUTPUT_JSONL,
     DEFAULT_OUTPUT_SUMMARY,
     build_training_dataset,
+    build_training_dataset_from_parquet,
     convert_jsonl_to_finetuning_dataset,
 )
 from src.app_ia.training import FineTuningConfig, FineTuningEngine
@@ -39,6 +40,30 @@ class DatasetService:
         )
         result["finetuning"] = convert_jsonl_to_finetuning_dataset(
             Path(output_jsonl), Path(output_finetuning)
+        )
+        return result
+
+    def build_from_parquet(
+        self,
+        parquet_source: Path | str | list[Path | str],
+        output_jsonl: Path | str = DEFAULT_OUTPUT_JSONL,
+        output_summary: Path | str = DEFAULT_OUTPUT_SUMMARY,
+        output_finetuning: Path | str = DEFAULT_OUTPUT_FINETUNING,
+        max_records: int | None = None,
+        text_column: str = "text",
+        batch_size: int = 1000,
+    ) -> dict[str, Any]:
+        result = build_training_dataset_from_parquet(
+            parquet_source=parquet_source,
+            db_path=self.db_path,
+            output_jsonl=Path(output_jsonl),
+            output_summary=Path(output_summary),
+            max_records=max_records,
+            text_column=text_column,
+            batch_size=batch_size,
+        )
+        result["finetuning"] = convert_jsonl_to_finetuning_dataset(
+            Path(output_jsonl), Path(output_finetuning), max_records=max_records
         )
         return result
 

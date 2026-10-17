@@ -23,11 +23,7 @@ from src.app_legados.app_com_swpc import (
     terminals_for_run,
     validate_structure,
 )
-<<<<<<< HEAD
-from src.app_ia.app_xgrammar_swpc import create_parser, resolve_hanzi_rule
-=======
 from src.app_legados.app_xgrammar_swpc import create_parser, resolve_hanzi_rule
->>>>>>> release/0.7.0
 
 
 class SwpcGrammarTest(unittest.TestCase):

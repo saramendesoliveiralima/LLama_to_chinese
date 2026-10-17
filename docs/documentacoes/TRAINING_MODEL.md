@@ -189,32 +189,20 @@ python3 src/app_model_training.py --rounds dt1 dt4 dt8
 
 ## Como usar o modelo treinado no Ollama
 
-<<<<<<< HEAD:TRAINING_MODEL.md
-Após a execução do pipeline, os artefatos prontos para uso ficam em `training_model/release/` e também em cada snapshot em `training_model/snapshots/`.
-=======
 Após a execução do pipeline, os artefatos prontos para uso ficam em `outputs/training_model/release/` e também em cada snapshot em `outputs/training_model/snapshots/`.
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 
 ### 1) Registrar o modelo no Ollama
 
 Para carregar a versão final do release:
 
 ```bash
-<<<<<<< HEAD:TRAINING_MODEL.md
-ollama create swpc-reinforcement-model:release -f training_model/release/Modelfile.release
-=======
 ollama create swpc-reinforcement-model:release -f outputs/training_model/release/Modelfile.release
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 ```
 
 Se quiser testar uma rodada intermediária, basta usar o Modelfile do snapshot correspondente:
 
 ```bash
-<<<<<<< HEAD:TRAINING_MODEL.md
-ollama create swpc-reinforcement-model:dt8 -f training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
-=======
 ollama create swpc-reinforcement-model:dt8 -f outputs/training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 ```
 
 ### 2) Executar o modelo localmente
@@ -229,8 +217,6 @@ Ou, para uma rodada específica:
 ollama run swpc-reinforcement-model:dt8
 ```
 
-<<<<<<< HEAD:TRAINING_MODEL.md
-=======
 ## Comparação entre snapshots e release
 
 Depois de publicar os modelos, a aplicação de simulação executa as mesmas 100
@@ -246,7 +232,6 @@ tabela da execução e `comparison_summary.txt` com o resumo mais recente. A
 tabela informa arquivos analisados, resultados acima e abaixo do limiar, média
 de pontuação e o melhor modelo.
 
->>>>>>> release/0.7.0:docs/documentacoes/TRAINING_MODEL.md
 ### 3) Exemplo de uso
 
 ```text
@@ -255,10 +240,42 @@ de pontuação e o melhor modelo.
 
 O modelo responderá usando o template configurado no `Modelfile`, com temperatura baixa e foco em respostas estruturadas.
 
+## Treinamento a partir de arquivos Parquet
+
+Além dos arquivos ZIP contendo `.txt`, o pipeline suporta nativamente a leitura e treinamento com arquivos Parquet de grande porte (por exemplo, datasets disponibilizados em `assets/dataset/*.parquet`).
+
+### 1) Gerar dataset SWPC a partir de arquivo Parquet
+
+Você pode gerar os arquivos de dataset JSONL e fine-tuning diretamente de um arquivo Parquet usando o script auxiliar:
+
+```bash
+./run/app_parquet_dataset.sh assets/dataset/corpus_20.parquet --max-files 1000
+```
+
+Ou diretamente via Python:
+
+```bash
+python3 -m src.app_ia.app_training_dataset \
+  --source-parquet assets/dataset/corpus_20.parquet \
+  --max-files 1000
+```
+
+### 2) Executar as rodadas do pipeline com Parquet
+
+Para rodar as rodadas de reforço (`dt1`, `dt2`, etc.) consumindo diretamente do Parquet:
+
+```bash
+python3 -m src.app_ia.app_model_training \
+  --source-parquet assets/dataset/corpus_20.parquet \
+  --rounds dt1 dt2
+```
+
+O leitor `ParquetReader` utiliza leitura em stream (`iter_batches`) via `pyarrow`, garantindo baixo consumo de memória RAM mesmo com arquivos de vários gigabytes.
+
 ## Observações importantes
 
 - A origem original dos dados não deve ser alterada.
-- Os ZIPs em `assets/data_training` são a fonte de entrada do treinamento.
+- Os ZIPs em `assets/data_training` ou Parquets em `assets/dataset/` são as fontes de entrada do treinamento.
 - Apenas a primeira rodada limpa o workspace de treinamento; as rodadas seguintes preservam e valorizam o progresso anterior.
 - O arquivo `Modelfile` gerado é compatível com o uso em Ollama.
 - O estado da rodada anterior fica registrado em snapshots, o que facilita reprocessamento, diagnóstico e continuidade incremental do treinamento.
@@ -286,3 +303,4 @@ Durante a execução, o pipeline imprime logs com o passo atual, a base do model
 ```
 
 Esses logs servem para acompanhar o progresso do treinamento de maneira clara e facilmente auditável.
+

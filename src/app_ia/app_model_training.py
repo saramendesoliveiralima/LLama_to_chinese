@@ -31,6 +31,7 @@ from src.app_ia.app_training_dataset import (
     DEFAULT_DB_PATH,
     prepare_training_workspace,
     build_training_dataset,
+    build_training_dataset_from_parquet,
     convert_jsonl_to_finetuning_dataset,
 )
 from src.app_ia.training import FineTuningConfig
@@ -149,16 +150,20 @@ def resolve_round_source_model(training_model_dir: Path, round_name: str) -> str
 
 def train_round(
     round_name: str,
-    zip_path: Path,
-    training_model_dir: Path,
-    db_path: Path,
+    zip_path: Path | None = None,
+    training_model_dir: Path = DEFAULT_MODEL_ROOT,
+    db_path: Path = DEFAULT_DB_PATH,
     model_name: str = "swpc-reinforcement-model",
     source_model: str | None = None,
     train_model: bool = False,
     fine_tuning_config: FineTuningConfig | None = None,
+    parquet_source: Path | str | list[Path | str] | None = None,
+    start_offset: int = 0,
+    text_column: str = "text",
 ) -> dict[str, Any]:
     work_dir = training_model_dir / "work"
-    log_step("RODADA INICIADA", f"Preparando ambiente para {round_name}", zip=str(zip_path), target_dir=str(work_dir))
+    origin_desc = str(parquet_source) if parquet_source is not None else str(zip_path)
+    log_step("RODADA INICIADA", f"Preparando ambiente para {round_name}", origem=origin_desc, target_dir=str(work_dir))
     if not (training_model_dir / "snapshots").exists():
         (training_model_dir / "snapshots").mkdir(parents=True, exist_ok=True)
 
@@ -167,29 +172,52 @@ def train_round(
     else:
         work_dir.mkdir(parents=True, exist_ok=True)
 
-    extracted_dir = work_dir / round_name
-    log_step("EXTRAÇÃO ZIP", f"Lendo arquivos do lote {round_name}", zip=str(zip_path), destino=str(extracted_dir))
-    extracted_files = extract_txt_from_zip(zip_path, extracted_dir)
-    if not extracted_files:
-        raise ValueError(f"Nenhum arquivo .txt encontrado em {zip_path}")
-
-    log_step(
-        "ARQUIVOS EXTRAÍDOS",
-        f"Arquivos TXT prontos para treinamento em {round_name}",
-        arquivos_extraidos=len(extracted_files),
-        pasta=str(extracted_dir),
-    )
-
     dataset_jsonl = work_dir / f"{round_name}_dataset.jsonl"
     dataset_summary = work_dir / f"{round_name}_summary.json"
-    log_step("TREINAMENTO", f"Processando {round_name} com {len(extracted_files)} textos", dataset_target=str(dataset_jsonl))
-    round_result = build_training_dataset(
-        training_dir=extracted_dir,
-        db_path=db_path,
-        output_jsonl=dataset_jsonl,
-        output_summary=dataset_summary,
-        max_files=ROUND_SIZES.get(round_name, len(extracted_files)),
-    )
+
+    if parquet_source is not None:
+        target_count = ROUND_SIZES.get(round_name, 1000)
+        log_step(
+            "LEITURA PARQUET",
+            f"Lendo até {target_count} registros do Parquet para {round_name}",
+            origem=str(parquet_source),
+            offset=start_offset,
+        )
+        round_result = build_training_dataset_from_parquet(
+            parquet_source=parquet_source,
+            db_path=db_path,
+            output_jsonl=dataset_jsonl,
+            output_summary=dataset_summary,
+            max_records=target_count,
+            start_offset=start_offset,
+            text_column=text_column,
+        )
+        extracted_count = round_result["dataset_records"]
+    else:
+        if zip_path is None:
+            raise ValueError("É necessário informar zip_path ou parquet_source para a rodada de treino")
+        extracted_dir = work_dir / round_name
+        log_step("EXTRAÇÃO ZIP", f"Lendo arquivos do lote {round_name}", zip=str(zip_path), destino=str(extracted_dir))
+        extracted_files = extract_txt_from_zip(zip_path, extracted_dir)
+        if not extracted_files:
+            raise ValueError(f"Nenhum arquivo .txt encontrado em {zip_path}")
+        extracted_count = len(extracted_files)
+
+        log_step(
+            "ARQUIVOS EXTRAÍDOS",
+            f"Arquivos TXT prontos para treinamento em {round_name}",
+            arquivos_extraidos=extracted_count,
+            pasta=str(extracted_dir),
+        )
+
+        log_step("TREINAMENTO", f"Processando {round_name} com {extracted_count} textos", dataset_target=str(dataset_jsonl))
+        round_result = build_training_dataset(
+            training_dir=extracted_dir,
+            db_path=db_path,
+            output_jsonl=dataset_jsonl,
+            output_summary=dataset_summary,
+            max_files=ROUND_SIZES.get(round_name, extracted_count),
+        )
 
     aggregate = round_result["aggregate_summary"]
     log_step(
@@ -220,9 +248,12 @@ def train_round(
         training_config = fine_tuning_config or FineTuningConfig(base_model=source_model or FineTuningConfig().base_model)
         training_result = ModelTrainingService(training_config).train(finetuning_target, checkpoint_dir)
 
+    source_desc = str(parquet_source) if parquet_source is not None else str(zip_path)
     metadata = {
         "round": round_name,
-        "zip_file": str(zip_path),
+        "source_type": "parquet" if parquet_source is not None else "zip",
+        "source_file": source_desc,
+        "zip_file": str(zip_path) if zip_path is not None else None,
         "files_processed": round_result["aggregate_summary"]["files_processed"],
         "dataset_records": round_result["dataset_records"],
         "model_name": model_name,
@@ -253,8 +284,10 @@ def train_round(
 
     return {
         "round": round_name,
-        "zip_file": str(zip_path),
-        "extracted_files": len(extracted_files),
+        "source_type": "parquet" if parquet_source is not None else "zip",
+        "zip_file": str(zip_path) if zip_path is not None else None,
+        "source_file": source_desc,
+        "extracted_files": extracted_count,
         "snapshot_dir": str(snapshot_dir),
         "modelfile": str(modelfile_path),
         "dataset_jsonl": str(snapshot_dir / dataset_jsonl.name),
@@ -308,12 +341,15 @@ def run_training_pipeline(
     model_name: str = "swpc-reinforcement-model",
     train_model: bool = False,
     fine_tuning_config: FineTuningConfig | None = None,
+    source_parquet: Path | str | None = None,
+    parquet_text_column: str = "text",
 ) -> dict[str, Any]:
     selected_rounds = list(rounds) if rounds else list(ROUND_SIZES.keys())
+    origin_display = str(source_parquet) if source_parquet is not None else str(source_dir)
     log_step(
         "PIPELINE INICIADO",
         "Preparando execução do treinamento por reforço",
-        source_dir=str(source_dir),
+        source=origin_display,
         output_dir=str(training_model_dir),
         rodadas=selected_rounds,
     )
@@ -326,19 +362,44 @@ def run_training_pipeline(
 
     snapshots: list[dict[str, Any]] = []
     for round_name in selected_rounds:
-        zip_path = ensure_round_zip(round_name, source_dir)
         source_model = resolve_round_source_model(training_model_dir, round_name)
-        log_step(
-            "RODADA SELECIONADA",
-            f"Iniciando processamento da rodada {round_name} com base em {source_model}",
-            zip=str(zip_path),
-            source_model=source_model,
-        )
-        result = train_round(
-            round_name, zip_path, training_model_dir, db_path, model_name,
-            source_model=source_model, train_model=train_model,
-            fine_tuning_config=fine_tuning_config,
-        )
+        if source_parquet is not None:
+            log_step(
+                "RODADA SELECIONADA",
+                f"Iniciando processamento da rodada {round_name} a partir de Parquet com base em {source_model}",
+                origem=str(source_parquet),
+                source_model=source_model,
+            )
+            result = train_round(
+                round_name=round_name,
+                zip_path=None,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name=model_name,
+                source_model=source_model,
+                train_model=train_model,
+                fine_tuning_config=fine_tuning_config,
+                parquet_source=source_parquet,
+                text_column=parquet_text_column,
+            )
+        else:
+            zip_path = ensure_round_zip(round_name, source_dir)
+            log_step(
+                "RODADA SELECIONADA",
+                f"Iniciando processamento da rodada {round_name} com base em {source_model}",
+                zip=str(zip_path),
+                source_model=source_model,
+            )
+            result = train_round(
+                round_name=round_name,
+                zip_path=zip_path,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name=model_name,
+                source_model=source_model,
+                train_model=train_model,
+                fine_tuning_config=fine_tuning_config,
+            )
         snapshots.append(result)
 
     release_result = finalize_release(training_model_dir, snapshots, model_name)
@@ -351,6 +412,7 @@ def run_training_pipeline(
     )
     return {
         "source_dir": str(source_dir),
+        "source_parquet": str(source_parquet) if source_parquet is not None else None,
         "training_model_dir": str(training_model_dir),
         "rounds_processed": selected_rounds,
         "snapshots": snapshots,
@@ -361,6 +423,18 @@ def run_training_pipeline(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Treina em seis rodadas por reforço a partir dos ZIPs em assets/data_training e publica snapshots e release para Ollama."
+    )
+    parser.add_argument(
+        "--source-parquet",
+        type=Path,
+        default=None,
+        help="Caminho para arquivo Parquet ou diretório com arquivos Parquet de treino.",
+    )
+    parser.add_argument(
+        "--parquet-text-column",
+        type=str,
+        default="text",
+        help="Nome da coluna de texto no arquivo Parquet (padrão: 'text').",
     )
     parser.add_argument(
         "--source-dir",
@@ -417,10 +491,13 @@ def main() -> None:
         rounds=args.rounds,
         train_model=args.train_model,
         fine_tuning_config=FineTuningConfig(base_model=args.base_model, epochs=args.epochs),
+        source_parquet=args.source_parquet,
+        parquet_text_column=args.parquet_text_column,
     )
 
     print("\n=== RESUMO FINAL ===")
-    print(f"Origem: {result['source_dir']}")
+    origin_info = result["source_parquet"] or result["source_dir"]
+    print(f"Origem: {origin_info}")
     print(f"Modelo de treinamento: {result['training_model_dir']}")
     print(f"Rodadas executadas: {', '.join(result['rounds_processed'])}")
 
