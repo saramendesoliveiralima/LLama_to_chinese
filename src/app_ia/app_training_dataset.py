@@ -17,7 +17,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 if str(BASE_DIR) not in sys.path:
@@ -177,6 +177,7 @@ def build_training_dataset(
     output_jsonl: Path,
     output_summary: Path,
     max_files: int | None = None,
+    progress_callback: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
     """Gera o dataset JSONL e o resumo com base nos arquivos de treinamento."""
     if not training_dir.exists():
@@ -199,9 +200,12 @@ def build_training_dataset(
         "files": [],
     }
 
-    for file_path in training_files:
+    total_files = len(training_files)
+    for processed_files, file_path in enumerate(training_files, start=1):
         text = read_text_file(file_path)
         if not text:
+            if progress_callback:
+                progress_callback(processed_files, total_files)
             continue
 
         token_analysis, file_summary = analyze_text_tokens(text, swpc_map)
@@ -243,6 +247,8 @@ def build_training_dataset(
                 "swpc_mapping_rate": file_summary["swpc_mapping_rate"],
             }
         )
+        if progress_callback:
+            progress_callback(processed_files, total_files)
 
     output_jsonl.parent.mkdir(parents=True, exist_ok=True)
     with output_jsonl.open("w", encoding="utf-8") as handle:
@@ -278,6 +284,7 @@ def build_training_dataset_from_parquet(
     start_offset: int = 0,
     text_column: str = "text",
     batch_size: int = 1000,
+    progress_callback: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
     """Gera o dataset JSONL e o resumo SWPC a partir de arquivos Parquet em streaming."""
     reader = ParquetReader(parquet_source, default_text_column=text_column)
@@ -288,6 +295,8 @@ def build_training_dataset_from_parquet(
     output_summary.parent.mkdir(parents=True, exist_ok=True)
 
     dataset_records_count = 0
+    available_records = max(0, reader.get_total_rows() - start_offset)
+    total_records = min(available_records, max_records) if max_records is not None else available_records
     aggregate_summary: dict[str, Any] = {
         "files_processed": len(reader.files),
         "total_chars": 0,
@@ -339,6 +348,8 @@ def build_training_dataset_from_parquet(
             aggregate_summary["total_non_space_chars"] += file_summary["non_space_char_count"]
             aggregate_summary["total_chinese_tokens"] += file_summary["chinese_token_count"]
             aggregate_summary["total_swpc_mapped_tokens"] += file_summary["swpc_mapped_token_count"]
+            if progress_callback:
+                progress_callback(dataset_records_count, total_records)
 
     aggregate_summary["dataset_jsonl"] = to_relative_path(output_jsonl)
     aggregate_summary["database"] = to_relative_path(db_path)

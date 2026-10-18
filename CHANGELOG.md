@@ -7,6 +7,45 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.9.0] - 2026-10-18
+
+### Adicionado
+
+- Processamento automático e sequencial de todos os arquivos `*.parquet` encontrados em `assets/parquet`, com ordenação determinística por nome
+- Continuidade do treinamento por reforço entre os arquivos Parquet, utilizando a release anterior como base para cada nova etapa
+- Publicação da release inicial como `RELEASE_1`, substituindo a nomenclatura genérica `release`
+- Geração incremental de `RELEASE_2`, `RELEASE_3` e demais versões, uma para cada arquivo Parquet processado
+- Publicação do modelo acumulado final no diretório `outputs/training_model/final/FINAL`
+- Manifestos individuais para cada release e para o modelo `FINAL`, registrando origem, sequência e modelo base utilizado
+- Snapshots intermediários para as etapas Parquet, com nomes como `parquet_01_snapshot`, `parquet_02_snapshot` e assim por diante
+- Diretório de exemplo `assets/parquet/` com o arquivo [`exemplo_chines.parquet`](assets/parquet/exemplo_chines.parquet), contendo cinco registros em chinês nas colunas `text`, `category` e `language`
+- Opção CLI `--parquet-dir` para informar uma pasta alternativa de arquivos Parquet
+- Descoberta de `RELEASE_*` e `FINAL` pela aplicação de simulação comparativa em `src/app_simulation/simulation.py`
+- Catálogo centralizado `outputs/training_model/ia_llama_models.txt`, preenchido na ordem de publicação com os nomes dos snapshots, releases e de `FINAL`
+
+### Modificado
+
+- `run_training_pipeline` passou a publicar releases durante todo o ciclo, em vez de gerar somente uma release ao final das rodadas ZIP
+- Arquivos Parquet processados automaticamente não ficam limitados a 1000 registros; todos os registros válidos de cada arquivo são utilizados
+- Geração de `Modelfile.FINAL` com referência à última release incremental
+- Manifestos de release passaram a incluir `release_name`, `release_number` e a referência à release anterior
+- Mantidos `Modelfile.release` e `release_manifest.json` como aliases de compatibilidade para consumidores legados
+- O catálogo de modelos é zerado no início de cada execução do pipeline; snapshots, releases e `FINAL` publicados são registrados em linhas separadas
+- A simulação passou a usar o catálogo para resolver os modelos a comparar, respeitando sua ordem e mantendo fallback de descoberta para estruturas legadas sem catálogo
+- Defaults do banco SWPC padronizados em `assets/data/swpc_bnf_db.sqlite` nos fluxos de dataset, tokenização, exportação e parser legado
+- Documentação atualizada em `README.md`, `docs/documentacoes/TRAINING_MODEL.md`, `docs/documentacoes/APP_SIMULATION.md`, `docs/documentacoes/Modelagem_Matematica.md` e nos diagramas PUML dos pipelines de treinamento e simulação
+- Docstring principal de `app_model_training.py` ampliada para descrever as etapas de preparação, fine-tuning opcional, publicação incremental, modelo `FINAL` e catálogo
+- Biblioteca `pyarrow` instalada no ambiente virtual para leitura e criação dos arquivos Parquet de exemplo
+
+### Testado
+
+- Leitura do arquivo `exemplo_chines.parquet` com `ParquetReader`, incluindo detecção da coluna `text` e leitura dos cinco registros
+- Suíte do leitor Parquet com sete testes aprovados
+- Suíte do pipeline de treinamento com quinze testes aprovados
+- Execução validada com múltiplos arquivos Parquet, produzindo `RELEASE_1`, `RELEASE_2`, `RELEASE_3` e `FINAL`
+- Testes focados de treinamento e simulação para verificar ordem e conteúdo do catálogo, incluindo snapshots Parquet, releases, `FINAL`, catálogo vazio, referências ausentes e fallback legado
+- Testes do caminho padrão do banco SQLite, confirmando `assets/data/swpc_bnf_db.sqlite`
+
 ## [0.8.0] - 2026-10-17
 
 ### Adicionado

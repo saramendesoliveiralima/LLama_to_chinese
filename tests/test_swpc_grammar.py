@@ -199,17 +199,20 @@ class SwpcGrammarTest(unittest.TestCase):
 
             # Sem arquivo criado -> default
             default_path = resolve_db_path(base)
-            self.assertEqual(default_path.name, "swpc_bnf.sqlite")
+            self.assertEqual(default_path.parent, data_dir)
+            self.assertEqual(default_path.name, "swpc_bnf_db.sqlite")
 
             # Com env var customizada
             with patch.dict(os.environ, {"SWPC_DB_FILENAME": "custom_name.sqlite"}):
                 env_path = resolve_db_path(base)
+                self.assertEqual(env_path.parent, data_dir)
                 self.assertEqual(env_path.name, "custom_name.sqlite")
 
             # Com swpc_bnf_db.sqlite presente
             (data_dir / "swpc_bnf_db.sqlite").write_text("", encoding="utf-8")
             found_path = resolve_db_path(base)
             self.assertEqual(found_path.name, "swpc_bnf_db.sqlite")
+            self.assertEqual(found_path.parent, data_dir)
 
     def test_xgrammar_swpc_cli_parser(self) -> None:
         parser = create_parser()

@@ -39,6 +39,9 @@ partition "Inicializacao" {
     - --train-model
     - --base-model
     - --epochs
+    - --source-parquet
+    - --parquet-dir
+    - --parquet-text-column
   end note
 
   :Definir diretorios padrao;
@@ -46,6 +49,7 @@ partition "Inicializacao" {
     source_dir = assets/data_training
     training_model_dir = outputs/training_model
     db_path = banco SQLite SWPC
+    catalogo = training_model_dir/ia_llama_models.txt
   end note
 
   :Selecionar rodadas solicitadas;
@@ -60,22 +64,30 @@ partition "Inicializacao" {
 }
 
 partition "Preparacao da rodada" {
+  if (Primeira rodada e dt1?) then (sim)
+    :Limpar training_model_dir;
+    note right
+      prepare_training_workspace() remove toda a pasta,
+      incluindo snapshots, releases e FINAL anteriores.
+    end note
+  else (nao)
+    :Preservar artefatos existentes;
+  endif
+
+  :Criar diretorios de snapshots e releases;
+  :Zerar ia_llama_models.txt;
+  note right
+    O catalogo fica em training_model_dir.
+    Ele lista somente os modelos publicados
+    durante a execucao atual.
+  end note
+
   while (Ha outra rodada?) is (sim)
     :Garantir que o ZIP existe;
     note right
       source_dir/<round>.zip
       Exemplo: assets/data_training/dt1.zip
     end note
-
-    if (Rodada inicial dt1?) then (sim)
-      :Limpar training_model_dir/work;
-      note right
-        Remove arquivos e subpastas de execucoes anteriores.
-        Os snapshots ja publicados nao sao removidos.
-      end note
-    else (nao)
-      :Manter snapshots anteriores;
-    endif
 
     :Resolver modelo-base da rodada;
     note right
@@ -171,35 +183,92 @@ partition "Preparacao da rodada" {
     }
 
     :Registrar snapshot da rodada;
+    :Adicionar <round>_snapshot ao catalogo;
   endwhile (nao)
 }
 
-partition "Release final" {
-  :Selecionar o ultimo snapshot publicado;
-  :Criar outputs/training_model/release/;
-  :Gerar Modelfile.release;
+partition "Release inicial" {
+  :Selecionar o ultimo snapshot das rodadas ZIP;
+  :Criar releases/RELEASE_1/;
+  :Gerar Modelfile.RELEASE_1;
   note right
-    A release aponta para o Modelfile
-    do ultimo snapshot executado.
+    A release aponta para o Modelfile do snapshot
+    mais recente e registra as rodadas acumuladas.
+    Tambem sao gerados aliases legados:
+    Modelfile.release e release_manifest.json.
   end note
 
-  :Gerar release_manifest.json;
+  :Gerar RELEASE_1_manifest.json;
+  :Adicionar RELEASE_1 ao catalogo;
   note right
-    Consolida nome do modelo,
-    rodadas executadas e timestamp UTC.
+    Registra numero e nome da release,
+    snapshots usados, snapshot-base e timestamp UTC.
+  end note
+}
+
+partition "Releases incrementais por Parquet" {
+  :Descobrir arquivos .parquet em assets/parquet;
+  note right
+    A descoberta automatica ocorre quando
+    source_dir padrao e usado.
+    --source-parquet processa uma fonte explicita.
+  end note
+
+  while (Ha outro arquivo Parquet?) is (sim)
+    :Selecionar proxima fonte Parquet;
+    :Definir rodada parquet_<indice>;
+    :Usar a release anterior como modelo-base;
+    :Preparar dataset e publicar snapshot Parquet;
+    note right
+      snapshots/parquet_<indice>_snapshot/
+      Inclui dataset, resumo, fine-tuning,
+      manifest e Modelfile do snapshot.
+    end note
+
+    :Criar release seguinte;
+    :Adicionar nome da release ao catalogo;
+    note right
+      RELEASE_2, RELEASE_3, ...
+      Cada release aponta para o snapshot Parquet
+      mais recente e registra todas as rodadas.
+    end note
+  endwhile (nao)
+}
+
+partition "Publicacao do FINAL" {
+  :Selecionar a ultima release gerada;
+  :Criar final/FINAL/;
+  :Gerar Modelfile.FINAL;
+  note right
+    FINAL aponta para o Modelfile da ultima release.
+  end note
+
+  :Gerar FINAL_manifest.json;
+  :Adicionar FINAL ao catalogo;
+  note right
+    Registra base_release, releases acumuladas
+    e timestamp UTC.
   end note
 }
 
 partition "Artefatos finais" {
-  :Disponibilizar snapshots incrementais;
-  :Disponibilizar release para inferencia Ollama;
+  :Disponibilizar snapshots por rodada;
+  :Disponibilizar releases incrementais para Ollama;
+  :Disponibilizar FINAL para inferencia Ollama;
   note right
     outputs/training_model/
+    +-- ia_llama_models.txt
     +-- snapshots/
     |   +-- dt1_snapshot/
     |   +-- dt2_snapshot/
     |   +-- ...
-    +-- release/
+    |   +-- parquet_01_snapshot/
+    +-- releases/
+    |   +-- RELEASE_1/
+    |   +-- RELEASE_2/
+    |   +-- ...
+    +-- final/
+        +-- FINAL/
   end note
 }
 

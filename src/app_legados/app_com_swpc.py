@@ -23,15 +23,17 @@ DB_CANDIDATES = ("swpc_bnf.sqlite", "swpc_bnf_db.sqlite")
 
 def resolve_db_path(base_dir: Path) -> Path:
     """Retorna o caminho do banco SQLite SWPC, aceitando variações de nome."""
-    data_dir = base_dir / "assets" / "data"
+    assets_dir = base_dir / "assets"
+    legacy_data_dir = assets_dir / "data"
     env_name = os.getenv("SWPC_DB_FILENAME")
     if env_name:
-        return data_dir / env_name
+        return legacy_data_dir / env_name
     for name in DB_CANDIDATES:
-        candidate = data_dir / name
-        if candidate.exists():
-            return candidate
-    return data_dir / "swpc_bnf.sqlite"
+        for directory in (legacy_data_dir, assets_dir):
+            candidate = directory / name
+            if candidate.exists():
+                return candidate
+    return legacy_data_dir / "swpc_bnf_db.sqlite"
 
 
 DB_PATH = resolve_db_path(BASE_DIR)

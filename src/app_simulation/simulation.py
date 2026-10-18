@@ -15,6 +15,7 @@ DEFAULT_MODEL_ROOT = ROOT / "outputs" / "training_model"
 DEFAULT_OUTPUT = ROOT / "outputs" / "simulation"
 PHRASES_FILE = Path(__file__).with_name("phrases.json")
 CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
+MODEL_CATALOG_NAME = "ia_llama_models.txt"
 
 
 def load_phrases(path: Path = PHRASES_FILE, count: int = 100) -> list[str]:
@@ -25,12 +26,44 @@ def load_phrases(path: Path = PHRASES_FILE, count: int = 100) -> list[str]:
 
 
 def discover_models(model_root: Path) -> list[dict[str, str]]:
+    catalog_path = model_root / MODEL_CATALOG_NAME
+    if catalog_path.exists():
+        models: list[dict[str, str]] = []
+        for line in catalog_path.read_text(encoding="utf-8").splitlines():
+            name = line.strip()
+            if not name:
+                continue
+
+            if name == "FINAL":
+                kind = "final"
+                modelfile = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+            elif re.fullmatch(r"RELEASE_\d+", name):
+                kind = "release"
+                modelfile = model_root / "releases" / name / f"Modelfile.{name}"
+            elif re.fullmatch(r"[A-Za-z0-9_-]+_snapshot", name):
+                kind = "snapshot"
+                round_name = name.removesuffix("_snapshot")
+                modelfile = model_root / "snapshots" / name / f"Modelfile.{round_name}.snapshot"
+            else:
+                raise ValueError(f"Nome de modelo invalido no catalogo {catalog_path}: {name}")
+
+            if not modelfile.is_file():
+                raise FileNotFoundError(f"Modelfile listado no catalogo nao encontrado: {modelfile}")
+            models.append({"name": name, "kind": kind, "modelfile": str(modelfile)})
+        return models
+
     models: list[dict[str, str]] = []
     snapshots = model_root / "snapshots"
     for modelfile in sorted(snapshots.glob("*/Modelfile.*.snapshot")):
         models.append({"name": modelfile.parent.name, "kind": "snapshot", "modelfile": str(modelfile)})
+    releases = model_root / "releases"
+    for modelfile in sorted(releases.glob("RELEASE_*/Modelfile.RELEASE_*")):
+        models.append({"name": modelfile.parent.name, "kind": "release", "modelfile": str(modelfile)})
+    final = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+    if final.exists():
+        models.append({"name": "FINAL", "kind": "final", "modelfile": str(final)})
     release = model_root / "release" / "Modelfile.release"
-    if release.exists():
+    if release.exists() and not any(releases.glob("RELEASE_*/Modelfile.RELEASE_*")):
         models.append({"name": "release", "kind": "release", "modelfile": str(release)})
     return models
 
@@ -167,7 +200,7 @@ def simulate(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Compara snapshots e release executando 100 frases via Ollama.")
+    parser = argparse.ArgumentParser(description="Compara os modelos publicados pelo treinamento via Ollama.")
     parser.add_argument("--training-model-dir", type=Path, default=DEFAULT_MODEL_ROOT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--phrases", type=Path, default=PHRASES_FILE)

@@ -56,6 +56,9 @@ O projeto suporta dois fluxos principais de execução:
   ```
 
   O checkpoint Hugging Face e `training_manifest.json` ficam dentro do snapshot.
+  Os nomes de todos os snapshots, releases e de `FINAL` publicados na execução
+  são registrados, um por linha, em `outputs/training_model/ia_llama_models.txt`;
+  o app de simulação usa esse catálogo para selecionar os modelos.
   As classes `FineTuningConfig` e `FineTuningEngine`, em
   `src/app_ia/training/engine.py`, mantem a configuracao e a execucao separadas
   do processamento de dataset. O treinamento exige memoria suficiente para o
@@ -101,6 +104,18 @@ O projeto suporta dois fluxos principais de execução:
   - **Linux / Windows**: Placa de vídeo NVIDIA com suporte a CUDA para inferência rápida.
   - **macOS**: Apple Silicon (M1/M2/M3/M4) com suporte nativo a Metal/MPS.
   - **CPU**: Funciona perfeitamente em modo CPU (pode levar mais tempo por inferência dependendo da máquina).
+
+  ## Empacotamento do projeto
+
+  Para criar o arquivo [`ia.zip`](ia.zip) na raiz do projeto, sem incluir as
+  pastas `assets/`, `outputs/` e `.venv/`, execute:
+
+  ```bash
+  make package
+  ```
+
+  O comando também exclui o próprio arquivo ZIP, caches `__pycache__` e arquivos
+  compilados Python.
 
 ---
 
@@ -292,7 +307,7 @@ mkdir -p assets/data
 
 ## Pipeline de treinamento
 
-O projeto também inclui um pipeline de treinamento em etapas para processar lotes de arquivos em ZIP, gerar datasets por rodada, publicar snapshots intermediários e produzir um artefato final de release para uso em Ollama. O fluxo cobre as etapas de limpeza do workspace, extração de arquivos TXT, geração de métricas e exportação dos artefatos finais.
+O projeto também inclui um pipeline de treinamento em etapas para processar lotes de arquivos em ZIP e, depois, todos os Parquets de `assets/parquet`. O fluxo publica snapshots intermediários, `RELEASE_1`, releases incrementais para cada Parquet e o modelo acumulado `FINAL` para uso em Ollama.
 
 Documentação detalhada: [TRAINING_MODEL.md](TRAINING_MODEL.md)
 
@@ -301,11 +316,11 @@ Documentação detalhada: [TRAINING_MODEL.md](TRAINING_MODEL.md)
 Com o venv ativado, execute os scripts diretamente com Python. Exemplos:
 Por proteção de direitos autorais e distribuição de fontes de pesquisa, o banco SQLite SWPC completo não é incluído no controle de versão do repositório.
 
-- **Arquivos aceitos**: `assets/data/swpc_bnf.sqlite` ou `assets/data/swpc_bnf_db.sqlite` (ambos são detectados automaticamente, ou você pode definir o nome com `export SWPC_DB_FILENAME=seu_banco.sqlite`).
+- **Banco SWPC padrão**: `assets/data/swpc_bnf_db.sqlite` (o nome pode ser substituído com `export SWPC_DB_FILENAME=seu_banco.sqlite`; o arquivo continua dentro de `assets/data/`).
 - **Onde colocar**:
   ```bash
   mkdir -p assets/data
-  cp /caminho/para/swpc_bnf.sqlite assets/data/swpc_bnf.sqlite
+  cp /caminho/para/swpc_bnf_db.sqlite assets/data/swpc_bnf_db.sqlite
   ```
 
 > [!NOTE]

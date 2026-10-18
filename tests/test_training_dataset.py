@@ -10,6 +10,7 @@ from pathlib import Path
 
 from src.app_ia.app_training_dataset import (
     BASE_DIR,
+    DEFAULT_DB_PATH,
     analyze_text_tokens,
     build_training_dataset,
     build_training_dataset_from_parquet,
@@ -27,6 +28,9 @@ import pyarrow.parquet as pq
 
 
 class TrainingDatasetUnitTest(unittest.TestCase):
+    def test_default_database_path_is_assets_data(self) -> None:
+        self.assertEqual(DEFAULT_DB_PATH, BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite")
+
     def test_to_relative_path_handles_internal_and_external_paths(self) -> None:
         internal = BASE_DIR / "assets" / "training"
         self.assertEqual(to_relative_path(internal), "assets/training")
