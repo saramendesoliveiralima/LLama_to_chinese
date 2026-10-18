@@ -23,6 +23,8 @@ from src.app_ia.app_model_training import (
     write_modelfile,
 )
 from src.app_ia.training import FineTuningConfig, TrainingWeights
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 
 def create_mock_swpc_db(db_path: Path) -> None:
@@ -106,7 +108,7 @@ class ModelTrainingTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             base = Path(temp_dir)
             snapshot_mf = build_ollama_modelfile("dt1_snapshot", "custom-model")
-            self.assertIn("FROM llama3.1", snapshot_mf)
+            self.assertIn("FROM llama3:8b", snapshot_mf)
             self.assertIn("Versão snapshot do ciclo dt1_snapshot", snapshot_mf)
             self.assertIn("PARAMETER temperature 0.1", snapshot_mf)
 
@@ -192,10 +194,12 @@ class ModelTrainingTest(unittest.TestCase):
             source_dir = base / "data_training"
             source_dir.mkdir()
             training_model_dir = base / "training_model"
+            training_model_dir.mkdir()
+            (training_model_dir / "ia_llama_models.txt").write_text("old_snapshot\n", encoding="utf-8")
             db_path = base / "swpc.sqlite"
             create_mock_swpc_db(db_path)
 
-            zip_path = source_dir / "dt1.zip"
+            zip_path = source_dir / "dt2.zip"
             with zipfile.ZipFile(zip_path, "w") as zf:
                 zf.writestr("000001.txt", "水和木")
 
@@ -203,19 +207,55 @@ class ModelTrainingTest(unittest.TestCase):
                 source_dir=source_dir,
                 training_model_dir=training_model_dir,
                 db_path=db_path,
-                rounds=["dt1"],
+                rounds=["dt2"],
                 model_name="pipeline-test-model",
             )
 
-            self.assertEqual(pipeline_result["rounds_processed"], ["dt1"])
+            self.assertEqual(pipeline_result["rounds_processed"], ["dt2"])
             self.assertEqual(len(pipeline_result["snapshots"]), 1)
             self.assertTrue(Path(pipeline_result["release"]["release_dir"]).exists())
+            catalog_lines = (training_model_dir / "ia_llama_models.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(catalog_lines, ["dt2_snapshot", "RELEASE_1", "FINAL"])
+
+    def test_catalog_registers_incremental_parquet_snapshots_and_releases(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            source_dir = base / "data_training"
+            source_dir.mkdir()
+            zip_path = source_dir / "dt1.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "水和木")
+
+            parquet_dir = base / "parquet"
+            parquet_dir.mkdir()
+            parquet_path = parquet_dir / "corpus.parquet"
+            pq.write_table(pa.Table.from_pydict({"text": ["水木清华"]}), parquet_path)
+
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            run_training_pipeline(
+                source_dir=source_dir,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                rounds=["dt1"],
+                model_name="pipeline-parquet-test-model",
+                parquet_dir=parquet_dir,
+            )
+
+            catalog_lines = (training_model_dir / "ia_llama_models.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(
+                catalog_lines,
+                ["dt1_snapshot", "RELEASE_1", "parquet_01_snapshot", "RELEASE_2", "FINAL"],
+            )
 
     def test_parse_args(self) -> None:
         with patch("sys.argv", ["script.py", "--model-name", "custom-swpc", "--rounds", "dt1", "dt2"]):
             args = parse_args()
             self.assertEqual(args.model_name, "custom-swpc")
             self.assertEqual(args.rounds, ["dt1", "dt2"])
+
 
     def test_parse_args_supports_real_training_configuration(self) -> None:
         with patch("sys.argv", ["script.py", "--train-model", "--base-model", "local/model", "--epochs", "2"]):
@@ -248,9 +288,52 @@ class ModelTrainingTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             TrainingWeights(warmup_ratio=1)
 
-    def test_root_app_model_training_shim_import(self) -> None:
-        import src.app_model_training as root_amt
-        self.assertTrue(callable(root_amt.main))
+    def test_train_round_and_pipeline_with_parquet(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            parquet_file = base / "corpus.parquet"
+            table = pa.Table.from_pydict({"text": ["水木清华", "山川壮丽"]})
+            pq.write_table(table, str(parquet_file))
+
+            training_model_dir = base / "training_model"
+
+            # Executa uma rodada usando Parquet
+            round_result = train_round(
+                round_name="dt1",
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name="parquet-llama",
+                parquet_source=parquet_file,
+            )
+
+            self.assertEqual(round_result["round"], "dt1")
+            self.assertEqual(round_result["source_type"], "parquet")
+            self.assertEqual(round_result["extracted_files"], 2)
+            self.assertTrue(Path(round_result["snapshot_dir"]).exists())
+            self.assertTrue(Path(round_result["dataset_jsonl"]).exists())
+
+            # Executa pipeline completo com Parquet
+            pipeline_result = run_training_pipeline(
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                rounds=["dt1"],
+                model_name="parquet-pipeline-model",
+                source_parquet=parquet_file,
+            )
+
+            self.assertEqual(pipeline_result["rounds_processed"], ["dt1"])
+            self.assertEqual(pipeline_result["source_parquet"], str(parquet_file))
+            self.assertEqual(len(pipeline_result["snapshots"]), 1)
+            self.assertTrue(Path(pipeline_result["release"]["release_dir"]).exists())
+
+    def test_parse_args_with_parquet(self) -> None:
+        with patch("sys.argv", ["script.py", "--source-parquet", "assets/dataset/corpus_20.parquet", "--parquet-text-column", "text"]):
+            args = parse_args()
+            self.assertEqual(str(args.source_parquet), "assets/dataset/corpus_20.parquet")
+            self.assertEqual(args.parquet_text_column, "text")
 
 
 if __name__ == "__main__":

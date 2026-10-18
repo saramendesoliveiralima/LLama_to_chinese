@@ -10,7 +10,7 @@ PYTHON = $(VENV_DIR)/bin/python
 PYTHONPYCACHEPREFIX ?= $(HOME)/.cache/ia-python
 PYTHON_ENV = PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=$(PYTHONPYCACHEPREFIX)
 
-.PHONY: install activate permissoes test test-cov test-cov-html simulation simulation-small simulation-summary clean
+.PHONY: install activate permissoes test test-cov test-cov-html simulation simulation-small simulation-summary package clean
 
 # Criação do ambiente virtual
 $(VENV_DIR)/bin/activate: 
@@ -59,6 +59,15 @@ simulation-small: $(VENV_DIR)/bin/activate
 simulation-summary:
 	@test -f outputs/simulation/comparison_summary.txt || (echo "Nenhum resumo de simulação encontrado." && exit 1)
 	@cat outputs/simulation/comparison_summary.txt
+
+# Compacta o projeto sem dados de entrada, saídas geradas ou ambiente virtual.
+package:
+	@command -v zip >/dev/null 2>&1 || (echo "Comando 'zip' não encontrado." && exit 1)
+	rm -f ia.zip
+	zip -r ia.zip . \
+		-x "assets/*" "outputs/*" ".venv/*" "ia.zip" \
+		-x "**/__pycache__/*" "*.pyc"
+	@echo "Pacote criado: ia.zip"
 
 # Limpeza do ambiente virtual
 clean:

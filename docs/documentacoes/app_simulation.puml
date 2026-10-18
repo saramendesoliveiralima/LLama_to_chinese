@@ -33,31 +33,48 @@ partition "Configuracao" {
     - --output-dir
     - --phrases
     - --count (padrao: 100)
-    - --timeout (padrao: 300 s)
+    - --timeout (padrao: 300 s por comando Ollama)
     - --threshold (padrao: 0.5)
   end note
 
   if (0 <= threshold <= 1?) then (nao)
     :Interromper com erro de argumento;
     stop
-  else (sim)
+  else (nao)
     :Continuar simulacao;
   endif
 }
 
 partition "Descoberta das entradas" {
-  :Examinar training_model_dir/snapshots/;
-  :Encontrar Modelfile.*.snapshot;
-  :Adicionar cada snapshot a lista de modelos;
-
-  :Verificar training_model_dir/release/Modelfile.release;
-  if (Release existe?) then (sim)
-    :Adicionar release a lista de modelos;
+  :Verificar training_model_dir/ia_llama_models.txt;
+  if (Catalogo existe?) then (sim)
+    :Ler nomes na ordem registrada;
+    :Resolver cada nome para seu Modelfile;
+    note right
+      snapshot: snapshots/<nome>/Modelfile.<rodada>.snapshot
+      release: releases/<nome>/Modelfile.<nome>
+      FINAL: final/FINAL/Modelfile.FINAL
+    end note
   else (nao)
-    :Seguir sem release;
+    :Usar descoberta compativel com modelos legados;
+    note right
+      Procurar snapshots e releases versionadas;
+      incluir FINAL e release legada quando presente.
+    end note
   endif
 
-  if (Nenhum modelo encontrado?) then (sim)
+  if (Catalogo existe mas esta vazio?) then (sim)
+    :Nao descobrir artefatos antigos;
+  endif
+
+  if (Nome invalido no catalogo?) then (sim)
+    :Lancar ValueError ou FileNotFoundError;
+    stop
+  else (nao)
+    :Continuar;
+  endif
+
+  if (Nenhum modelo resolvido?) then (sim)
     :Lancar FileNotFoundError;
     stop
   else (nao)
@@ -82,17 +99,19 @@ partition "Descoberta das entradas" {
 
 partition "Avaliacao de cada modelo" {
   while (Existe modelo nao avaliado?) is (sim)
-    :Gerar tag Ollama temporaria;
+    :Gerar tag Ollama identificada pela execucao;
     note right
       swpc-sim-<nome-sanitizado>-<run_id>
+      A tag e criada no Ollama e nao e removida
+      automaticamente ao fim da simulacao.
     end note
 
     :Executar ollama create;
     note right
       ollama create <tag> -f <modelfile>
 
-      O Modelfile pode ser de um snapshot
-      ou da release final.
+      O Modelfile pode pertencer a um snapshot,
+      uma release, FINAL ou a release legada.
     end note
 
     if (Criacao retornou erro?) then (sim)
@@ -114,16 +133,20 @@ partition "Avaliacao de cada modelo" {
           - return_code preservado
         end note
 
-        if (Timeout ou falha do processo?) then (falha)
-          :Registrar erro na resposta;
+        if (ollama run retorna codigo diferente de zero?) then (sim)
+          :Registrar stderr e return_code;
           note right
-            A execucao nao e interrompida
-            por return_code != 0.
-            O resultado recebe ok = false.
+            A falha do processo nao interrompe
+            a simulacao. O resultado recebe ok = false.
           end note
         else (sucesso)
           :Capturar resposta do modelo;
         endif
+        note right
+          Timeout (ou falha ao iniciar o comando)
+          nao e tratado localmente e interrompe
+          a simulacao com excecao.
+        end note
 
         :Extrair caracteres chineses da frase;
         :Encontrar intersecao com a resposta;
@@ -138,8 +161,8 @@ partition "Avaliacao de cada modelo" {
         :Registrar resultado individual;
         note right
           phrase, response, stderr,
-          return_code, timestamps,
-          ok, score e recognized_characters.
+          return_code, timestamps, ok,
+          score e recognized_characters.
         end note
       endwhile (nao)
     }
@@ -147,9 +170,9 @@ partition "Avaliacao de cada modelo" {
     :Classificar resultados pelo threshold;
     note right
       Para o modelo:
-      - analisados
-      - acima do limiar
-      - abaixo do limiar
+      - analyzed_files
+      - above_threshold (score >= threshold)
+      - below_threshold
       - average_score
       - threshold
     end note
@@ -178,7 +201,9 @@ partition "Comparacao e persistencia" {
     - phrase_count e model_count
     - regra de pontuacao
     - best_model
-    - resumo de todos os modelos
+    - models: resumos com name, kind,
+      analyzed_files, above_threshold,
+      below_threshold, average_score e threshold
   end note
 
   :Gravar output_dir/run_id/manifest.json;
@@ -202,14 +227,18 @@ partition "Saida" {
     Estrutura aproximada:
 
     outputs/simulation/<run_id>/
-    +-- <snapshot>.json
-    +-- release.json
+    +-- <nome-do-modelo>.json
+    |   (um arquivo por nome listado no catalogo)
     +-- manifest.json
     +-- summary.txt
 
     outputs/simulation/
     +-- latest.json
     +-- comparison_summary.txt
+
+    Tags criadas no Ollama permanecem instaladas.
+    Uma falha pode deixar resultados parciais
+    na pasta da execucao.
   end note
 }
 

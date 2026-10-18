@@ -236,7 +236,11 @@ def main() -> None:
     """Executa a decodificacao de frases pela linha de comando."""
     parser = argparse.ArgumentParser(description="Tokeniza e decodifica frases chinesas com SWC/SWPC.")
     parser.add_argument("phrases", nargs="*", help="Uma ou mais frases chinesas entre aspas.")
-    parser.add_argument("--db", type=Path, default=Path(__file__).resolve().parents[2] / "assets/data/swpc_bnf_db.sqlite")
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=Path(__file__).resolve().parents[2] / "assets" / "data" / "swpc_bnf_db.sqlite",
+    )
     parser.add_argument("--level", choices=("character", "word", "both"), default="both")
     parser.add_argument(
         "--token_example",

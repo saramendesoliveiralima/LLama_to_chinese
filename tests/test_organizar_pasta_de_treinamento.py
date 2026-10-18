@@ -168,6 +168,5 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
 
         mock_main.assert_called_once_with(["--source", "/tmp/src", "--target", "/tmp/tgt"])
 
-
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # Pipeline de treinamento por reforço com ZIPs de treino
 
-Este documento descreve o fluxo de treinamento Llama 3 implementado para processar os arquivos de treino organizados em ZIPs e gerar snapshots e artefatos de release para uso com Ollama.
+Este documento descreve o fluxo de treinamento Llama 3 implementado para processar os arquivos de treino organizados em ZIPs e, em seguida, os arquivos Parquet de `assets/parquet`, gerando snapshots e releases incrementais para uso com Ollama.
 
 ## Visão geral
 
@@ -48,6 +48,7 @@ Os artefatos do pipeline são gerados em:
 
 ```text
 outputs/training_model/
+├── ia_llama_models.txt
 ├── work/
 │   ├── dt1/
 │   ├── dt2/
@@ -67,18 +68,38 @@ outputs/training_model/
 │   ├── dt8_snapshot/
 │   ├── dt16_snapshot/
 │   └── dt32_snapshot/
-└── release/
-    ├── Modelfile.release
-    └── release_manifest.json
+├── releases/
+│   ├── RELEASE_1/
+│   ├── RELEASE_2/
+│   └── ...
+└── final/
+    └── FINAL/
+        ├── Modelfile.FINAL
+        └── FINAL_manifest.json
 ```
+
+Os arquivos Parquet são descobertos automaticamente, em ordem alfabética. A
+release que antes era publicada como `release` passa a ser `RELEASE_1`.
+Cada Parquet processado de forma incremental gera a próxima release
+(`RELEASE_2`, `RELEASE_3`, ...). Depois do último arquivo, o modelo acumulado é
+publicado como `FINAL`.
+
+`ia_llama_models.txt` é o catálogo central dos artefatos publicados. O pipeline
+o zera no início de cada execução e acrescenta uma linha para cada snapshot,
+release e `FINAL` publicados. As linhas contêm nomes como `dt1_snapshot`,
+`RELEASE_1` e `FINAL`, na ordem de publicação.
 
 ## Fases do pipeline
 
 ### 1) Reset inicial do workspace
 
-A pasta de trabalho `outputs/training_model/work` é limpa somente antes da primeira rodada, quando o processo começa pelo lote `dt1`.
+A pasta `outputs/training_model` inteira é limpa antes da primeira rodada,
+quando o processo começa pelo lote `dt1`. Em todas as execuções, o catálogo
+`ia_llama_models.txt` é truncado antes do processamento, incluindo execuções
+iniciadas por outra rodada.
 
-Esse reset inicial garante que o ambiente de treinamento comece em um estado limpo, sem artefatos antigos de execuções anteriores.
+Esse reset inicial garante que o ambiente de treinamento comece em um estado
+limpo, sem snapshots, releases, `FINAL` ou outros artefatos antigos.
 
 A partir de `dt2`, o pipeline não reinicia do zero: ele reutiliza o snapshot da rodada anterior como base de continuidade para o próximo ciclo de treinamento.
 
@@ -150,17 +171,23 @@ outputs/training_model/snapshots/dt1_snapshot/
 
 Esses snapshots servem como artefatos intermediários, preservando o estado de cada rodada em evolução e permitindo que a próxima etapa continue a partir do modelo já refinado.
 
-### 6) Release final
+### 6) Releases incrementais e modelo FINAL
 
-Quando todas as rodadas forem executadas, o pipeline gera o artefato final de release em:
+Após as rodadas ZIP, o pipeline gera `RELEASE_1`. Em seguida, cada arquivo
+`*.parquet` em `assets/parquet` é usado como uma nova etapa de treinamento,
+continuando a partir da release anterior. Quando todos os arquivos forem
+processados, o pipeline gera:
 
 ```text
-outputs/training_model/release/
-├── Modelfile.release
-└── release_manifest.json
+outputs/training_model/final/FINAL/
+├── Modelfile.FINAL
+└── FINAL_manifest.json
 ```
 
-Esse artefato representa a última etapa do processo e pode ser usado como base para upload ou carregamento em Ollama.
+Cada release também mantém `Modelfile.release` e `release_manifest.json` como
+aliases de compatibilidade para consumidores antigos. Para executar apenas uma
+fonte Parquet explicitamente, use `--source-parquet`; esse modo preserva a
+execução de uma única rodada e não faz a descoberta automática da pasta.
 
 ## Execução do pipeline
 
@@ -240,10 +267,42 @@ de pontuação e o melhor modelo.
 
 O modelo responderá usando o template configurado no `Modelfile`, com temperatura baixa e foco em respostas estruturadas.
 
+## Treinamento a partir de arquivos Parquet
+
+Além dos arquivos ZIP contendo `.txt`, o pipeline suporta nativamente a leitura e treinamento com arquivos Parquet de grande porte (por exemplo, datasets disponibilizados em `assets/dataset/*.parquet`).
+
+### 1) Gerar dataset SWPC a partir de arquivo Parquet
+
+Você pode gerar os arquivos de dataset JSONL e fine-tuning diretamente de um arquivo Parquet usando o script auxiliar:
+
+```bash
+./run/app_parquet_dataset.sh assets/dataset/corpus_20.parquet --max-files 1000
+```
+
+Ou diretamente via Python:
+
+```bash
+python3 -m src.app_ia.app_training_dataset \
+  --source-parquet assets/dataset/corpus_20.parquet \
+  --max-files 1000
+```
+
+### 2) Executar as rodadas do pipeline com Parquet
+
+Para rodar as rodadas de reforço (`dt1`, `dt2`, etc.) consumindo diretamente do Parquet:
+
+```bash
+python3 -m src.app_ia.app_model_training \
+  --source-parquet assets/dataset/corpus_20.parquet \
+  --rounds dt1 dt2
+```
+
+O leitor `ParquetReader` utiliza leitura em stream (`iter_batches`) via `pyarrow`, garantindo baixo consumo de memória RAM mesmo com arquivos de vários gigabytes.
+
 ## Observações importantes
 
 - A origem original dos dados não deve ser alterada.
-- Os ZIPs em `assets/data_training` são a fonte de entrada do treinamento.
+- Os ZIPs em `assets/data_training` ou Parquets em `assets/dataset/` são as fontes de entrada do treinamento.
 - Apenas a primeira rodada limpa o workspace de treinamento; as rodadas seguintes preservam e valorizam o progresso anterior.
 - O arquivo `Modelfile` gerado é compatível com o uso em Ollama.
 - O estado da rodada anterior fica registrado em snapshots, o que facilita reprocessamento, diagnóstico e continuidade incremental do treinamento.

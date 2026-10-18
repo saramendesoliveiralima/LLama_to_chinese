@@ -2,7 +2,8 @@
 
 A aplicação `src/app_simulation` executa um conjunto fixo de frases nos modelos
 publicados pelo treinamento. Ela permite comparar a evolução entre os snapshots
-intermediários (`dt1`, `dt2`, `dt4`, `dt8`, `dt16`, `dt32`) e a release final.
+intermediários (`dt1`, `dt2`, `dt4`, `dt8`, `dt16`, `dt32`), as releases e
+`FINAL`.
 
 ## Objetivo
 
@@ -12,11 +13,12 @@ rodadas de treinamento são incorporadas.
 
 A aplicação não treina modelos. Ela apenas:
 
-1. localiza os `Modelfile`s publicados pelo treinamento;
-2. registra cada modelo no Ollama com uma tag temporária;
-3. executa as frases em cada modelo;
-4. calcula uma pontuação simples para cada resposta;
-5. salva as respostas e o resumo comparativo.
+1. lê `outputs/training_model/ia_llama_models.txt` para obter os nomes publicados;
+2. resolve cada nome para o respectivo `Modelfile`;
+3. registra cada modelo no Ollama com uma tag identificada pela execução;
+4. executa as frases em cada modelo;
+5. calcula uma pontuação simples para cada resposta;
+6. salva as respostas e o resumo comparativo.
 
 ## Arquivos
 
@@ -41,11 +43,13 @@ ollama pull llama3:8b
 ```
 
 Também é necessário executar o treinamento antes da simulação, para que existam
-arquivos em:
+o catálogo e os arquivos publicados:
 
 ```text
+outputs/training_model/ia_llama_models.txt
 outputs/training_model/snapshots/
-outputs/training_model/release/
+outputs/training_model/releases/
+outputs/training_model/final/FINAL/
 ```
 
 Cada `Modelfile` deve apontar para um modelo base ou para o artefato da rodada
@@ -57,21 +61,27 @@ anterior.
 python3 -m src.app_simulation.simulation
 ```
 
-A aplicação procura automaticamente:
+O pipeline de treinamento preenche o catálogo com uma linha por modelo publicado,
+por exemplo:
 
 ```text
-outputs/training_model/snapshots/*/Modelfile.*.snapshot
-outputs/training_model/release/Modelfile.release
+dt1_snapshot
+dt2_snapshot
+RELEASE_1
+FINAL
 ```
 
-Para cada modelo encontrado, ela executa as 100 frases e cria um resultado
-separado.
+O simulador usa esses nomes na ordem registrada, sem procurar os modelos na
+árvore de diretórios. Se o catálogo existir mas estiver vazio, modelos antigos
+não são incluídos. Para compatibilidade, se o catálogo não existir, a aplicação
+usa a descoberta de arquivos legada. Para cada modelo listado, ela executa as
+100 frases e cria um resultado separado.
 
 ## Opções
 
 ```text
 --training-model-dir CAMINHO
-    Diretório dos snapshots e da release.
+    Diretório dos snapshots, releases, FINAL e do catálogo.
     Padrão: outputs/training_model
 
 --output-dir CAMINHO
@@ -155,7 +165,9 @@ outputs/simulation/20261009T120000Z/
 ├── dt8_snapshot.json
 ├── dt16_snapshot.json
 ├── dt32_snapshot.json
-├── release.json
+├── RELEASE_1.json
+├── RELEASE_2.json
+├── FINAL.json
 ├── manifest.json
 └── summary.txt
 ```
@@ -177,7 +189,7 @@ Cada arquivo de modelo contém:
 
 - nome e tipo do modelo;
 - caminho do `Modelfile` usado;
-- tag temporária criada no Ollama;
+- tag criada no Ollama para esta execução (permanece instalada);
 - as frases executadas;
 - respostas geradas;
 - código de retorno do Ollama;
@@ -191,11 +203,11 @@ O `manifest.json` contém o resumo da execução:
 ```json
 {
   "phrase_count": 100,
-  "model_count": 7,
-  "best_model": "release",
+  "model_count": 9,
+  "best_model": "RELEASE_1",
   "models": [
     {
-      "name": "release",
+      "name": "RELEASE_1",
       "analyzed_files": 100,
       "above_threshold": 73,
       "below_threshold": 27,
@@ -216,9 +228,9 @@ modelo | analisados | acima | abaixo | media
 
 dt1_snapshot | 100 | 42 | 58 | 61.30%
 dt2_snapshot | 100 | 55 | 45 | 68.20%
-release | 100 | 73 | 27 | 81.40%
+RELEASE_1 | 100 | 73 | 27 | 81.40%
 
-Melhor modelo: release
+Melhor modelo: RELEASE_1
 Limiar: 50.00%
 ```
 
@@ -227,7 +239,7 @@ primeiro modelo encontrado na ordenação da execução é mantido.
 
 ## Fluxo recomendado
 
-1. Execute o treinamento e publique os snapshots e a release.
+1. Execute o treinamento para gerar o catálogo, snapshots, releases e `FINAL`.
 2. Confirme que `llama3:8b` está disponível no Ollama.
 3. Execute a simulação padrão.
 4. Consulte `outputs/simulation/<timestamp>/` para respostas detalhadas.
@@ -240,5 +252,7 @@ primeiro modelo encontrado na ordenação da execução é mantido.
 - Cada resposta pode variar se o modelo usar parâmetros de amostragem diferentes.
 - A pontuação por caracteres não substitui uma avaliação humana ou uma métrica
   específica de SWPC.
-- Se nenhum snapshot ou release for encontrado, a execução termina com erro
-  explicando o diretório pesquisado.
+- Se o catálogo existir mas estiver vazio, ou algum nome listado não tiver
+  `Modelfile` correspondente, a execução termina com erro.
+- Na ausência do catálogo, modelos legados são localizados pela estrutura de
+  diretórios.
