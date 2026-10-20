@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from src.app_ia.app_training_dataset import (
+from src.app_ia.dataset_builder import (
     DEFAULT_DB_PATH,
     DEFAULT_OUTPUT_FINETUNING,
     DEFAULT_OUTPUT_JSONL,

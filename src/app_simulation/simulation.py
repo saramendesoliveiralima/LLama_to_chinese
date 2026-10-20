@@ -10,9 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from src.output_directories import OUTPUTS_DIR_NAME, SIMULATIONS_DIR_NAME, TRAINING_MODEL_DIR_NAME
+
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_MODEL_ROOT = ROOT / "outputs" / "training_model"
-DEFAULT_OUTPUT = ROOT / "outputs" / "simulation"
+DEFAULT_MODEL_ROOT = ROOT / OUTPUTS_DIR_NAME / TRAINING_MODEL_DIR_NAME
+DEFAULT_OUTPUT = ROOT / OUTPUTS_DIR_NAME / SIMULATIONS_DIR_NAME
 PHRASES_FILE = Path(__file__).with_name("phrases.json")
 CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
 MODEL_CATALOG_NAME = "ia_llama_models.txt"
@@ -148,10 +150,12 @@ def simulate(
     if not models:
         raise FileNotFoundError(f"Nenhum snapshot/release encontrado em {model_root}")
     phrases = load_phrases(phrases_path, count)
+    execution_timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_dir = output_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     model_results: list[dict[str, Any]] = []
+    detailed_model_results: list[dict[str, Any]] = []
 
     for model in models:
         tag = ollama_tag(model["name"], run_id)
@@ -174,6 +178,7 @@ def simulate(
         (run_dir / f"{model['name']}.json").write_text(
             json.dumps(model_result, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+        detailed_model_results.append(model_result)
         model_results.append({
             "name": model["name"],
             "kind": model["kind"],
@@ -196,7 +201,16 @@ def simulate(
     summary_text = format_summary(manifest)
     (run_dir / "summary.txt").write_text(summary_text, encoding="utf-8")
     (output_dir / "comparison_summary.txt").write_text(summary_text, encoding="utf-8")
-    return {"run_dir": str(run_dir), **manifest}
+    result_file = output_dir / f"{execution_timestamp}.json"
+    complete_result = {
+        **manifest,
+        "execution_timestamp": execution_timestamp,
+        "timeout": timeout,
+        "threshold": threshold,
+        "models": detailed_model_results,
+    }
+    result_file.write_text(json.dumps(complete_result, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"run_dir": str(run_dir), "result_file": str(result_file), **manifest}
 
 
 def main() -> None:

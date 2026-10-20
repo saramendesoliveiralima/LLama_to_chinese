@@ -45,7 +45,7 @@ O projeto suporta dois fluxos principais de execução:
   fine-tuning causal com Transformers em uma rodada pequena:
 
   ```bash
-  python -m src.app_ia.app_model_training \
+  python -m src.app_ia.pipeline \
     --source-dir assets/data_training \
     --db-path assets/data/swpc_bnf_db.sqlite \
     --training-model-dir training_model \
@@ -79,11 +79,12 @@ O projeto suporta dois fluxos principais de execução:
   python -m src.app_simulation.simulation
   ```
 
-  Os resultados são salvos em `outputs/simulation/<timestamp>/`, com um JSON
-  para cada modelo e um `manifest.json` para comparação. O arquivo de frases
-  padrão fica em `src/app_simulation/phrases.json`. É possível informar outro
-  diretório de modelos ou limitar a quantidade com `--training-model-dir` e
-  `--count`.
+  O resultado completo, com todas as métricas coletadas, é salvo em
+  `outputs/simulations/<data_hora>.json`, por exemplo
+  `outputs/simulations/2026_10_19_08_30_45.json`. Relatórios por modelo também
+  ficam em uma subpasta da mesma localização. O arquivo de frases padrão fica
+  em `src/app_simulation/phrases.json`. É possível informar outro diretório de
+  modelos ou limitar a quantidade com `--training-model-dir` e `--count`.
 
   A documentação detalhada está em [APP_SIMULATION.md](APP_SIMULATION.md).
     - [1. `ConnectionRefusedError: [Errno 61] Connection refused` ou `Ollama indisponível`](#1-connectionrefusederror-errno-61-connection-refused-ou-ollama-indisponível)
@@ -309,6 +310,16 @@ mkdir -p assets/data
 
 O projeto também inclui um pipeline de treinamento em etapas para processar lotes de arquivos em ZIP e, depois, todos os Parquets de `assets/parquet`. O fluxo publica snapshots intermediários, `RELEASE_1`, releases incrementais para cada Parquet e o modelo acumulado `FINAL` para uso em Ollama.
 
+Os nomes dos diretórios usados sob `assets/` e `outputs/` são centralizados em
+[`src/asset_directories.py`](src/asset_directories.py) e
+[`src/output_directories.py`](src/output_directories.py), respectivamente.
+
+O código do pipeline está organizado em `src/app_ia/pipeline/`: `config.py` reúne as configurações, `common.py` os utilitários, `rounds.py` processa cada rodada, `publishing.py` publica releases e `FINAL`, `runner.py` orquestra a execução e `cli.py` contém a interface de linha de comando. Execute-o com `python -m src.app_ia.pipeline`. O módulo `src/app_ia/training_pipeline.py` expõe as funções públicas de treinamento.
+
+As funções de geração de datasets usadas pelo pipeline estão em `src/app_ia/dataset_builder.py`. A CLI independente fica em `src/app_legados/app_training_dataset.py`.
+
+O organizador dos arquivos de treinamento fica em `src/app_organizer/` e pode ser executado pelo script `./run/organizar_pasta_de_treinamento.sh` ou pelo comando `python -m src.app_ia organize`.
+
 Documentação detalhada: [TRAINING_MODEL.md](TRAINING_MODEL.md)
 
 ## Como executar os exemplos
@@ -343,7 +354,7 @@ Este experimento executa 10 prompts de consulta de caracteres chineses, solicita
      ```bash
     python src/app_legados/app_com_swpc.py
      # ou utilizando o script auxiliar:
-     ./run/app_com_swpc.sh
+     ./run/legacy/app_com_swpc.sh
      ```
    - **Windows**:
      ```powershell
@@ -384,11 +395,11 @@ Este modo utiliza o modelo Hugging Face `meta-llama/Meta-Llama-3-8B` e aplica a 
     ```bash
     python src/app_legados/app_xgrammar_swpc.py --hanzi 水
     # ou via script:
-    ./run/app_xgrammar_swpc.sh
+    ./run/legacy/app_xgrammar_swpc.sh
     ```
   - **Windows**:
     ```powershell
-    python src\app_ia\app_xgrammar_swpc.py --hanzi 水
+    python src\app_legados\app_xgrammar_swpc.py --hanzi 水
     ```
 
 - **Parâmetros disponíveis**:
@@ -401,9 +412,9 @@ Este modo utiliza o modelo Hugging Face `meta-llama/Meta-Llama-3-8B` e aplica a 
 
 ### Scripts Auxiliares
 
-- **`src/app_ia/app_sem.py`**: Geração simples usando Hugging Face sem nenhuma restrição gramatical (linha de base).
+- **`src/app_legados/app_sem.py`**: Geração simples usando Hugging Face sem nenhuma restrição gramatical (linha de base).
   ```bash
-  python src/app_ia/app_sem.py
+  python src/app_legados/app_sem.py
   ```
 - **`src/app_legados/app_com.py`**: Demonstração legada de uso do XGrammar.
   ```bash

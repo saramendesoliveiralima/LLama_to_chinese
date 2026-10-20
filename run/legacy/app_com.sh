@@ -1,8 +1,9 @@
 #!/bin/bash
 export PYTHONDONTWRITEBYTECODE=1
 
-# Caminho do ambiente virtual
-VENV_DIR=".venv"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
+VENV_DIR="$PROJECT_ROOT/.venv"
 
 # Verifica se o ambiente virtual existe
 if [ ! -d "$VENV_DIR" ]; then
@@ -11,7 +12,7 @@ if [ ! -d "$VENV_DIR" ]; then
 fi
 
 # Ativa o ambiente virtual
-source "$VENV_DIR/bin/activate"
+cd "$PROJECT_ROOT"
 
 # Executa o script Python
-python src/app_legados/app_com_swpc.py
+exec "$VENV_DIR/bin/python" src/app_legados/app_com.py "$@"

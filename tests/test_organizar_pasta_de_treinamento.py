@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from src.app_ia.organizar_pasta_de_treinamento import (
+from src.app_organizer.organizar_pasta_de_treinamento import (
     clean_target_tree,
     collect_source_files,
     copy_flat_dataset,
@@ -138,7 +138,7 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
                 (source_dir / f"doc_{i}.txt").write_text(f"content {i}", encoding="utf-8")
 
             mock_sizes = {"dt1": 2, "dt2": 3}
-            with patch("src.app_ia.organizar_pasta_de_treinamento.DATASET_SIZES", mock_sizes):
+            with patch("src.app_organizer.organizar_pasta_de_treinamento.DATASET_SIZES", mock_sizes):
                 archives = organize_training_data(source_dir, target_dir)
 
             self.assertEqual(len(archives), 2)
@@ -154,7 +154,7 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
                 self.assertEqual(sorted(zf2.namelist()), ["000001.txt", "000002.txt", "000003.txt"])
 
     def test_main_cli(self) -> None:
-        with patch("src.app_ia.organizar_pasta_de_treinamento.organize_training_data") as mock_org:
+        with patch("src.app_organizer.organizar_pasta_de_treinamento.organize_training_data") as mock_org:
             mock_org.return_value = [Path("dt1.zip")]
             with patch("sys.argv", ["script.py", "--source", "/tmp/src", "--target", "/tmp/tgt"]):
                 main()
@@ -165,6 +165,14 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
 
         with patch("src.app_ia.__main__.organizar_pasta_de_treinamento.main") as mock_main:
             app_main(["organizar-pasta", "--source", "/tmp/src", "--target", "/tmp/tgt"])
+
+        mock_main.assert_called_once_with(["--source", "/tmp/src", "--target", "/tmp/tgt"])
+
+    def test_app_ia_canonical_command_delegates_to_organizer(self) -> None:
+        from src.app_ia.__main__ import main as app_main
+
+        with patch("src.app_ia.__main__.organizar_pasta_de_treinamento.main") as mock_main:
+            app_main(["organize", "--source", "/tmp/src", "--target", "/tmp/tgt"])
 
         mock_main.assert_called_once_with(["--source", "/tmp/src", "--target", "/tmp/tgt"])
 

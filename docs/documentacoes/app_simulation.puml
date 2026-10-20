@@ -88,7 +88,7 @@ partition "Descoberta das entradas" {
     :Selecionar as primeiras count frases;
   endif
 
-  :Gerar run_id UTC;
+  :Gerar timestamp local e run_id UTC;
   :Criar output_dir/run_id/;
   note right
     A pasta da execucao e criada com
@@ -217,6 +217,13 @@ partition "Comparacao e persistencia" {
 
   :Gravar run_dir/summary.txt;
   :Atualizar output_dir/comparison_summary.txt;
+  :Gravar JSON consolidado com todos os resultados e métricas;
+  note right
+    output_dir/<YYYY_MM_DD_HH_MM_SS>.json
+    Inclui todas as respostas por frase,
+    métricas agregadas por modelo e
+    configurações da execução.
+  end note;
 }
 
 partition "Saida" {
@@ -226,13 +233,14 @@ partition "Saida" {
   note right
     Estrutura aproximada:
 
-    outputs/simulation/<run_id>/
+    outputs/simulations/<run_id>/
     +-- <nome-do-modelo>.json
     |   (um arquivo por nome listado no catalogo)
     +-- manifest.json
     +-- summary.txt
 
-    outputs/simulation/
+    outputs/simulations/
+    +-- <YYYY_MM_DD_HH_MM_SS>.json
     +-- latest.json
     +-- comparison_summary.txt
 

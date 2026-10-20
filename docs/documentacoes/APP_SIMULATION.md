@@ -86,7 +86,7 @@ usa a descoberta de arquivos legada. Para cada modelo listado, ela executa as
 
 --output-dir CAMINHO
     Diretório dos resultados.
-    Padrão: outputs/simulation
+    Padrão: outputs/simulations
 
 --phrases CAMINHO
     Arquivo JSON com as frases.
@@ -155,10 +155,18 @@ exemplo, gramática, coerência, ordem dos componentes ou fidelidade semântica.
 
 ## Resultados gerados
 
-Cada execução recebe um identificador UTC, por exemplo:
+Cada execução salva um JSON consolidado com todas as respostas e métricas
+coletadas, usando o horário local no nome do arquivo:
 
 ```text
-outputs/simulation/20261009T120000Z/
+outputs/simulations/2026_10_19_08_30_45.json
+```
+
+Os arquivos por modelo e o resumo detalhado da execução também são mantidos em
+uma subpasta identificada pelo horário UTC:
+
+```text
+outputs/simulations/20261009T120000Z/
 ├── dt1_snapshot.json
 ├── dt2_snapshot.json
 ├── dt4_snapshot.json
@@ -175,8 +183,8 @@ outputs/simulation/20261009T120000Z/
 Além disso, a aplicação atualiza:
 
 ```text
-outputs/simulation/latest.json
-outputs/simulation/comparison_summary.txt
+outputs/simulations/latest.json
+outputs/simulations/comparison_summary.txt
 ```
 
 A pasta com timestamp preserva o histórico de cada execução. Os arquivos
@@ -242,8 +250,9 @@ primeiro modelo encontrado na ordenação da execução é mantido.
 1. Execute o treinamento para gerar o catálogo, snapshots, releases e `FINAL`.
 2. Confirme que `llama3:8b` está disponível no Ollama.
 3. Execute a simulação padrão.
-4. Consulte `outputs/simulation/<timestamp>/` para respostas detalhadas.
-5. Consulte `outputs/simulation/comparison_summary.txt` para a tabela mais recente.
+4. Consulte `outputs/simulations/<data_hora>.json` para todas as respostas e métricas em um arquivo.
+5. Consulte `outputs/simulations/<timestamp>/` para os relatórios detalhados separados.
+6. Consulte `outputs/simulations/comparison_summary.txt` para a tabela mais recente.
 6. Compare execuções diferentes usando as pastas com timestamp.
 
 ## Limitações

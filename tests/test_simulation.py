@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import json
+import re
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from src.app_simulation.simulation import discover_models
+from src.app_simulation.simulation import discover_models, simulate
 
 
 class DiscoverModelsTests(unittest.TestCase):
@@ -73,6 +77,57 @@ class DiscoverModelsTests(unittest.TestCase):
 
             with self.assertRaises(FileNotFoundError):
                 discover_models(model_root)
+
+    def test_simulate_saves_complete_timestamped_results(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base_dir = Path(temp_dir)
+            model_root = base_dir / "models"
+            modelfile = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+            modelfile.parent.mkdir(parents=True)
+            modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = base_dir / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好", "世界"]), encoding="utf-8")
+            output_dir = base_dir / "simulations"
+            ollama_result = subprocess.CompletedProcess(
+                args=["ollama", "create"], returncode=0, stdout="", stderr=""
+            )
+            phrase_result = {
+                "phrase": "你好",
+                "response": "你好",
+                "stderr": "",
+                "return_code": 0,
+                "started_at": "2026-10-20T10:00:00+00:00",
+                "completed_at": "2026-10-20T10:00:01+00:00",
+                "ok": True,
+                "score": 1.0,
+                "recognized_characters": ["你", "好"],
+            }
+
+            with (
+                patch("src.app_simulation.simulation.subprocess.run", return_value=ollama_result),
+                patch("src.app_simulation.simulation.run_ollama", return_value=phrase_result),
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=output_dir,
+                    phrases_path=phrases_path,
+                    count=2,
+                    timeout=30,
+                    threshold=0.7,
+                )
+
+            result_path = Path(result["result_file"])
+            self.assertRegex(result_path.name, r"^\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}\.json$")
+            self.assertEqual(result_path.parent, output_dir)
+            saved_result = json.loads(result_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved_result["phrase_count"], 2)
+            self.assertEqual(saved_result["threshold"], 0.7)
+            self.assertEqual(saved_result["timeout"], 30)
+            self.assertEqual(saved_result["models"][0]["name"], "FINAL")
+            self.assertEqual(saved_result["models"][0]["summary"]["above_threshold"], 2)
+            self.assertEqual(len(saved_result["models"][0]["results"]), 2)
+            self.assertEqual(saved_result["models"][0]["results"][0]["recognized_characters"], ["你", "好"])
 
 
 if __name__ == "__main__":

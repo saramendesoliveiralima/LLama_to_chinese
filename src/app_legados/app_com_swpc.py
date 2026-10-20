@@ -4,6 +4,7 @@ import json
 import os
 import re
 import sqlite3
+import sys
 import time
 from urllib.request import Request, urlopen
 from pathlib import Path
@@ -18,13 +19,19 @@ OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "180"))
 OLLAMA_NUM_PREDICT = int(os.getenv("OLLAMA_NUM_PREDICT", "256"))
 XGRAMMAR_REFERENCE = "https://arxiv.org/abs/2411.15100v3"
 BASE_DIR = Path(__file__).resolve().parents[2]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from src.asset_directories import ASSETS_DIR_NAME, DATA_DIR_NAME, GRAMMAR_DIR_NAME
+from src.output_directories import OUTPUTS_DIR_NAME
+
 DB_CANDIDATES = ("swpc_bnf.sqlite", "swpc_bnf_db.sqlite")
 
 
 def resolve_db_path(base_dir: Path) -> Path:
     """Retorna o caminho do banco SQLite SWPC, aceitando variações de nome."""
-    assets_dir = base_dir / "assets"
-    legacy_data_dir = assets_dir / "data"
+    assets_dir = base_dir / ASSETS_DIR_NAME
+    legacy_data_dir = assets_dir / DATA_DIR_NAME
     env_name = os.getenv("SWPC_DB_FILENAME")
     if env_name:
         return legacy_data_dir / env_name
@@ -38,9 +45,9 @@ def resolve_db_path(base_dir: Path) -> Path:
 
 DB_PATH = resolve_db_path(BASE_DIR)
 DB_FILENAME = DB_PATH.name
-OUT_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc.bnf"
-CORE_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc_core.bnf"
-OUT_DIR = BASE_DIR / "outputs"
+OUT_GRAMMAR_PATH = BASE_DIR / ASSETS_DIR_NAME / GRAMMAR_DIR_NAME / "swpc.bnf"
+CORE_GRAMMAR_PATH = BASE_DIR / ASSETS_DIR_NAME / GRAMMAR_DIR_NAME / "swpc_core.bnf"
+OUT_DIR = BASE_DIR / OUTPUTS_DIR_NAME
 OUT_FILE = OUT_DIR / "swpc_results.json"
 FALLBACK_TERMINALS = ("木", "目", "雨", "日", "口", "水")
 
@@ -530,7 +537,7 @@ def main() -> None:
         build_ebnf_from_db(DB_PATH, OUT_GRAMMAR_PATH)
         print(f"EBNF gerada e validada pelo XGrammar: {OUT_GRAMMAR_PATH}")
     else:
-        grammar_path = BASE_DIR / "assets" / "grammar" / "grammar.ebnf"
+        grammar_path = BASE_DIR / ASSETS_DIR_NAME / GRAMMAR_DIR_NAME / "grammar.ebnf"
         if not grammar_path.exists():
             raise FileNotFoundError(
                 f"Gramática não encontrada em {grammar_path} nem no DB"

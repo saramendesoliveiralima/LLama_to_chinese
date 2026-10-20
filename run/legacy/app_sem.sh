@@ -1,18 +1,18 @@
 #!/bin/bash
 export PYTHONDONTWRITEBYTECODE=1
-set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
+PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
 VENV_DIR="$PROJECT_ROOT/.venv"
 
+# Verifica se o ambiente virtual existe
 if [ ! -d "$VENV_DIR" ]; then
   echo "Ambiente virtual não encontrado. Crie com: make install"
   exit 1
 fi
 
-source "$VENV_DIR/bin/activate"
+# Ativa o ambiente virtual
 cd "$PROJECT_ROOT"
-export PYTHONPYCACHEPREFIX="${PYTHONPYCACHEPREFIX:-$HOME/.cache/ia-python}"
 
-exec python src/app_ia/app_training_dataset.py "$@"
+# Executa o script Python
+exec "$VENV_DIR/bin/python" src/app_legados/app_sem.py "$@"

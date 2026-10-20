@@ -9,11 +9,13 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from src.asset_directories import ASSETS_DIR_NAME, DATA_DIR_NAME
 from src.app_ia.tokenizer import ChineseTokenizer
+from src.output_directories import OUTPUTS_DIR_NAME, TOKENIZED_DIR_NAME
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DEFAULT_DB = BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite"
-DEFAULT_OUTPUT = BASE_DIR / "outputs" / "tokenized"
+DEFAULT_DB = BASE_DIR / ASSETS_DIR_NAME / DATA_DIR_NAME / "swpc_bnf_db.sqlite"
+DEFAULT_OUTPUT = BASE_DIR / OUTPUTS_DIR_NAME / TOKENIZED_DIR_NAME
 
 
 def load_example_words(db_path: Path, count: int) -> list[str]:

@@ -7,6 +7,36 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ---
 
+## [0.9.1] - 2026-10-20
+
+### Adicionado
+
+- Arquivo JSON consolidado por execução da simulação, com as respostas e métricas de todos os modelos, salvo em `outputs/simulations/<YYYY_MM_DD_HH_MM_SS>.json`
+- Módulo `src/asset_directories.py` para centralizar os nomes dos diretórios de recursos e dados em `assets/`
+- Módulo `src/output_directories.py` para centralizar os nomes do diretório `outputs/` e de suas subpastas geradas pelas aplicações
+- Alvos `make pycache` para remover `__pycache__` e `.pytest_cache`, e `make package` para gerar `packages/IA_LLAMA_<versão>.zip`
+
+### Modificado
+
+- Pipeline de treinamento dividido em módulos menores dentro de `src/app_ia/pipeline/`, com execução por `python -m src.app_ia.pipeline`
+- Exportador de exemplos tokenizados renomeado para `src/app_ia/tokenized_example_exporter.py`
+- Funções reutilizáveis de geração de datasets separadas na API `src/app_ia/dataset_builder.py`
+- Configuração do pytest ampliada com descoberta de testes em `tests/`
+- Organização dos pacotes e referências atualizada para separar o organizador em `src/app_organizer/` e as aplicações legadas em `src/app_legados/`
+- Scripts shell das aplicações legadas movidos para `run/legacy/`, com caminhos de execução ajustados para o novo local
+- Documentação, scripts de execução e testes atualizados para os novos módulos e diretórios
+
+### Removido
+
+- Módulos e scripts antigos de treinamento e exportação tokenizada, sem fachadas de compatibilidade
+- Duplicata legada de `app_xgrammar_swpc.py` em `src/app_ia/`
+
+### Verificado
+
+- Testes focados de pipeline, parser SWPC/RL, tokenizador e simulação
+- CLIs do pipeline e do exportador tokenizado com `--help`
+- Geração do JSON consolidado da simulação com nome datado e métricas detalhadas
+
 ## [0.9.0] - 2026-10-18
 
 ### Adicionado
@@ -34,7 +64,7 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - A simulação passou a usar o catálogo para resolver os modelos a comparar, respeitando sua ordem e mantendo fallback de descoberta para estruturas legadas sem catálogo
 - Defaults do banco SWPC padronizados em `assets/data/swpc_bnf_db.sqlite` nos fluxos de dataset, tokenização, exportação e parser legado
 - Documentação atualizada em `README.md`, `docs/documentacoes/TRAINING_MODEL.md`, `docs/documentacoes/APP_SIMULATION.md`, `docs/documentacoes/Modelagem_Matematica.md` e nos diagramas PUML dos pipelines de treinamento e simulação
-- Docstring principal de `app_model_training.py` ampliada para descrever as etapas de preparação, fine-tuning opcional, publicação incremental, modelo `FINAL` e catálogo
+- Docstring principal de `training_pipeline.py` ampliada para descrever as etapas de preparação, fine-tuning opcional, publicação incremental, modelo `FINAL` e catálogo
 - Biblioteca `pyarrow` instalada no ambiente virtual para leitura e criação dos arquivos Parquet de exemplo
 
 ### Testado
@@ -55,7 +85,7 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Iterador de texto em stream (`iter_texts`) com suporte a paginação/lotes (`batch_size`), deslocamento (`offset`) e limite máximo (`max_records`)
 - Função `build_training_dataset_from_parquet` e suporte a fonte Parquet em `src/app_ia/app_training_dataset.py` com novos argumentos CLI `--source-parquet` e `--parquet-text-column`
 - Método `DatasetService.build_from_parquet` em `src/app_ia/services.py` para integração do leitor Parquet via API de serviços
-- Integração de arquivos Parquet no pipeline de treinamento por rodadas de reforço (`train_round` e `run_training_pipeline`) em `src/app_ia/app_model_training.py`
+- Integração de arquivos Parquet no pipeline de treinamento por rodadas de reforço (`train_round` e `run_training_pipeline`) em `src/app_ia/training_pipeline.py`
 - Suporte ao formato nativo Parquet e a registros de texto direto (`text`) além de `messages` no motor de treinamento `FineTuningEngine` (`src/app_ia/training/engine.py`)
 - Script de conveniência `run/app_parquet_dataset.sh` para geração rápida de dataset a partir de arquivos `.parquet`
 - Dependência `pyarrow>=14.0.0` adicionada ao `requirements.txt`

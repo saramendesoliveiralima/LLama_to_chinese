@@ -1,4 +1,4 @@
-"""Testes unitários para o pipeline de treinamento em etapas (app_model_training.py)."""
+"""Testes unitários para o pipeline de treinamento em etapas."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from src.app_ia.app_model_training import (
+from src.app_ia.training_pipeline import (
     build_ollama_modelfile,
     clean_work_dir,
     ensure_round_zip,

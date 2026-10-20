@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.app_ia.app_model_training import resolve_round_source_model
+from src.app_ia.training_pipeline import resolve_round_source_model
 from src.app_legados.app_rl_swpc_parser import (
     PolicyGradientAgent,
     _safe_relative_path,
@@ -217,7 +217,7 @@ class SwpcRlParserTest(unittest.TestCase):
 
 
     def test_resolve_round_source_model_uses_previous_snapshot_as_base(self) -> None:
-        from src.app_ia.app_model_training import resolve_round_source_model
+        from src.app_ia.training_pipeline import resolve_round_source_model
         with tempfile.TemporaryDirectory() as temp_dir:
             training_root = Path(temp_dir) / "training_model"
             previous_snapshot = training_root / "snapshots" / "dt1_snapshot"
