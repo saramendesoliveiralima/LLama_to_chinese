@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import asdict, dataclass, field
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -178,7 +179,7 @@ class FineTuningEngine:
         model_load_kwargs: dict[str, Any] = {"torch_dtype": compute_dtype}
         if self.config.method == "qlora":
             try:
-                import bitsandbytes  # noqa: F401
+                import_module("bitsandbytes")
             except ImportError as exc:
                 raise RuntimeError("QLoRA requer bitsandbytes instalado. Execute `pip install -r requirements.txt`.") from exc
             model_load_kwargs.update(
