@@ -3,7 +3,8 @@
 Este repositório reúne ferramentas para analisar e gerar textos e caracteres
 chineses com informações SWPC (Spatial/Structural Writing of Chinese
 Characters) e gramáticas formais EBNF/BNF. Inclui um pipeline de preparação de
-datasets e publicação de snapshots/releases, uma aplicação de simulação
+datasets, fine-tuning supervisionado opcional com LoRA/QLoRA e publicação de
+snapshots/releases, uma aplicação de simulação
 comparativa via Ollama e experimentos legados com Ollama e XGrammar.
 
 ---
@@ -375,10 +376,20 @@ Os artefatos gerados incluem datasets `.jsonl`, resumos `.json`, snapshots,
 Modelfiles, releases, o modelo `FINAL` e o catálogo
 `outputs/training_model/ia_llama_models.txt`.
 
-### 4. Fine-tuning real (opcional)
+### 4. Fine-tuning supervisionado (opcional)
 
 Sem `--train-model`, o pipeline gera/prepara os datasets e os artefatos de
-publicação, mas não ajusta os pesos do modelo. Para solicitar fine-tuning causal com LoRA, use por exemplo:
+publicação, mas não ajusta os pesos do modelo. Com `--train-model`, executa
+fine-tuning causal supervisionado com LoRA ou QLoRA. Cada rodada continua
+treinando o adaptador da rodada anterior; para começar uma sequência do zero,
+execute a partir de `dt1` (isso limpa `outputs/training_model/`).
+
+O dataset de cada rodada é dividido de forma determinística: por padrão, 10%
+fica reservado para validação (`--eval-split-ratio`, configurável) e usa seed
+42 (`--seed`). O manifesto de treinamento registra `eval_loss`,
+`eval_perplexity`, a quantidade de exemplos de treino/validação e os parâmetros
+do treino. Com menos de dois exemplos, a validação é omitida; um dataset vazio
+é rejeitado.
 
 ```bash
 python -m src.app_ia.pipeline \
@@ -417,9 +428,11 @@ em modelos Llama.
 O modelo precisa estar disponível para download no Hugging Face e, se exigir
 autorização, a conta deve ter acesso aprovado e token configurado. O checkpoint
 do adaptador PEFT e `training_manifest.json` são salvos dentro do snapshot da
-rodada, em `checkpoint/`. O Modelfile produzido pelo pipeline ainda aponta para
-o modelo Ollama base; a publicação do adaptador treinado no Ollama é uma etapa
-separada. Esse modo consome recursos significativos; comece com `dt1`.
+rodada, em `checkpoint/`. A simulação reconhece esse manifesto e executa cada
+adaptador com seu modelo-base via Transformers/PEFT. Os Modelfiles continuam
+disponíveis para modelos Ollama sem adaptador; exportar os adaptadores para um
+modelo nativo Ollama não faz parte deste fluxo. Esse modo consome recursos
+significativos; comece com `dt1`.
 
 ### Arquivos gerados pelo dataset
 
@@ -454,6 +467,13 @@ com o modelo-base Hugging Face e o adaptador PEFT registrado no manifesto de
 cada snapshot/release/FINAL. Esses modelos são executados via Transformers,
 sem substituir o adaptador por um Modelfile genérico do Ollama. Modelos sem
 adaptador treinado continuam sendo criados e executados pelo Ollama.
+
+A pontuação da simulação é agora F1 de caracteres chineses únicos em comum
+entre a frase de entrada e a resposta, com precisão e recall também reportados.
+É uma métrica lexical de cobertura, não uma medida de correção da análise SWPC.
+Para avaliar o objetivo SWPC de forma conclusiva, é necessário um conjunto de
+teste com respostas/referências corretas e métricas específicas como exact
+match ou conformidade gramatical.
 
 ```bash
 ollama serve

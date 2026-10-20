@@ -8,10 +8,14 @@ import unittest
 from unittest.mock import Mock, patch
 from pathlib import Path
 
-from src.app_simulation.simulation import discover_models, simulate
+from src.app_simulation.simulation import discover_models, score_character_overlap, simulate
 
 
 class DiscoverModelsTests(unittest.TestCase):
+    def test_character_overlap_score_is_f1_not_recall_only(self) -> None:
+        self.assertAlmostEqual(score_character_overlap("你好", "你好吗"), 0.8)
+        self.assertEqual(score_character_overlap("你好", "abc"), 0.0)
+
     def test_uses_catalog_order_and_names_instead_of_discovering_artifacts(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             model_root = Path(temp_dir)
@@ -183,6 +187,8 @@ class DiscoverModelsTests(unittest.TestCase):
                 "completed_at": "2026-10-20T10:00:01+00:00",
                 "ok": True,
                 "score": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
                 "recognized_characters": ["你", "好"],
             }
 
@@ -232,6 +238,8 @@ class DiscoverModelsTests(unittest.TestCase):
                 "completed_at": "2026-10-20T10:00:01+00:00",
                 "ok": True,
                 "score": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
                 "recognized_characters": ["你", "好"],
             }
 
@@ -257,6 +265,8 @@ class DiscoverModelsTests(unittest.TestCase):
             self.assertEqual(saved_result["timeout"], 30)
             self.assertEqual(saved_result["models"][0]["name"], "FINAL")
             self.assertEqual(saved_result["models"][0]["summary"]["above_threshold"], 2)
+            self.assertEqual(saved_result["models"][0]["summary"]["average_precision"], 1.0)
+            self.assertEqual(saved_result["models"][0]["summary"]["average_recall"], 1.0)
             self.assertEqual(len(saved_result["models"][0]["results"]), 2)
             self.assertEqual(saved_result["models"][0]["results"][0]["recognized_characters"], ["你", "好"])
 

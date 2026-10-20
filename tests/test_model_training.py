@@ -9,7 +9,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from src.app_ia.training_pipeline import (
     build_ollama_modelfile,
@@ -253,6 +253,57 @@ class ModelTrainingTest(unittest.TestCase):
             catalog_lines = (training_model_dir / "ia_llama_models.txt").read_text(encoding="utf-8").splitlines()
             self.assertEqual(catalog_lines, ["dt2_snapshot", "RELEASE_1", "FINAL"])
 
+    def test_run_training_pipeline_continues_each_round_from_previous_adapter(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            source_dir = base / "data_training"
+            source_dir.mkdir()
+            for round_name in ("dt1", "dt2"):
+                (source_dir / f"{round_name}.zip").write_bytes(b"mock")
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            def train_round_result(*, round_name: str, **kwargs: object) -> dict[str, object]:
+                snapshot_dir = training_model_dir / "snapshots" / f"{round_name}_snapshot"
+                checkpoint_dir = snapshot_dir / "checkpoint"
+                snapshot_dir.mkdir(parents=True, exist_ok=True)
+                checkpoint_dir.mkdir(parents=True, exist_ok=True)
+                modelfile = snapshot_dir / f"Modelfile.{round_name}.snapshot"
+                modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+                return {
+                    "round": round_name,
+                    "snapshot_dir": str(snapshot_dir),
+                    "modelfile": str(modelfile),
+                    "training": {
+                        "status": "trained",
+                        "artifact_type": "peft_adapter",
+                        "output_dir": str(checkpoint_dir),
+                        "method": "lora",
+                        "precision": "fp32",
+                        "config": {"base_model": "local/model"},
+                    },
+                }
+
+            with patch(
+                "src.app_ia.pipeline.runner.train_round",
+                side_effect=train_round_result,
+            ) as mocked_train_round:
+                run_training_pipeline(
+                    source_dir=source_dir,
+                    training_model_dir=training_model_dir,
+                    db_path=db_path,
+                    rounds=["dt1", "dt2"],
+                    train_model=True,
+                    fine_tuning_config=FineTuningConfig(base_model="local/model"),
+                )
+
+            self.assertIsNone(mocked_train_round.call_args_list[0].kwargs["initial_adapter_dir"])
+            self.assertEqual(
+                mocked_train_round.call_args_list[1].kwargs["initial_adapter_dir"],
+                training_model_dir / "snapshots" / "dt1_snapshot" / "checkpoint",
+            )
+
     def test_catalog_registers_incremental_parquet_snapshots_and_releases(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             base = Path(temp_dir)
@@ -377,13 +428,19 @@ class ModelTrainingTest(unittest.TestCase):
 
             tokenizer = Mock(pad_token=None, eos_token="eos", pad_token_id=0)
             tokenizer.return_value = {"input_ids": [[1, 2]]}
-            dataset = Mock()
+            dataset = MagicMock()
             dataset.map.return_value = dataset
             dataset.column_names = ["text"]
-            dataset.train_test_split.return_value = {"train": dataset, "test": dataset}
+            dataset.__len__.return_value = 10
+            train_dataset = MagicMock()
+            train_dataset.__len__.return_value = 9
+            eval_dataset = MagicMock()
+            eval_dataset.__len__.return_value = 1
+            dataset.train_test_split.return_value = {"train": train_dataset, "test": eval_dataset}
             model = Mock(config=SimpleNamespace(pad_token_id=None, use_cache=True))
             trainer = Mock()
             trainer.train.return_value.metrics = {"train_loss": 0.25}
+            trainer.evaluate.return_value = {"eval_loss": 0.5}
 
             lora_config = Mock()
             get_peft_model = Mock(return_value=model)
@@ -397,6 +454,12 @@ class ModelTrainingTest(unittest.TestCase):
             )
             peft = SimpleNamespace(
                 LoraConfig=lora_config,
+                PeftConfig=SimpleNamespace(
+                    from_pretrained=Mock(
+                        return_value=SimpleNamespace(base_model_name_or_path="local/model")
+                    )
+                ),
+                PeftModel=SimpleNamespace(from_pretrained=Mock(return_value=model)),
                 TaskType=SimpleNamespace(CAUSAL_LM="CAUSAL_LM"),
                 get_peft_model=get_peft_model,
             )
@@ -426,12 +489,42 @@ class ModelTrainingTest(unittest.TestCase):
 
             self.assertEqual(result["method"], "lora")
             self.assertEqual(result["artifact_type"], "peft_adapter")
+            self.assertEqual(result["training_examples"], 9)
+            self.assertEqual(result["validation_examples"], 1)
+            self.assertEqual(result["metrics"]["eval_loss"], 0.5)
+            self.assertAlmostEqual(result["metrics"]["eval_perplexity"], 1.6487, places=3)
             manifest = json.loads((base / "output" / "training_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["precision"], "fp32")
+            self.assertEqual(manifest["validation_examples"], 1)
             lora_config.assert_called_once()
             self.assertEqual(lora_config.call_args.kwargs["r"], 8)
             get_peft_model.assert_called_once_with(model, lora_config.return_value)
             transformers.Trainer.assert_called_once()
+            self.assertEqual(transformers.Trainer.call_args.kwargs["train_dataset"], train_dataset)
+            self.assertEqual(transformers.Trainer.call_args.kwargs["eval_dataset"], eval_dataset)
+
+            with patch.dict(
+                "sys.modules",
+                {
+                    "torch": torch,
+                    "transformers": transformers,
+                    "peft": peft,
+                    "datasets": datasets,
+                },
+            ):
+                next_result = FineTuningEngine(FineTuningConfig(base_model="local/model")).train(
+                    dataset_path,
+                    base / "next_output",
+                    initial_adapter_dir=base / "output",
+                )
+            self.assertEqual(next_result["initial_adapter_dir"], str(base / "output"))
+            peft.PeftConfig.from_pretrained.assert_called_once_with(base / "output")
+            peft.PeftModel.from_pretrained.assert_called_once_with(
+                model,
+                base / "output",
+                is_trainable=True,
+            )
+            get_peft_model.assert_called_once()
 
     def test_training_weights_calculate_batch_warmup_and_learning_rate(self) -> None:
         weights = TrainingWeights(

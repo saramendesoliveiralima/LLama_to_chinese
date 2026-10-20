@@ -12,6 +12,8 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - Fine-tuning opcional com adaptadores PEFT LoRA e QLoRA (quantização 4-bit NF4), com parâmetros de rank, alpha, dropout, precisão e checkpointing configuráveis
+- Continuidade real do fine-tuning PEFT entre rodadas, com retomada do adaptador anterior, divisão determinística treino/validação e métricas `eval_loss`/`eval_perplexity`
+- Terminologia da pipeline corrigida para fine-tuning supervisionado (não implementa RL) e simulação ampliada com precisão, recall e F1 lexical de caracteres
 - Simulação passou a executar snapshots, releases e `FINAL` com os adaptadores LoRA/QLoRA registrados nos manifestos, carregando o modelo-base via Transformers/PEFT; releases preservam a referência ao adaptador mais recente
 - Dependências `peft` e `bitsandbytes` para treinamento LoRA/QLoRA e documentação de requisitos de GPU
 - Arquivo JSON consolidado por execução da simulação, com as respostas e métricas de todos os modelos, salvo em `outputs/simulations/<YYYY_MM_DD_HH_MM_SS>.json`

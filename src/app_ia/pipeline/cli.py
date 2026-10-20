@@ -16,7 +16,7 @@ from src.app_ia.training import FineTuningConfig
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Treina em seis rodadas por reforço a partir dos ZIPs em assets/data_training e publica snapshots e release para Ollama."
+        description="Prepara datasets e executa fine-tuning supervisionado LoRA/QLoRA em rodadas, publicando snapshots e releases."
     )
     parser.add_argument(
         "--source-parquet",
@@ -70,7 +70,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--train-model",
         action="store_true",
-        help="Executa fine-tuning real com Transformers em cada rodada (requer modelo e recursos locais).",
+        help="Executa fine-tuning supervisionado cumulativo com Transformers em cada rodada.",
     )
     parser.add_argument(
         "--base-model",
@@ -100,6 +100,18 @@ def parse_args() -> argparse.Namespace:
         help="Precisão numérica; auto seleciona bf16/fp16 na GPU ou fp32 na CPU.",
     )
     parser.add_argument(
+        "--eval-split-ratio",
+        type=float,
+        default=FineTuningConfig().eval_split_ratio,
+        help="Fração determinística do dataset reservada para validação (padrão: 0.1).",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=FineTuningConfig().seed,
+        help="Seed para divisão treino/validação e treinamento.",
+    )
+    parser.add_argument(
         "--no-gradient-checkpointing",
         action="store_true",
         help="Desativa gradient checkpointing (usa mais memória, mas pode acelerar o treino).",
@@ -126,6 +138,8 @@ def main() -> None:
             lora_dropout=args.lora_dropout,
             lora_target_modules=tuple(args.lora_target_modules),
             gradient_checkpointing=not args.no_gradient_checkpointing,
+            eval_split_ratio=args.eval_split_ratio,
+            seed=args.seed,
         ),
         source_parquet=args.source_parquet,
         parquet_text_column=args.parquet_text_column,

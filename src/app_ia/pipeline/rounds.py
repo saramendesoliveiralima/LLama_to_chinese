@@ -37,6 +37,7 @@ def train_round(
     source_model: str | None = None,
     train_model: bool = False,
     fine_tuning_config: FineTuningConfig | None = None,
+    initial_adapter_dir: Path | None = None,
     parquet_source: Path | str | list[Path | str] | None = None,
     start_offset: int = 0,
     text_column: str = "text",
@@ -153,6 +154,7 @@ def train_round(
         training_result = ModelTrainingService(training_config).train(
             finetuning_target,
             checkpoint_dir,
+            initial_adapter_dir,
         )
 
     source_desc = str(parquet_source) if parquet_source is not None else str(zip_path)

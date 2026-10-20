@@ -1,5 +1,6 @@
 """Orquestra rodadas, processamento Parquet e publicação do modelo final."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,34 @@ from src.app_ia.pipeline.rounds import train_round
 from src.app_ia.training import FineTuningConfig
 
 
+def _find_previous_adapter(training_model_dir: Path, round_name: str) -> Path | None:
+    round_order = list(ROUND_SIZES)
+    if round_name not in round_order:
+        return None
+
+    current_index = round_order.index(round_name)
+    for previous_round in reversed(round_order[:current_index]):
+        manifest_path = (
+            training_model_dir
+            / "snapshots"
+            / f"{previous_round}_snapshot"
+            / f"{previous_round}_snapshot_manifest.json"
+        )
+        if not manifest_path.is_file():
+            continue
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        training = manifest.get("training", {})
+        if training.get("status") != "trained" or training.get("artifact_type") != "peft_adapter":
+            continue
+        adapter_path = Path(training["output_dir"])
+        if not adapter_path.is_absolute():
+            adapter_path = (Path.cwd() / adapter_path).resolve()
+        if not adapter_path.is_dir():
+            raise FileNotFoundError(f"Adaptador da rodada anterior não encontrado: {adapter_path}")
+        return adapter_path
+    return None
+
+
 def run_training_pipeline(
     source_dir: Path = DEFAULT_DATA_TRAINING_DIR,
     training_model_dir: Path = DEFAULT_MODEL_ROOT,
@@ -39,7 +68,7 @@ def run_training_pipeline(
     origin_display = str(source_parquet) if source_parquet is not None else str(source_dir)
     log_step(
         "PIPELINE INICIADO",
-        "Preparando execução do treinamento por reforço",
+        "Preparando execução do fine-tuning supervisionado",
         source=origin_display,
         output_dir=str(training_model_dir),
         rodadas=selected_rounds,
@@ -54,6 +83,11 @@ def run_training_pipeline(
     model_catalog.write_text("", encoding="utf-8")
 
     snapshots: list[dict[str, Any]] = []
+    previous_adapter_dir = (
+        _find_previous_adapter(training_model_dir, selected_rounds[0])
+        if train_model and selected_rounds and selected_rounds[0] != next(iter(ROUND_SIZES))
+        else None
+    )
     for round_name in selected_rounds:
         source_model = resolve_round_source_model(training_model_dir, round_name)
         if source_parquet is not None:
@@ -72,6 +106,7 @@ def run_training_pipeline(
                 source_model=source_model,
                 train_model=train_model,
                 fine_tuning_config=fine_tuning_config,
+                initial_adapter_dir=previous_adapter_dir,
                 parquet_source=source_parquet,
                 text_column=parquet_text_column,
             )
@@ -92,8 +127,15 @@ def run_training_pipeline(
                 source_model=source_model,
                 train_model=train_model,
                 fine_tuning_config=fine_tuning_config,
+                initial_adapter_dir=previous_adapter_dir,
             )
         snapshots.append(result)
+        training = result.get("training", {})
+        previous_adapter_dir = (
+            Path(training["output_dir"])
+            if train_model and training.get("status") == "trained"
+            else None
+        )
         with model_catalog.open("a", encoding="utf-8") as catalog_file:
             catalog_file.write(f"{result['round']}_snapshot\n")
 
@@ -131,10 +173,17 @@ def run_training_pipeline(
             source_model=source_model,
             train_model=train_model,
             fine_tuning_config=fine_tuning_config,
+            initial_adapter_dir=previous_adapter_dir,
             parquet_source=parquet_file,
             text_column=parquet_text_column,
         )
         snapshots.append(result)
+        training = result.get("training", {})
+        previous_adapter_dir = (
+            Path(training["output_dir"])
+            if train_model and training.get("status") == "trained"
+            else None
+        )
         with model_catalog.open("a", encoding="utf-8") as catalog_file:
             catalog_file.write(f"{result['round']}_snapshot\n")
         release_result = finalize_release(
@@ -153,7 +202,7 @@ def run_training_pipeline(
         catalog_file.write(f"{final_result['name']}\n")
     log_step(
         "PIPELINE CONCLUÍDO",
-        "Treinamento por reforço finalizado com sucesso",
+        "Fine-tuning supervisionado finalizado com sucesso",
         rodadas_executadas=selected_rounds,
         snapshots=len(snapshots),
         releases=[release["release_name"] for release in releases],

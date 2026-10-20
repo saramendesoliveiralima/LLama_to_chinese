@@ -1,4 +1,4 @@
-"""Executa 100 frases em cada modelo Ollama publicado pelo treinamento."""
+"""Avalia snapshots/releases treinados via PEFT ou modelos publicados no Ollama."""
 
 from __future__ import annotations
 
@@ -179,9 +179,12 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
         check=False,
     )
     response = completed.stdout.strip()
+    score = score_character_overlap(phrase, response)
     input_characters = set(CHINESE_RE.findall(phrase))
-    recognized_characters = input_characters.intersection(response)
-    score = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+    response_characters = set(CHINESE_RE.findall(response))
+    recognized_characters = input_characters.intersection(response_characters)
+    precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
+    recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
     return {
         "phrase": phrase,
         "response": response,
@@ -191,8 +194,23 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
         "completed_at": datetime.now(timezone.utc).isoformat(),
         "ok": completed.returncode == 0,
         "score": round(score, 4),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(score, 4),
         "recognized_characters": sorted(recognized_characters),
     }
+
+
+def score_character_overlap(reference: str, response: str) -> float:
+    """Calcula F1 do conjunto de caracteres chineses entre entrada e resposta."""
+    reference_characters = set(CHINESE_RE.findall(reference))
+    response_characters = set(CHINESE_RE.findall(response))
+    if not reference_characters or not response_characters:
+        return 0.0
+    overlap = reference_characters.intersection(response_characters)
+    precision = len(overlap) / len(response_characters)
+    recall = len(overlap) / len(reference_characters)
+    return 2 * precision * recall / (precision + recall) if precision + recall else 0.0
 
 
 class TransformersAdapterRunner:
@@ -282,9 +300,12 @@ class TransformersAdapterRunner:
             )
         prompt_length = inputs["input_ids"].shape[-1]
         response = self.tokenizer.decode(generated[0][prompt_length:], skip_special_tokens=True).strip()
+        score = score_character_overlap(phrase, response)
         input_characters = set(CHINESE_RE.findall(phrase))
-        recognized_characters = input_characters.intersection(response)
-        score = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+        response_characters = set(CHINESE_RE.findall(response))
+        recognized_characters = input_characters.intersection(response_characters)
+        precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
+        recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
         return {
             "phrase": phrase,
             "response": response,
@@ -294,6 +315,9 @@ class TransformersAdapterRunner:
             "completed_at": datetime.now(timezone.utc).isoformat(),
             "ok": True,
             "score": round(score, 4),
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(score, 4),
             "recognized_characters": sorted(recognized_characters),
         }
 
@@ -306,6 +330,12 @@ def summarize_model(results: list[dict[str, Any]], threshold: float) -> dict[str
         "above_threshold": above,
         "below_threshold": below,
         "average_score": round(sum(result["score"] for result in results) / len(results), 4) if results else 0.0,
+        "average_precision": round(sum(result.get("precision", 0.0) for result in results) / len(results), 4)
+        if results
+        else 0.0,
+        "average_recall": round(sum(result.get("recall", 0.0) for result in results) / len(results), 4)
+        if results
+        else 0.0,
         "threshold": threshold,
     }
 
@@ -313,12 +343,14 @@ def summarize_model(results: list[dict[str, Any]], threshold: float) -> dict[str
 def format_summary(result: dict[str, Any]) -> str:
     lines = [
         "Resumo da simulacao",
-        "modelo | analisados | acima | abaixo | media",
+        "modelo | analisados | acima | abaixo | precisao | recall | F1",
     ]
     for model in result["models"]:
         lines.append(
             f"{model['name']} | {model['analyzed_files']} | "
             f"{model['above_threshold']} | {model['below_threshold']} | "
+            f"{model['average_precision']:.2%} | "
+            f"{model['average_recall']:.2%} | "
             f"{model['average_score']:.2%}"
         )
     lines.append(f"Melhor modelo: {result['best_model']}")
@@ -394,7 +426,10 @@ def simulate(
         "created_at": datetime.now(timezone.utc).isoformat(),
         "phrase_count": len(phrases),
         "model_count": len(model_results),
-        "score_rule": "proporcao de caracteres chineses da frase presentes na resposta",
+        "score_rule": (
+            "F1 da sobreposicao de caracteres chineses unicos da frase com a resposta; "
+            "proxy lexical, nao mede correção semântica/SWPC"
+        ),
         "best_model": best_model["name"],
         "models": model_results,
     }
@@ -416,7 +451,9 @@ def simulate(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Compara os modelos publicados pelo treinamento via Ollama.")
+    parser = argparse.ArgumentParser(
+        description="Compara snapshots e releases treinados via Transformers/PEFT ou publicados no Ollama."
+    )
     parser.add_argument("--training-model-dir", type=Path, default=DEFAULT_MODEL_ROOT)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--phrases", type=Path, default=PHRASES_FILE)

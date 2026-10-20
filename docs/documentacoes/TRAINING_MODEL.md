@@ -1,6 +1,6 @@
-# Pipeline de treinamento por reforço com ZIPs de treino
+# Pipeline de fine-tuning supervisionado com ZIPs de treino
 
-Este documento descreve o fluxo de treinamento Llama 3 implementado para processar os arquivos de treino organizados em ZIPs e, em seguida, os arquivos Parquet de `assets/parquet`, gerando snapshots e releases incrementais para uso com Ollama.
+Este documento descreve a preparação supervisionada de datasets e o fine-tuning causal opcional do modelo Llama com adaptadores LoRA/QLoRA. Apesar dos nomes históricos de algumas pastas/artefatos, o fluxo **não implementa aprendizado por reforço**: não há política, função de recompensa ou atualização por feedback.
 
 ## Visão geral
 
@@ -24,7 +24,9 @@ Cada rodada representa um conjunto de arquivos de treino com a quantidade corres
 - `dt16` -> 16000 arquivos
 - `dt32` -> 32000 arquivos
 
-O objetivo é treinar em etapas, preservando a origem dos dados e publicando artefatos intermedários (`snapshot`) e um artefato final (`release`).
+O pipeline preserva a origem dos dados e publica snapshots e releases. Sem
+`--train-model`, somente prepara e publica artefatos; não altera pesos de
+modelo. Com essa opção, realiza fine-tuning supervisionado.
 
 ## Estrutura de diretórios
 
@@ -101,7 +103,13 @@ iniciadas por outra rodada.
 Esse reset inicial garante que o ambiente de treinamento comece em um estado
 limpo, sem snapshots, releases, `FINAL` ou outros artefatos antigos.
 
-A partir de `dt2`, o pipeline não reinicia do zero: ele reutiliza o snapshot da rodada anterior como base de continuidade para o próximo ciclo de treinamento.
+A partir de `dt2`, o pipeline não reinicia do zero: no caminho Transformers/PEFT,
+carrega o adaptador treinável da rodada imediatamente anterior e continua sua
+otimização com os dados da rodada atual. Os snapshots continuam preservando uma
+cópia do adaptador correspondente a cada etapa. Quando uma execução começa em
+uma rodada posterior, o pipeline procura a snapshot treinada anterior existente
+e a usa como ponto de continuação. Iniciar por `dt1` limpa o workspace e começa
+uma nova sequência.
 
 ### 2) Extração dos arquivos TXT do ZIP
 
@@ -124,13 +132,12 @@ outputs/training_model/work/dt1/
 
 ### 3) Modelos-base e continuidade entre rodadas
 
-Os artefatos de publicação do pipeline seguem a sequência de snapshots/releases
-Ollama e usam `resolve_round_source_model()` para referenciar a etapa anterior.
-O fine-tuning com Transformers é opcional e separado dessa publicação: quando
-`--train-model` é informado, cada rodada carrega o `--base-model` configurado e
-salva seu próprio adaptador LoRA/QLoRA no checkpoint dessa rodada. Os adaptadores
-não são encadeados automaticamente entre rodadas e não substituem os modelos
-base referenciados pelos Modelfiles Ollama.
+Os Modelfiles descrevem a publicação Ollama, enquanto o fine-tuning supervisionado
+é executado pelo Transformers/PEFT. Com `--train-model`, a primeira rodada
+carrega `--base-model` e cria um adaptador LoRA/QLoRA. Cada rodada seguinte
+carrega esse adaptador com `is_trainable=True` e continua o ajuste; não cria um
+adaptador independente. A release/FINAL identifica o adaptador da última
+rodada, que já contém as atualizações anteriores.
 
 A decisão da base de publicação Ollama é resolvida automaticamente por
 `resolve_round_source_model()`, que prioriza:
@@ -139,12 +146,20 @@ A decisão da base de publicação Ollama é resolvida automaticamente por
 2. o artefato de release, se já existir;
 3. o modelo base inicial, como fallback.
 
-### 4) Fine-tuning opcional com LoRA e QLoRA
+### 4) Fine-tuning supervisionado e avaliação
 
-O ajuste real usa Transformers, Datasets e PEFT. LoRA (padrão) mantém o modelo
+O ajuste usa Transformers, Datasets e PEFT, com loss causal supervisionada sobre
+exemplos `system/user/assistant` gerados a partir da análise do dataset. LoRA
+(padrão) mantém o modelo
 base e treina adaptadores; QLoRA carrega o modelo-base quantizado em 4 bits
 NF4, com double quantization, e também treina adaptadores. Os arquivos PEFT e
 `training_manifest.json` ficam em `snapshots/<rodada>_snapshot/checkpoint/`.
+Por padrão, 10% dos exemplos de cada rodada são reservados deterministicamente
+para validação (`--eval-split-ratio 0.1`, `--seed 42`). O `Trainer` avalia ao
+fim de cada época e o manifesto registra `eval_loss`, `eval_perplexity`, número
+de exemplos de treino e validação. Para datasets com apenas um exemplo, o treino
+ocorre sem validação; datasets vazios são recusados. Essa avaliação mede
+previsão dos alvos supervisionados, não acurácia SWPC independente.
 
 Exemplo LoRA:
 
@@ -172,14 +187,20 @@ python -m src.app_ia.pipeline \
   --lora-alpha 32
 ```
 
+As opções `--eval-split-ratio` e `--seed` controlam a validação. Para continuar
+uma execução anteriormente iniciada, selecione uma rodada posterior cujo
+snapshot PEFT anterior ainda esteja presente; por exemplo, `--rounds dt2`
+procura o adaptador treinado em `dt1_snapshot`.
+
 QLoRA exige Linux, CUDA, GPU NVIDIA e `bitsandbytes`; se CUDA não estiver
 disponível, o treinamento falha com uma mensagem explícita. A precisão `auto`
 usa bf16 quando suportado pela GPU, caso contrário fp16 em CUDA e fp32 em CPU.
 É possível substituir a lista de camadas padrão (projeções comuns de atenção e
 MLP em Llama) usando `--lora-target-modules nome1 nome2`. O checkpoint gerado
-é um adaptador, não uma cópia completa do modelo. Os Modelfiles de publicação
-Ollama ainda apontam para seu modelo base e não carregam automaticamente os
-adaptadores; essa etapa de integração/exportação é independente.
+é um adaptador, não uma cópia completa do modelo. O `app_simulation` carrega
+esse adaptador com Transformers/PEFT e o modelo-base declarado no manifesto.
+Criar um modelo Ollama nativo a partir desse adaptador/exportá-lo para GGUF não
+é feito por esta pipeline.
 
 ### 5) Geração do dataset de treinamento
 
@@ -257,9 +278,12 @@ python3 -m src.app_ia.pipeline
 python3 -m src.app_ia.pipeline --rounds dt1 dt4 dt8
 ```
 
-## Como usar o modelo treinado no Ollama
+## Uso dos modelos na simulação e no Ollama
 
-Após a execução do pipeline, os artefatos prontos para uso ficam em `outputs/training_model/release/` e também em cada snapshot em `outputs/training_model/snapshots/`.
+O `app_simulation` usa diretamente o adaptador PEFT em snapshots/releases/FINAL
+treinados com `--train-model`. Para artefatos sem adaptador, usa os Modelfiles via
+Ollama. Os Modelfiles são publicação Ollama e não incorporam, por si só, os pesos
+do adaptador LoRA/QLoRA.
 
 ### 1) Registrar o modelo no Ollama
 
@@ -333,7 +357,7 @@ python3 -m src.app_legados.app_training_dataset \
 
 ### 2) Executar as rodadas do pipeline com Parquet
 
-Para rodar as rodadas de reforço (`dt1`, `dt2`, etc.) consumindo diretamente do Parquet:
+Para rodar as etapas de fine-tuning supervisionado (`dt1`, `dt2`, etc.) consumindo diretamente do Parquet:
 
 ```bash
 python3 -m src.app_ia.pipeline \
@@ -357,7 +381,7 @@ Durante a execução, o pipeline imprime logs com o passo atual, a base do model
 
 ```text
 [14:02:21] PIPELINE INICIADO
-  -> Preparando execução do treinamento por reforço
+  -> Preparando execução do fine-tuning supervisionado
   - source_dir: .../assets/data_training
   - output_dir: .../training_model
 

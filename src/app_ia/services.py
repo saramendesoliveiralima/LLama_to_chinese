@@ -74,8 +74,13 @@ class ModelTrainingService:
     def __init__(self, config: FineTuningConfig | None = None) -> None:
         self.engine = FineTuningEngine(config)
 
-    def train(self, dataset_path: Path | str, checkpoint_dir: Path | str) -> dict[str, Any]:
-        return self.engine.train(dataset_path, checkpoint_dir)
+    def train(
+        self,
+        dataset_path: Path | str,
+        checkpoint_dir: Path | str,
+        initial_adapter_dir: Path | str | None = None,
+    ) -> dict[str, Any]:
+        return self.engine.train(dataset_path, checkpoint_dir, initial_adapter_dir)
 
 
 __all__ = ["DatasetService", "ModelTrainingService"]

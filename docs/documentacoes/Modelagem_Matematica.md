@@ -213,22 +213,27 @@ estrutura seja completa.
 ## 6. Avaliação comparativa da simulação
 
 Para uma frase $q$, seja $U(q)$ o conjunto de caracteres chineses distintos
-presentes na entrada e $R_m(q)$ o conjunto desses caracteres que aparecem na
-resposta do modelo $m$. A pontuação calculada pelo simulador é:
+presentes na entrada e $V_m(q)$ o conjunto de caracteres chineses distintos
+na resposta do modelo $m$. O simulador calcula precisão, recall e F1:
 
-$$\operatorname{score}(m,q)=
+$$P(m,q)=\frac{|U(q)\cap V_m(q)|}{|V_m(q)|},\quad
+R(m,q)=\frac{|U(q)\cap V_m(q)|}{|U(q)|}$$
+
+$$\operatorname{score}(m,q)=F1(m,q)=
 \begin{cases}
-\dfrac{|U(q)\cap R_m(q)|}{|U(q)|}, & |U(q)| > 0 \\
-0, & |U(q)| = 0
+\dfrac{2P(m,q)R(m,q)}{P(m,q)+R(m,q)}, & P(m,q)+R(m,q)>0 \\
+0, & \text{caso contrário}
 \end{cases}$$
 
 Para $Q$ frases, a média do modelo é
 $\overline{s}_m = \frac{1}{Q}\sum_{q=1}^{Q}\operatorname{score}(m,q)$.
 Uma frase é classificada acima do limiar $\lambda$ quando
 $\operatorname{score}(m,q)\geq\lambda$. O simulador seleciona como melhor
-modelo aquele com maior média. Essa medida é cobertura de caracteres da
-entrada na resposta, não acurácia de decomposição SWPC, correção gramatical ou
-qualidade semântica.
+modelo aquele com maior F1 médio. Essa medida é somente uma aproximação lexical
+de precisão/recall de caracteres; não mede acurácia de decomposição SWPC,
+correção gramatical ou qualidade semântica. Avaliação de validade SWPC requer
+respostas de referência e validação pelo parser/gramática ou exact match contra
+um conjunto de teste anotado.
 
 Os modelos avaliados são os nomes registrados em `ia_llama_models.txt`, na
 ordem de publicação: snapshots, releases incrementais e `FINAL`. Cada entrada é

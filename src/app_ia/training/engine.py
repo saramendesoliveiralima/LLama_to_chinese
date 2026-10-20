@@ -56,6 +56,8 @@ class FineTuningConfig:
     logging_steps: int = 10
     save_strategy: str = "epoch"
     precision: str = "auto"
+    eval_split_ratio: float = 0.1
+    seed: int = 42
     lora_rank: int = 8
     lora_alpha: int = 16
     lora_dropout: float = 0.05
@@ -76,6 +78,8 @@ class FineTuningConfig:
             raise ValueError("method deve ser 'lora' ou 'qlora'")
         if self.precision not in {"auto", "fp32", "fp16", "bf16"}:
             raise ValueError("precision deve ser 'auto', 'fp32', 'fp16' ou 'bf16'")
+        if not 0 < self.eval_split_ratio < 1:
+            raise ValueError("eval_split_ratio deve estar entre 0 e 1")
         if self.epochs <= 0 or self.max_length <= 0 or self.logging_steps <= 0:
             raise ValueError("epochs, max_length e logging_steps devem ser positivos")
         if self.lora_rank <= 0 or self.lora_alpha <= 0:
@@ -98,7 +102,12 @@ class FineTuningEngine:
     def __init__(self, config: FineTuningConfig | None = None) -> None:
         self.config = config or FineTuningConfig()
 
-    def train(self, dataset_path: Path | str, output_dir: Path | str) -> dict[str, Any]:
+    def train(
+        self,
+        dataset_path: Path | str,
+        output_dir: Path | str,
+        initial_adapter_dir: Path | str | None = None,
+    ) -> dict[str, Any]:
         try:
             from datasets import load_dataset
             import torch
@@ -117,7 +126,7 @@ class FineTuningEngine:
             ) from exc
 
         dataset_path = Path(dataset_path)
-        output_dir = Path(output_dir)
+        output_dir = Path(output_dir).resolve()
         if not dataset_path.exists():
             raise FileNotFoundError(f"Dataset de fine-tuning nao encontrado: {dataset_path}")
 
@@ -134,11 +143,22 @@ class FineTuningEngine:
         if precision == "bf16" and not torch.cuda.is_bf16_supported():
             raise RuntimeError("A precisao bf16 foi solicitada, mas a GPU CUDA nao oferece suporte a bfloat16.")
         try:
-            from peft import LoraConfig, TaskType, get_peft_model
+            from peft import LoraConfig, PeftConfig, PeftModel, TaskType, get_peft_model
         except ImportError as exc:
             raise RuntimeError(
                 "LoRA/QLoRA requer peft instalado. Execute `pip install -r requirements.txt`."
             ) from exc
+        adapter_path = Path(initial_adapter_dir) if initial_adapter_dir is not None else None
+        if adapter_path is not None:
+            if not adapter_path.is_dir():
+                raise FileNotFoundError(f"Adaptador inicial não encontrado: {adapter_path}")
+            previous_config = PeftConfig.from_pretrained(adapter_path)
+            previous_base_model = previous_config.base_model_name_or_path
+            if previous_base_model and previous_base_model != self.config.base_model:
+                raise ValueError(
+                    "O adaptador anterior usa outro modelo-base: "
+                    f"{previous_base_model!r} != {self.config.base_model!r}"
+                )
         compute_dtype = {
             "fp32": torch.float32,
             "fp16": torch.float16,
@@ -152,6 +172,8 @@ class FineTuningEngine:
         is_parquet = dataset_path.suffix.lower() == ".parquet"
         dataset_format = "parquet" if is_parquet else "json"
         raw_dataset = load_dataset(dataset_format, data_files=str(dataset_path), split="train")
+        if len(raw_dataset) == 0:
+            raise ValueError(f"O dataset de fine-tuning não contém exemplos: {dataset_path}")
 
         def format_example(example: dict[str, Any]) -> dict[str, str]:
             if "messages" in example and example["messages"]:
@@ -176,6 +198,18 @@ class FineTuningEngine:
             )
 
         tokenized_dataset = text_dataset.map(tokenize, batched=True, remove_columns=["text"])
+        dataset_size = len(tokenized_dataset)
+        if dataset_size >= 2:
+            split_dataset = tokenized_dataset.train_test_split(
+                test_size=self.config.eval_split_ratio,
+                seed=self.config.seed,
+            )
+            train_dataset = split_dataset["train"]
+            eval_dataset = split_dataset["test"]
+        else:
+            train_dataset = tokenized_dataset
+            eval_dataset = None
+
         model_load_kwargs: dict[str, Any] = {"torch_dtype": compute_dtype}
         if self.config.method == "qlora":
             try:
@@ -208,17 +242,20 @@ class FineTuningEngine:
             model.gradient_checkpointing_enable()
             model.enable_input_require_grads()
 
-        model = get_peft_model(
-            model,
-            LoraConfig(
-                task_type=TaskType.CAUSAL_LM,
-                r=self.config.lora_rank,
-                lora_alpha=self.config.lora_alpha,
-                lora_dropout=self.config.lora_dropout,
-                target_modules=list(self.config.lora_target_modules),
-                bias="none",
-            ),
-        )
+        if adapter_path is not None:
+            model = PeftModel.from_pretrained(model, adapter_path, is_trainable=True)
+        else:
+            model = get_peft_model(
+                model,
+                LoraConfig(
+                    task_type=TaskType.CAUSAL_LM,
+                    r=self.config.lora_rank,
+                    lora_alpha=self.config.lora_alpha,
+                    lora_dropout=self.config.lora_dropout,
+                    target_modules=list(self.config.lora_target_modules),
+                    bias="none",
+                ),
+            )
         output_dir.mkdir(parents=True, exist_ok=True)
 
         arguments = TrainingArguments(
@@ -230,29 +267,49 @@ class FineTuningEngine:
             warmup_ratio=self.config.weights.warmup_ratio,
             logging_steps=self.config.logging_steps,
             save_strategy=self.config.save_strategy,
+            eval_strategy="epoch" if eval_dataset is not None else "no",
             fp16=precision == "fp16",
             bf16=precision == "bf16",
             gradient_checkpointing=self.config.gradient_checkpointing,
+            seed=self.config.seed,
             report_to="none",
             remove_unused_columns=False,
         )
         trainer = Trainer(
             model=model,
             args=arguments,
-            train_dataset=tokenized_dataset,
+            train_dataset=train_dataset,
+            eval_dataset=eval_dataset,
             data_collator=DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False),
         )
         result = trainer.train()
+        evaluation_metrics = trainer.evaluate() if eval_dataset is not None else {}
         trainer.save_model(str(output_dir))
         tokenizer.save_pretrained(str(output_dir))
 
         metrics = {key: value for key, value in result.metrics.items() if isinstance(value, (str, int, float))}
+        metrics.update(
+            {
+                key: value
+                for key, value in evaluation_metrics.items()
+                if isinstance(value, (str, int, float))
+            }
+        )
+        eval_loss = evaluation_metrics.get("eval_loss")
+        if isinstance(eval_loss, (int, float)):
+            try:
+                metrics["eval_perplexity"] = math.exp(eval_loss)
+            except OverflowError:
+                metrics["eval_perplexity"] = None
         metadata = {
             "status": "trained",
             "method": self.config.method,
             "artifact_type": "peft_adapter",
             "dataset": str(dataset_path),
             "output_dir": str(output_dir),
+            "initial_adapter_dir": str(initial_adapter_dir) if initial_adapter_dir is not None else None,
+            "training_examples": len(train_dataset),
+            "validation_examples": len(eval_dataset) if eval_dataset is not None else 0,
             "precision": precision,
             "config": asdict(self.config),
             "metrics": metrics,

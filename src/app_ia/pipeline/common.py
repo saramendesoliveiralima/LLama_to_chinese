@@ -92,7 +92,7 @@ def build_ollama_modelfile(round_name: str, model_name: str, source_model: str |
         "TEMPLATE \"\"\"\n"
         "{{ .Prompt }}\n"
         "\"\"\"\n"
-        f"SYSTEM \"Modelo treinado por reforço em rodadas para {model_name}. Versão {suffix} do ciclo {round_name}.\"\n"
+        f"SYSTEM \"Modelo ajustado por fine-tuning supervisionado em rodadas para {model_name}. Versão {suffix} do ciclo {round_name}.\"\n"
         "PARAMETER temperature 0.1\n"
         "PARAMETER top_k 40\n"
         "PARAMETER top_p 0.9\n"
@@ -142,4 +142,3 @@ def discover_parquet_files(parquet_dir: Path | str = DEFAULT_PARQUET_DIR) -> lis
     if not directory.is_dir():
         raise NotADirectoryError(f"A fonte de Parquet não é um diretório: {directory}")
     return sorted(path for path in directory.iterdir() if path.is_file() and path.suffix.lower() == ".parquet")
-
