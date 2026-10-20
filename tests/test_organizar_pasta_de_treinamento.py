@@ -160,6 +160,11 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
                 main()
             mock_org.assert_called_once_with(Path("/tmp/src"), Path("/tmp/tgt"))
 
+    def test_main_cli_requires_source_and_target(self) -> None:
+        with patch("sys.argv", ["script.py", "--source", "/tmp/src"]):
+            with self.assertRaises(SystemExit):
+                main()
+
     def test_app_ia_command_delegates_to_organizer(self) -> None:
         from src.app_ia.__main__ import main as app_main
 
@@ -175,6 +180,12 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
             app_main(["organize", "--source", "/tmp/src", "--target", "/tmp/tgt"])
 
         mock_main.assert_called_once_with(["--source", "/tmp/src", "--target", "/tmp/tgt"])
+
+    def test_app_ia_organizer_cli_requires_source_and_target(self) -> None:
+        from src.app_ia.__main__ import main as app_main
+
+        with self.assertRaises(SystemExit):
+            app_main(["organize", "--source", "/tmp/src"])
 
 if __name__ == "__main__":
     unittest.main()

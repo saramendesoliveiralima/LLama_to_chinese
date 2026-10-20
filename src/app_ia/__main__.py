@@ -16,8 +16,16 @@ def create_parser() -> argparse.ArgumentParser:
         aliases=["organizar-pasta"],
         help="Organiza os arquivos de treinamento em lotes e arquivos ZIP.",
     )
-    organize_parser.add_argument("--source", type=str, help="Diretório da fonte original de dados")
-    organize_parser.add_argument("--target", type=str, help="Diretório de destino para organizar os datasets")
+    organize_parser.add_argument(
+        "--source",
+        required=True,
+        help="Diretório da fonte original de dados",
+    )
+    organize_parser.add_argument(
+        "--target",
+        required=True,
+        help="Diretório de destino para organizar os datasets",
+    )
     return parser
 
 

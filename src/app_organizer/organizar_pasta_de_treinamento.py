@@ -8,8 +8,6 @@ import shutil
 import zipfile
 from pathlib import Path
 
-SOURCE_DIR = Path("/home/luan/UnB Mestrado - CURSANDO/2026_02_IA2/THUCNews1")
-TARGET_DIR = Path("/home/luan/UnB Mestrado - CURSANDO/2026_02_IA2/THUCNews1_training")
 DATASET_SIZES = {
     "dt1": 1000,
     "dt2": 2000,
@@ -71,7 +69,7 @@ def zip_dataset(dataset_dir: Path, dataset_name: str) -> Path:
     return archive_path
 
 
-def organize_training_data(source_dir: Path = SOURCE_DIR, target_dir: Path = TARGET_DIR) -> list[Path]:
+def organize_training_data(source_dir: Path, target_dir: Path) -> list[Path]:
     source_files = collect_source_files(source_dir)
     clean_target_tree(target_dir)
 
@@ -90,8 +88,18 @@ def organize_training_data(source_dir: Path = SOURCE_DIR, target_dir: Path = TAR
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Organiza dados THUCNews1 em pastas dtN, numeradas e compactadas em ZIP.")
-    parser.add_argument("--source", type=Path, default=SOURCE_DIR, help="Diretório da fonte original de dados")
-    parser.add_argument("--target", type=Path, default=TARGET_DIR, help="Diretório de destino para organizar os datasets")
+    parser.add_argument(
+        "--source",
+        type=Path,
+        required=True,
+        help="Diretório da fonte original de dados",
+    )
+    parser.add_argument(
+        "--target",
+        type=Path,
+        required=True,
+        help="Diretório de destino para organizar os datasets",
+    )
     args = parser.parse_args(argv)
 
     archives = organize_training_data(args.source, args.target)

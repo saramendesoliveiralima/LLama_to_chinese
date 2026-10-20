@@ -24,27 +24,95 @@ comparativa via Ollama e experimentos legados com Ollama e XGrammar.
 
 ## Início rápido
 
-Depois de instalar as dependências e preparar os dados descritos em
-[Pipeline de treinamento](#pipeline-de-treinamento), execute a partir da raiz
-do repositório:
+Os comandos abaixo executam o fluxo completo a partir da raiz do repositório:
+organizam os textos em lotes, treinam os adaptadores LoRA ou QLoRA e comparam
+os modelos publicados. Antes, crie o ambiente `.venv` e instale as dependências
+conforme [Instalação do ambiente](#guia-de-primeira-execução-por-sistema-operacional).
+
+### 1. Organizar os dados de treinamento (opcional)
+
+O organizador recebe uma pasta com arquivos de texto e cria os ZIPs das
+rodadas. `--source` e `--target` são obrigatórios; não há caminhos padrão no
+código. Para criar todas as rodadas, a origem precisa conter pelo menos
+63.000 arquivos; eles são selecionados recursivamente, ordenados e copiados
+para lotes `dt1`, `dt2`, `dt4`, `dt8`, `dt16` e `dt32`. O destino deve ser
+`assets/data_training` para que a pipeline o encontre automaticamente.
 
 ```bash
-# Validar primeiro apenas a rodada dt1
-python -m src.app_ia.pipeline --rounds dt1
-# Ou use o script que seleciona automaticamente o .venv do projeto
-./run/training_pipeline.sh --rounds dt1
-
-# Executar todas as rodadas ZIP e processar os Parquets encontrados
-# em assets/parquet/
-python -m src.app_ia.pipeline
-# Alternativa equivalente por script
-./run/training_pipeline.sh
+./run/organizar_pasta_de_treinamento.sh \
+  --source /caminho/para/THUCNews1 \
+  --target assets/data_training
 ```
 
-Por padrão, o pipeline **prepara os datasets e publica snapshots/Modelfiles**;
-isso não executa fine-tuning dos pesos. Para treinamento real com Transformers,
-adicione `--train-model` e informe um modelo Hugging Face autorizado. Veja os
-detalhes e os requisitos abaixo antes de iniciar.
+Também é possível usar `python -m src.app_ia organize` com os mesmos argumentos
+ou executar diretamente `python src/app_organizer/organizar_pasta_de_treinamento.py`
+com `--source` e `--target`.
+O organizador apaga no destino os arquivos ZIP e as pastas cujos nomes começam
+com `dt` antes de recriá-los; não use como destino uma pasta com dados `dt*`
+que deseja preservar. Se você já tem os arquivos `dt1.zip`, `dt2.zip`, etc.,
+pode pular esta etapa e colocá-los diretamente em `assets/data_training/`.
+
+### 2. Executar a pipeline completa com LoRA
+
+O comando abaixo treina todas as rodadas ZIP (`dt1` a `dt32`) em sequência,
+continua o adaptador LoRA de uma rodada para a seguinte e publica snapshots,
+releases e o modelo `FINAL`. Se existirem arquivos `.parquet` em
+`assets/parquet/`, eles também serão processados depois das rodadas ZIP.
+Substitua o nome do modelo por um modelo Hugging Face ao qual sua conta tenha
+acesso:
+
+```bash
+./run/training_pipeline.sh \
+  --train-model \
+  --base-model meta-llama/Meta-Llama-3-8B \
+  --finetuning-method lora \
+  --epochs 1
+```
+
+LoRA é o método padrão e pode ser executado sem GPU, embora treinar um modelo
+grande em CPU seja muito lento e exija bastante memória. A execução começando
+em `dt1` limpa `outputs/training_model/`; faça backup dos resultados anteriores
+se precisar mantê-los.
+
+### 3. Executar a pipeline completa com QLoRA
+
+Para treinar usando quantização de 4 bits, escolha `qlora`:
+
+```bash
+./run/training_pipeline.sh \
+  --train-model \
+  --base-model meta-llama/Meta-Llama-3-8B \
+  --finetuning-method qlora \
+  --epochs 1
+```
+
+QLoRA requer Linux, GPU NVIDIA com CUDA funcional e `bitsandbytes`; não há
+fallback para CPU. Para testar a instalação ou o formato dos dados antes de
+um treino longo, omita `--train-model` (a pipeline só prepara os datasets e
+artefatos) ou limite a execução a `--rounds dt1`.
+
+Os scripts `run/*.sh` usam o ambiente `.venv` do projeto. Como alternativa,
+ative esse ambiente e substitua `./run/training_pipeline.sh` por
+`python -m src.app_ia.pipeline`, mantendo os mesmos argumentos. Os scripts
+`.sh` são para Linux/macOS; no Windows, use o comando Python.
+
+### 4. Executar a simulação
+
+Depois do treinamento, compare os snapshots, releases e `FINAL` publicados:
+
+```bash
+./run/app_simulation.sh --count 10
+# Alternativa com o ambiente virtual ativado:
+python -m src.app_simulation.simulation --count 10
+```
+
+`--count 10` executa dez frases; sem `--count`, são usadas 100. Para adaptadores
+LoRA/QLoRA registrados nos manifestos, a simulação carrega o modelo-base e o
+adaptador via Transformers/PEFT. Modelos sem adaptador treinado são executados
+via Ollama, que precisa estar instalado e em execução nesse caso. Os resultados
+ficam em `outputs/simulations/`. A pontuação é um proxy lexical de caracteres
+chineses e não confirma a correção semântica ou gramatical da análise SWPC.
+Veja [Simulação comparativa](#simulação-comparativa) para opções e detalhes.
 
 ---
 
@@ -453,7 +521,8 @@ As funções de geração de datasets usadas pelo pipeline estão em `src/app_ia
 O organizador dos arquivos de treinamento fica em `src/app_organizer/` e pode
 ser executado pelo script `./run/organizar_pasta_de_treinamento.sh` ou pelo
 comando `python -m src.app_ia organize`. Ele precisa de uma pasta de textos de
-origem e produz ZIPs por rodada; informe caminhos adequados ao seu ambiente.
+origem e produz ZIPs por rodada; ambos os comandos exigem `--source` e
+`--target`, informados pelo usuário.
 
 Documentação detalhada: [TRAINING_MODEL.md](docs/documentacoes/TRAINING_MODEL.md).
 
