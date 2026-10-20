@@ -122,24 +122,66 @@ outputs/training_model/work/dt1/
 └── 001000.txt
 ```
 
-### 3) Base de aprendizado entre rodadas
+### 3) Modelos-base e continuidade entre rodadas
 
-O pipeline implementa um fluxo de aprendizagem incremental por etapas.
+Os artefatos de publicação do pipeline seguem a sequência de snapshots/releases
+Ollama e usam `resolve_round_source_model()` para referenciar a etapa anterior.
+O fine-tuning com Transformers é opcional e separado dessa publicação: quando
+`--train-model` é informado, cada rodada carrega o `--base-model` configurado e
+salva seu próprio adaptador LoRA/QLoRA no checkpoint dessa rodada. Os adaptadores
+não são encadeados automaticamente entre rodadas e não substituem os modelos
+base referenciados pelos Modelfiles Ollama.
 
-- `dt1` treina a partir do modelo base Llama 3 (`llama3:8b` no Ollama ou `meta-llama/Meta-Llama-3-8B` no Transformers).
-- ao fim da rodada, o snapshot de `dt1` é publicado em `outputs/training_model/snapshots/dt1_snapshot/`
-- `dt2` identifica o snapshot anterior e usa esse artefato como modelo de entrada para a próxima rodada
-- `dt4`, `dt8`, `dt16` e `dt32` repetem o mesmo padrão, acumulando conhecimento de rodada em rodada
-
-Esse comportamento reproduz a ideia de aprendizado por reforço em etapas, em que cada nova rodada começa com o estado já refinado do ciclo anterior, em vez de resetar o processo completo para zero.
-
-A decisão da base reutilizada é resolvida automaticamente no código por `resolve_round_source_model()`, que prioriza:
+A decisão da base de publicação Ollama é resolvida automaticamente por
+`resolve_round_source_model()`, que prioriza:
 
 1. o snapshot imediatamente anterior;
 2. o artefato de release, se já existir;
 3. o modelo base inicial, como fallback.
 
-### 4) Geração do dataset de treinamento
+### 4) Fine-tuning opcional com LoRA e QLoRA
+
+O ajuste real usa Transformers, Datasets e PEFT. LoRA (padrão) mantém o modelo
+base e treina adaptadores; QLoRA carrega o modelo-base quantizado em 4 bits
+NF4, com double quantization, e também treina adaptadores. Os arquivos PEFT e
+`training_manifest.json` ficam em `snapshots/<rodada>_snapshot/checkpoint/`.
+
+Exemplo LoRA:
+
+```bash
+python -m src.app_ia.pipeline \
+  --rounds dt1 \
+  --train-model \
+  --base-model meta-llama/Meta-Llama-3-8B \
+  --finetuning-method lora \
+  --lora-rank 8 \
+  --lora-alpha 16 \
+  --lora-dropout 0.05 \
+  --training-precision auto
+```
+
+Exemplo QLoRA:
+
+```bash
+python -m src.app_ia.pipeline \
+  --rounds dt1 \
+  --train-model \
+  --base-model meta-llama/Meta-Llama-3-8B \
+  --finetuning-method qlora \
+  --lora-rank 16 \
+  --lora-alpha 32
+```
+
+QLoRA exige Linux, CUDA, GPU NVIDIA e `bitsandbytes`; se CUDA não estiver
+disponível, o treinamento falha com uma mensagem explícita. A precisão `auto`
+usa bf16 quando suportado pela GPU, caso contrário fp16 em CUDA e fp32 em CPU.
+É possível substituir a lista de camadas padrão (projeções comuns de atenção e
+MLP em Llama) usando `--lora-target-modules nome1 nome2`. O checkpoint gerado
+é um adaptador, não uma cópia completa do modelo. Os Modelfiles de publicação
+Ollama ainda apontam para seu modelo base e não carregam automaticamente os
+adaptadores; essa etapa de integração/exportação é independente.
+
+### 5) Geração do dataset de treinamento
 
 Os arquivos extraídos são processados usando a lógica compartilhada em `src/app_ia/dataset_builder.py`; a CLI independente para gerar datasets está em `src/app_legados/app_training_dataset.py`.
 

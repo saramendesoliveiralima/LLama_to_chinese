@@ -378,31 +378,48 @@ Modelfiles, releases, o modelo `FINAL` e o catálogo
 ### 4. Fine-tuning real (opcional)
 
 Sem `--train-model`, o pipeline gera/prepara os datasets e os artefatos de
-publicação, mas não ajusta os pesos do modelo. Para solicitar fine-tuning causal
-com Transformers, use por exemplo:
+publicação, mas não ajusta os pesos do modelo. Para solicitar fine-tuning causal com LoRA, use por exemplo:
 
 ```bash
 python -m src.app_ia.pipeline \
   --rounds dt1 \
   --train-model \
   --base-model meta-llama/Meta-Llama-3-8B \
-  --epochs 1
+  --epochs 1 \
+  --finetuning-method lora
 ```
 
-Também é possível chamar essa configuração pelo wrapper:
+LoRA é o método padrão e salva apenas o adaptador treinado, com rank 8,
+alpha 16 e dropout 0,05. É possível configurar os hiperparâmetros e selecionar
+QLoRA (quantização NF4 de 4 bits):
 
 ```bash
 ./run/training_pipeline.sh \
   --rounds dt1 \
   --train-model \
   --base-model meta-llama/Meta-Llama-3-8B \
-  --epochs 1
+  --epochs 1 \
+  --finetuning-method qlora \
+  --lora-rank 16 \
+  --lora-alpha 32 \
+  --lora-dropout 0.05 \
+  --training-precision auto
 ```
+
+QLoRA exige Linux, uma GPU NVIDIA CUDA funcional e `bitsandbytes`; `auto`
+seleciona bf16 quando suportado pela GPU, fp16 para outras GPUs CUDA e fp32
+quando executado por CPU. QLoRA não tem fallback para CPU. LoRA pode ser
+executado sem CUDA, mas o treinamento de modelos grandes por CPU é muito lento
+e pode exceder a memória disponível. `--lora-target-modules` permite indicar
+um ou mais módulos do modelo; o padrão cobre projeções de atenção e MLP comuns
+em modelos Llama.
 
 O modelo precisa estar disponível para download no Hugging Face e, se exigir
 autorização, a conta deve ter acesso aprovado e token configurado. O checkpoint
-e `training_manifest.json` são salvos dentro do snapshot da rodada. Esse modo
-consome recursos significativos de memória/GPU; comece com `dt1`.
+do adaptador PEFT e `training_manifest.json` são salvos dentro do snapshot da
+rodada, em `checkpoint/`. O Modelfile produzido pelo pipeline ainda aponta para
+o modelo Ollama base; a publicação do adaptador treinado no Ollama é uma etapa
+separada. Esse modo consome recursos significativos; comece com `dt1`.
 
 ### Arquivos gerados pelo dataset
 

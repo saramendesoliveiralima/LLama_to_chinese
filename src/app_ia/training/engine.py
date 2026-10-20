@@ -46,24 +46,52 @@ class TrainingWeights:
 
 @dataclass(frozen=True)
 class FineTuningConfig:
-    """Configuracao reproduzivel para uma rodada de fine-tuning."""
+    """Configuracao reproduzivel para fine-tuning com LoRA ou QLoRA."""
 
     base_model: str = "meta-llama/Meta-Llama-3-8B"
+    method: str = "lora"
     epochs: float = 1.0
     max_length: int = 1024
     logging_steps: int = 10
     save_strategy: str = "epoch"
-    fp16: bool = False
-    bf16: bool = False
+    precision: str = "auto"
+    lora_rank: int = 8
+    lora_alpha: int = 16
+    lora_dropout: float = 0.05
+    lora_target_modules: tuple[str, ...] = (
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+    )
+    gradient_checkpointing: bool = True
     weights: TrainingWeights = field(default_factory=TrainingWeights)
+
+    def __post_init__(self) -> None:
+        if self.method not in {"lora", "qlora"}:
+            raise ValueError("method deve ser 'lora' ou 'qlora'")
+        if self.precision not in {"auto", "fp32", "fp16", "bf16"}:
+            raise ValueError("precision deve ser 'auto', 'fp32', 'fp16' ou 'bf16'")
+        if self.epochs <= 0 or self.max_length <= 0 or self.logging_steps <= 0:
+            raise ValueError("epochs, max_length e logging_steps devem ser positivos")
+        if self.lora_rank <= 0 or self.lora_alpha <= 0:
+            raise ValueError("lora_rank e lora_alpha devem ser positivos")
+        if not 0 <= self.lora_dropout < 1:
+            raise ValueError("lora_dropout deve estar entre 0 e 1")
+        if not self.lora_target_modules:
+            raise ValueError("lora_target_modules deve conter pelo menos um módulo")
 
 
 class FineTuningEngine:
-    """Treina e salva um modelo causal a partir do JSONL em formato chat.
+    """Treina e salva um adaptador LoRA/QLoRA a partir de um dataset JSONL.
 
     Transformers e datasets sao importados somente quando ``train`` e chamado,
     permitindo que o pipeline de dataset continue funcionando em ambientes sem
-    GPU ou sem os extras de treinamento instalados.
+    GPU ou sem os extras de treinamento instalados. QLoRA requer CUDA e
+    bitsandbytes; os artefatos salvos pelo PEFT são adaptadores, não o modelo base.
     """
 
     def __init__(self, config: FineTuningConfig | None = None) -> None:
@@ -72,16 +100,18 @@ class FineTuningEngine:
     def train(self, dataset_path: Path | str, output_dir: Path | str) -> dict[str, Any]:
         try:
             from datasets import load_dataset
+            import torch
             from transformers import (
                 AutoModelForCausalLM,
                 AutoTokenizer,
+                BitsAndBytesConfig,
                 DataCollatorForLanguageModeling,
                 Trainer,
                 TrainingArguments,
             )
         except ImportError as exc:
             raise RuntimeError(
-                "Treinamento real requer transformers e datasets instalados. "
+                "LoRA/QLoRA requer transformers e datasets instalados. "
                 "Execute `pip install -r requirements.txt`."
             ) from exc
 
@@ -89,6 +119,30 @@ class FineTuningEngine:
         output_dir = Path(output_dir)
         if not dataset_path.exists():
             raise FileNotFoundError(f"Dataset de fine-tuning nao encontrado: {dataset_path}")
+
+        if self.config.method == "qlora" and not torch.cuda.is_available():
+            raise RuntimeError("QLoRA requer uma GPU CUDA disponivel; use --finetuning-method lora para LoRA.")
+
+        use_cuda = torch.cuda.is_available()
+        if self.config.precision == "auto":
+            precision = "bf16" if use_cuda and torch.cuda.is_bf16_supported() else ("fp16" if use_cuda else "fp32")
+        else:
+            precision = self.config.precision
+        if precision in {"fp16", "bf16"} and not use_cuda:
+            raise RuntimeError(f"A precisao {precision} requer uma GPU CUDA disponivel.")
+        if precision == "bf16" and not torch.cuda.is_bf16_supported():
+            raise RuntimeError("A precisao bf16 foi solicitada, mas a GPU CUDA nao oferece suporte a bfloat16.")
+        try:
+            from peft import LoraConfig, TaskType, get_peft_model
+        except ImportError as exc:
+            raise RuntimeError(
+                "LoRA/QLoRA requer peft instalado. Execute `pip install -r requirements.txt`."
+            ) from exc
+        compute_dtype = {
+            "fp32": torch.float32,
+            "fp16": torch.float16,
+            "bf16": torch.bfloat16,
+        }[precision]
 
         tokenizer = AutoTokenizer.from_pretrained(self.config.base_model)
         if tokenizer.pad_token is None:
@@ -121,8 +175,49 @@ class FineTuningEngine:
             )
 
         tokenized_dataset = text_dataset.map(tokenize, batched=True, remove_columns=["text"])
-        model = AutoModelForCausalLM.from_pretrained(self.config.base_model)
+        model_load_kwargs: dict[str, Any] = {"torch_dtype": compute_dtype}
+        if self.config.method == "qlora":
+            try:
+                import bitsandbytes  # noqa: F401
+            except ImportError as exc:
+                raise RuntimeError("QLoRA requer bitsandbytes instalado. Execute `pip install -r requirements.txt`.") from exc
+            model_load_kwargs.update(
+                {
+                    "quantization_config": BitsAndBytesConfig(
+                        load_in_4bit=True,
+                        bnb_4bit_quant_type="nf4",
+                        bnb_4bit_use_double_quant=True,
+                        bnb_4bit_compute_dtype=compute_dtype,
+                    ),
+                    "device_map": "auto",
+                }
+            )
+        model = AutoModelForCausalLM.from_pretrained(self.config.base_model, **model_load_kwargs)
         model.config.pad_token_id = tokenizer.pad_token_id
+        if self.config.gradient_checkpointing:
+            model.config.use_cache = False
+        if self.config.method == "qlora":
+            from peft import prepare_model_for_kbit_training
+
+            model = prepare_model_for_kbit_training(
+                model,
+                use_gradient_checkpointing=self.config.gradient_checkpointing,
+            )
+        elif self.config.gradient_checkpointing:
+            model.gradient_checkpointing_enable()
+            model.enable_input_require_grads()
+
+        model = get_peft_model(
+            model,
+            LoraConfig(
+                task_type=TaskType.CAUSAL_LM,
+                r=self.config.lora_rank,
+                lora_alpha=self.config.lora_alpha,
+                lora_dropout=self.config.lora_dropout,
+                target_modules=list(self.config.lora_target_modules),
+                bias="none",
+            ),
+        )
         output_dir.mkdir(parents=True, exist_ok=True)
 
         arguments = TrainingArguments(
@@ -134,8 +229,9 @@ class FineTuningEngine:
             warmup_ratio=self.config.weights.warmup_ratio,
             logging_steps=self.config.logging_steps,
             save_strategy=self.config.save_strategy,
-            fp16=self.config.fp16,
-            bf16=self.config.bf16,
+            fp16=precision == "fp16",
+            bf16=precision == "bf16",
+            gradient_checkpointing=self.config.gradient_checkpointing,
             report_to="none",
             remove_unused_columns=False,
         )
@@ -150,6 +246,15 @@ class FineTuningEngine:
         tokenizer.save_pretrained(str(output_dir))
 
         metrics = {key: value for key, value in result.metrics.items() if isinstance(value, (str, int, float))}
-        metadata = {"status": "trained", "dataset": str(dataset_path), "output_dir": str(output_dir), "config": asdict(self.config), "metrics": metrics}
+        metadata = {
+            "status": "trained",
+            "method": self.config.method,
+            "artifact_type": "peft_adapter",
+            "dataset": str(dataset_path),
+            "output_dir": str(output_dir),
+            "precision": precision,
+            "config": asdict(self.config),
+            "metrics": metrics,
+        }
         (output_dir / "training_manifest.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
         return metadata

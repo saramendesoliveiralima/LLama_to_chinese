@@ -78,6 +78,32 @@ def parse_args() -> argparse.Namespace:
         help="Modelo Hugging Face usado no fine-tuning real.",
     )
     parser.add_argument("--epochs", type=float, default=1.0, help="Numero de epocas do fine-tuning.")
+    parser.add_argument(
+        "--finetuning-method",
+        choices=("lora", "qlora"),
+        default="lora",
+        help="Método de fine-tuning: LoRA (padrão) ou QLoRA em 4 bits (requer CUDA).",
+    )
+    parser.add_argument("--lora-rank", type=int, default=8, help="Rank do adaptador LoRA.")
+    parser.add_argument("--lora-alpha", type=int, default=16, help="Alpha do adaptador LoRA.")
+    parser.add_argument("--lora-dropout", type=float, default=0.05, help="Dropout do adaptador LoRA.")
+    parser.add_argument(
+        "--lora-target-modules",
+        nargs="+",
+        default=list(FineTuningConfig().lora_target_modules),
+        help="Módulos do modelo aos quais aplicar LoRA.",
+    )
+    parser.add_argument(
+        "--training-precision",
+        choices=("auto", "fp32", "fp16", "bf16"),
+        default="auto",
+        help="Precisão numérica; auto seleciona bf16/fp16 na GPU ou fp32 na CPU.",
+    )
+    parser.add_argument(
+        "--no-gradient-checkpointing",
+        action="store_true",
+        help="Desativa gradient checkpointing (usa mais memória, mas pode acelerar o treino).",
+    )
     return parser.parse_args()
 
 
@@ -90,7 +116,17 @@ def main() -> None:
         model_name=args.model_name,
         rounds=args.rounds,
         train_model=args.train_model,
-        fine_tuning_config=FineTuningConfig(base_model=args.base_model, epochs=args.epochs),
+        fine_tuning_config=FineTuningConfig(
+            base_model=args.base_model,
+            epochs=args.epochs,
+            method=args.finetuning_method,
+            precision=args.training_precision,
+            lora_rank=args.lora_rank,
+            lora_alpha=args.lora_alpha,
+            lora_dropout=args.lora_dropout,
+            lora_target_modules=tuple(args.lora_target_modules),
+            gradient_checkpointing=not args.no_gradient_checkpointing,
+        ),
         source_parquet=args.source_parquet,
         parquet_text_column=args.parquet_text_column,
         parquet_dir=args.parquet_dir,
@@ -108,4 +144,3 @@ def main() -> None:
     for release in result["releases"]:
         print(f"{release['release_name']}: {release['modelfile']}")
     print(f"FINAL: {result['final']['modelfile']}")
-

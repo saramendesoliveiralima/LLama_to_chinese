@@ -8,7 +8,8 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from src.app_ia.training_pipeline import (
     build_ollama_modelfile,
@@ -22,7 +23,7 @@ from src.app_ia.training_pipeline import (
     train_round,
     write_modelfile,
 )
-from src.app_ia.training import FineTuningConfig, TrainingWeights
+from src.app_ia.training import FineTuningConfig, FineTuningEngine, TrainingWeights
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -258,16 +259,144 @@ class ModelTrainingTest(unittest.TestCase):
 
 
     def test_parse_args_supports_real_training_configuration(self) -> None:
-        with patch("sys.argv", ["script.py", "--train-model", "--base-model", "local/model", "--epochs", "2"]):
+        with patch(
+            "sys.argv",
+            [
+                "script.py",
+                "--train-model",
+                "--base-model",
+                "local/model",
+                "--epochs",
+                "2",
+                "--finetuning-method",
+                "qlora",
+                "--lora-rank",
+                "16",
+                "--training-precision",
+                "bf16",
+            ],
+        ):
             args = parse_args()
             self.assertTrue(args.train_model)
             self.assertEqual(args.base_model, "local/model")
             self.assertEqual(args.epochs, 2.0)
+            self.assertEqual(args.finetuning_method, "qlora")
+            self.assertEqual(args.lora_rank, 16)
+            self.assertEqual(args.training_precision, "bf16")
 
     def test_fine_tuning_config_is_reproducible(self) -> None:
-        config = FineTuningConfig(base_model="local/model", epochs=2.0, max_length=512)
+        config = FineTuningConfig(
+            base_model="local/model",
+            epochs=2.0,
+            max_length=512,
+            method="qlora",
+            lora_rank=16,
+        )
         self.assertEqual(config.base_model, "local/model")
         self.assertEqual(config.max_length, 512)
+        self.assertEqual(config.method, "qlora")
+        self.assertEqual(config.lora_rank, 16)
+
+    def test_fine_tuning_config_rejects_invalid_lora_values(self) -> None:
+        with self.assertRaisesRegex(ValueError, "method"):
+            FineTuningConfig(method="full")
+        with self.assertRaisesRegex(ValueError, "lora_rank"):
+            FineTuningConfig(lora_rank=0)
+        with self.assertRaisesRegex(ValueError, "lora_dropout"):
+            FineTuningConfig(lora_dropout=1)
+
+    def test_qlora_fails_clearly_without_cuda(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            dataset_path = Path(temp_dir) / "dataset.jsonl"
+            dataset_path.write_text('{"text":"sample"}\n', encoding="utf-8")
+            torch = SimpleNamespace(
+                cuda=SimpleNamespace(is_available=Mock(return_value=False)),
+                float32="float32",
+                float16="float16",
+                bfloat16="bfloat16",
+            )
+            dependencies = {
+                "torch": torch,
+                "datasets": SimpleNamespace(load_dataset=Mock()),
+                "transformers": SimpleNamespace(
+                    AutoModelForCausalLM=Mock(),
+                    AutoTokenizer=Mock(),
+                    BitsAndBytesConfig=Mock(),
+                    DataCollatorForLanguageModeling=Mock(),
+                    Trainer=Mock(),
+                    TrainingArguments=Mock(),
+                ),
+            }
+            with patch.dict("sys.modules", dependencies):
+                with self.assertRaisesRegex(RuntimeError, "QLoRA requer uma GPU CUDA"):
+                    FineTuningEngine(FineTuningConfig(method="qlora")).train(
+                        dataset_path,
+                        Path(temp_dir) / "output",
+                    )
+
+    def test_lora_training_saves_adapter_manifest(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            dataset_path = base / "dataset.jsonl"
+            dataset_path.write_text('{"text":"sample"}\n', encoding="utf-8")
+
+            tokenizer = Mock(pad_token=None, eos_token="eos", pad_token_id=0)
+            tokenizer.return_value = {"input_ids": [[1, 2]]}
+            dataset = Mock()
+            dataset.map.return_value = dataset
+            dataset.column_names = ["text"]
+            dataset.train_test_split.return_value = {"train": dataset, "test": dataset}
+            model = Mock(config=SimpleNamespace(pad_token_id=None, use_cache=True))
+            trainer = Mock()
+            trainer.train.return_value.metrics = {"train_loss": 0.25}
+
+            lora_config = Mock()
+            get_peft_model = Mock(return_value=model)
+            transformers = SimpleNamespace(
+                AutoModelForCausalLM=SimpleNamespace(from_pretrained=Mock(return_value=model)),
+                AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=tokenizer)),
+                BitsAndBytesConfig=Mock(),
+                DataCollatorForLanguageModeling=Mock(return_value=object()),
+                Trainer=Mock(return_value=trainer),
+                TrainingArguments=Mock(return_value=object()),
+            )
+            peft = SimpleNamespace(
+                LoraConfig=lora_config,
+                TaskType=SimpleNamespace(CAUSAL_LM="CAUSAL_LM"),
+                get_peft_model=get_peft_model,
+            )
+            datasets = SimpleNamespace(load_dataset=Mock(return_value=dataset))
+            torch = SimpleNamespace(
+                cuda=SimpleNamespace(is_available=Mock(return_value=False)),
+                float32="float32",
+                float16="float16",
+                bfloat16="bfloat16",
+            )
+
+            with (
+                patch.dict(
+                    "sys.modules",
+                    {
+                        "torch": torch,
+                        "transformers": transformers,
+                        "peft": peft,
+                        "datasets": datasets,
+                    },
+                ),
+            ):
+                result = FineTuningEngine(FineTuningConfig(base_model="local/model")).train(
+                    dataset_path,
+                    base / "output",
+                )
+
+            self.assertEqual(result["method"], "lora")
+            self.assertEqual(result["artifact_type"], "peft_adapter")
+            manifest = json.loads((base / "output" / "training_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["precision"], "fp32")
+            lora_config.assert_called_once()
+            self.assertEqual(lora_config.call_args.kwargs["r"], 8)
+            get_peft_model.assert_called_once_with(model, lora_config.return_value)
+            transformers.Trainer.assert_called_once()
 
     def test_training_weights_calculate_batch_warmup_and_learning_rate(self) -> None:
         weights = TrainingWeights(

@@ -11,6 +11,8 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Fine-tuning opcional com adaptadores PEFT LoRA e QLoRA (quantização 4-bit NF4), com parâmetros de rank, alpha, dropout, precisão e checkpointing configuráveis
+- Dependências `peft` e `bitsandbytes` para treinamento LoRA/QLoRA e documentação de requisitos de GPU
 - Arquivo JSON consolidado por execução da simulação, com as respostas e métricas de todos os modelos, salvo em `outputs/simulations/<YYYY_MM_DD_HH_MM_SS>.json`
 - Módulo `src/asset_directories.py` para centralizar os nomes dos diretórios de recursos e dados em `assets/`
 - Módulo `src/output_directories.py` para centralizar os nomes do diretório `outputs/` e de suas subpastas geradas pelas aplicações
