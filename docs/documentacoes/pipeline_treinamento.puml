@@ -1,7 +1,7 @@
 @startuml pipeline_treinamento
 !pragma useIntermediatePackages false
 
-' Pipeline implementado em src/app_ia/app_model_training.py
+' Pipeline implementado em src/app_ia/pipeline/
 
 title Pipeline de treinamento por rodadas - app_ia
 
@@ -28,7 +28,7 @@ start
 partition "Inicializacao" {
   :Receber argumentos da CLI;
   note right
-    python -m src.app_ia.app_model_training
+    python -m src.app_ia.pipeline
 
     Entradas configuraveis:
     - --source-dir

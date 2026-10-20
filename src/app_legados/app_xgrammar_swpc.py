@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import sys
 from pathlib import Path
 
 import xgrammar as xgr
@@ -9,7 +10,12 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DEFAULT_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc.bnf"
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from src.asset_directories import ASSETS_DIR_NAME, GRAMMAR_DIR_NAME
+
+DEFAULT_GRAMMAR_PATH = BASE_DIR / ASSETS_DIR_NAME / GRAMMAR_DIR_NAME / "swpc.bnf"
 DEFAULT_MODEL = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
 
 

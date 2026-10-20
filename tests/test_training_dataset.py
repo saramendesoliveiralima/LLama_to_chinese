@@ -1,4 +1,4 @@
-"""Testes unitários para o pipeline de geração de dataset de treinamento (app_training_dataset.py)."""
+"""Testes unitários para geração de datasets e CLI legada."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from src.app_ia.app_training_dataset import (
+from src.app_ia.dataset_builder import (
     BASE_DIR,
     DEFAULT_DB_PATH,
     analyze_text_tokens,
@@ -23,11 +23,25 @@ from src.app_ia.app_training_dataset import (
     to_relative_path,
 )
 from src.app_ia.services import DatasetService
+from src.app_legados.app_training_dataset import parse_args as parse_dataset_args
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 
 class TrainingDatasetUnitTest(unittest.TestCase):
+    def test_dataset_cli_parses_parquet_options(self) -> None:
+        args = parse_dataset_args(
+            ["--source-parquet", "assets/dataset/corpus.parquet", "--max-files", "5"]
+        )
+
+        self.assertEqual(args.source_parquet, Path("assets/dataset/corpus.parquet"))
+        self.assertEqual(args.max_files, 5)
+
+    def test_legacy_dataset_cli_parser(self) -> None:
+        args = parse_dataset_args(["--max-files", "3"])
+
+        self.assertEqual(args.max_files, 3)
+
     def test_default_database_path_is_assets_data(self) -> None:
         self.assertEqual(DEFAULT_DB_PATH, BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite")
 

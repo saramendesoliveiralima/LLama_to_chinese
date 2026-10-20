@@ -37,7 +37,7 @@ O argumento `--base-model` da aplicação altera `base_model`, e `--epochs`
 altera `epochs`:
 
 ```bash
-python3 -m src.app_ia.app_model_training \
+python3 -m src.app_ia.pipeline \
 	--rounds dt1 \
 	--train-model \
 	--base-model meta-llama/Meta-Llama-3-8B \

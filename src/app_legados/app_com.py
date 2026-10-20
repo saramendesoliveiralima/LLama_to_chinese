@@ -1,3 +1,6 @@
+import sys
+from pathlib import Path
+
 import torch
 import xgrammar as xgr
 
@@ -6,6 +9,12 @@ from transformers import (
     AutoModelForCausalLM,
     AutoConfig
 )
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from src.asset_directories import ASSETS_DIR_NAME, GRAMMAR_DIR_NAME
 
 # model_name = "meta-llama/Llama-3.2-1B-Instruct"
 model_name = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
@@ -19,7 +28,7 @@ model = AutoModelForCausalLM.from_pretrained(
 
 config = AutoConfig.from_pretrained(model_name)
 
-with open("../../assets/grammar/grammar.ebnf", encoding="utf-8") as f:
+with open(BASE_DIR / ASSETS_DIR_NAME / GRAMMAR_DIR_NAME / "grammar.ebnf", encoding="utf-8") as f:
     grammar = f.read()
 
 tokenizer_info = xgr.TokenizerInfo.from_huggingface(

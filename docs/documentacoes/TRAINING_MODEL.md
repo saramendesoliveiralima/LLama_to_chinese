@@ -141,7 +141,7 @@ A decisão da base reutilizada é resolvida automaticamente no código por `reso
 
 ### 4) Geração do dataset de treinamento
 
-Os arquivos extraídos são processados usando a lógica já existente em `src/app_ia/app_training_dataset.py`.
+Os arquivos extraídos são processados usando a lógica compartilhada em `src/app_ia/dataset_builder.py`; a CLI independente para gerar datasets está em `src/app_legados/app_training_dataset.py`.
 
 Cada rodada gera:
 
@@ -193,25 +193,26 @@ execução de uma única rodada e não faz a descoberta automática da pasta.
 
 A execução principal está em:
 
-- `src/app_ia/app_model_training.py`
-- `src/app_model_training.py`
+- `src/app_ia/training_pipeline.py` (API de treinamento)
+- `src/app_ia/pipeline/` (implementação e interface de linha de comando)
+- `src/app_ia/pipeline/` (interface de linha de comando)
 
 ### Executar uma rodada específica
 
 ```bash
-python3 src/app_model_training.py --rounds dt1
+python3 -m src.app_ia.pipeline --rounds dt1
 ```
 
 ### Executar todas as rodadas em sequência incremental
 
 ```bash
-python3 src/app_model_training.py
+python3 -m src.app_ia.pipeline
 ```
 
 ### Executar somente determinadas rodadas
 
 ```bash
-python3 src/app_model_training.py --rounds dt1 dt4 dt8
+python3 -m src.app_ia.pipeline --rounds dt1 dt4 dt8
 ```
 
 ## Como usar o modelo treinado no Ollama
@@ -253,11 +254,12 @@ frases em cada snapshot e na release:
 python3 -m src.app_simulation.simulation
 ```
 
-Os resultados ficam em `outputs/simulation/<timestamp>/`. A execução produz um
-arquivo JSON por modelo, `manifest.json` com as métricas, `summary.txt` com a
-tabela da execução e `comparison_summary.txt` com o resumo mais recente. A
-tabela informa arquivos analisados, resultados acima e abaixo do limiar, média
-de pontuação e o melhor modelo.
+Os resultados completos ficam em `outputs/simulations/<data_hora>.json`, por
+exemplo `outputs/simulations/2026_10_19_08_30_45.json`. O arquivo reúne as
+respostas e métricas de todas as frases e modelos. Os relatórios separados por
+modelo, `manifest.json` e `summary.txt` também ficam em
+`outputs/simulations/<timestamp>/`, e `comparison_summary.txt` contém o resumo
+mais recente.
 
 ### 3) Exemplo de uso
 
@@ -276,13 +278,13 @@ Além dos arquivos ZIP contendo `.txt`, o pipeline suporta nativamente a leitura
 Você pode gerar os arquivos de dataset JSONL e fine-tuning diretamente de um arquivo Parquet usando o script auxiliar:
 
 ```bash
-./run/app_parquet_dataset.sh assets/dataset/corpus_20.parquet --max-files 1000
+./run/legacy/app_parquet_dataset.sh assets/dataset/corpus_20.parquet --max-files 1000
 ```
 
 Ou diretamente via Python:
 
 ```bash
-python3 -m src.app_ia.app_training_dataset \
+python3 -m src.app_legados.app_training_dataset \
   --source-parquet assets/dataset/corpus_20.parquet \
   --max-files 1000
 ```
@@ -292,7 +294,7 @@ python3 -m src.app_ia.app_training_dataset \
 Para rodar as rodadas de reforço (`dt1`, `dt2`, etc.) consumindo diretamente do Parquet:
 
 ```bash
-python3 -m src.app_ia.app_model_training \
+python3 -m src.app_ia.pipeline \
   --source-parquet assets/dataset/corpus_20.parquet \
   --rounds dt1 dt2
 ```
@@ -330,4 +332,3 @@ Durante a execução, o pipeline imprime logs com o passo atual, a base do model
 ```
 
 Esses logs servem para acompanhar o progresso do treinamento de maneira clara e facilmente auditável.
-

@@ -9,6 +9,9 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from src.asset_directories import ASSETS_DIR_NAME, DATA_DIR_NAME
+from src.output_directories import OUTPUTS_DIR_NAME, TOKENIZED_DIR_NAME
+
 CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
 CHINESE_RUN_RE = re.compile(r"[\u4e00-\u9fff]+")
 
@@ -239,25 +242,25 @@ def main() -> None:
     parser.add_argument(
         "--db",
         type=Path,
-        default=Path(__file__).resolve().parents[2] / "assets" / "data" / "swpc_bnf_db.sqlite",
+        default=Path(__file__).resolve().parents[2] / ASSETS_DIR_NAME / DATA_DIR_NAME / "swpc_bnf_db.sqlite",
     )
     parser.add_argument("--level", choices=("character", "word", "both"), default="both")
     parser.add_argument(
         "--token_example",
         action="store_true",
-        help="Processa e salva pelo menos 10 palavras do banco em outputs/tokenized.",
+        help=f"Processa e salva pelo menos 10 palavras do banco em {OUTPUTS_DIR_NAME}/{TOKENIZED_DIR_NAME}.",
     )
     parser.add_argument(
         "--tokenized-output",
         type=Path,
-        default=Path(__file__).resolve().parents[2] / "outputs" / "tokenized",
+        default=Path(__file__).resolve().parents[2] / OUTPUTS_DIR_NAME / TOKENIZED_DIR_NAME,
         help="Pasta onde os exemplos tokenizados serao salvos.",
     )
     parser.add_argument("--pretty", action="store_true", help="Formata cada JSON com indentacao.")
     args = parser.parse_args()
 
     if args.token_example:
-        from src.app_ia.export_tokenized_examples import export_examples
+        from src.app_ia.tokenized_example_exporter import export_examples
 
         result = export_examples(args.db, args.tokenized_output, count=10)
         print(f"Exemplos tokenizados salvos: {result['count']}")

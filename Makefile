@@ -5,12 +5,14 @@ VENV_DIR = .venv
 
 # Atalho para o binário Python dentro do venv
 PYTHON = $(VENV_DIR)/bin/python
+VERSION = $(shell sed -n 's/^__version__ = "\([^"]*\)"/\1/p' src/version.py)
+PACKAGE_FILE = packages/IA_LLAMA_$(VERSION).zip
 
 # Mantém bytecode fora do workspace.
 PYTHONPYCACHEPREFIX ?= $(HOME)/.cache/ia-python
 PYTHON_ENV = PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=$(PYTHONPYCACHEPREFIX)
 
-.PHONY: install activate permissoes test test-cov test-cov-html simulation simulation-small simulation-summary package clean
+.PHONY: install activate permissoes test test-cov test-cov-html simulation simulation-small simulation-summary package clean pycache
 
 # Criação do ambiente virtual
 $(VENV_DIR)/bin/activate: 
@@ -28,10 +30,10 @@ activate:
 
 permissoes:
 	chmod u+x ./run/app_tokenizer.sh
-	chmod u+x ./run/app_sem.sh
-	chmod u+x ./run/app_com.sh
-	chmod u+x ./run/app_com_swpc.sh
-	chmod u+x ./run/app_xgrammar_swpc.sh
+	chmod u+x ./run/legacy/app_sem.sh
+	chmod u+x ./run/legacy/app_com.sh
+	chmod u+x ./run/legacy/app_com_swpc.sh
+	chmod u+x ./run/legacy/app_xgrammar_swpc.sh
 
 # Validação da gramática SWPC e de seu gerador
 test: $(VENV_DIR)/bin/activate
@@ -57,18 +59,24 @@ simulation-small: $(VENV_DIR)/bin/activate
 
 # Exibe o resumo da última simulação salva.
 simulation-summary:
-	@test -f outputs/simulation/comparison_summary.txt || (echo "Nenhum resumo de simulação encontrado." && exit 1)
-	@cat outputs/simulation/comparison_summary.txt
+	@test -f outputs/simulations/comparison_summary.txt || (echo "Nenhum resumo de simulação encontrado." && exit 1)
+	@cat outputs/simulations/comparison_summary.txt
 
 # Compacta o projeto sem dados de entrada, saídas geradas ou ambiente virtual.
 package:
 	@command -v zip >/dev/null 2>&1 || (echo "Comando 'zip' não encontrado." && exit 1)
-	rm -f ia.zip
-	zip -r ia.zip . \
-		-x "assets/*" "outputs/*" ".venv/*" "ia.zip" \
+	@test -n "$(VERSION)" || (echo "Não foi possível determinar a versão em src/version.py." && exit 1)
+	mkdir -p packages
+	rm -f "$(PACKAGE_FILE)"
+	zip -r "$(PACKAGE_FILE)" . \
+		-x "assets/*" "outputs/*" ".venv/*" ".git/*" ".pytest_cache/*" "packages/*" \
 		-x "**/__pycache__/*" "*.pyc"
-	@echo "Pacote criado: ia.zip"
+	@echo "Pacote criado: $(PACKAGE_FILE)"
 
 # Limpeza do ambiente virtual
 clean:
 	rm -rf $(VENV_DIR)
+
+# Remove caches do Python e do pytest no projeto e em suas subpastas.
+pycache:
+	find . -type d \( -name '__pycache__' -o -name '.pytest_cache' \) -prune -exec rm -rf -- {} +

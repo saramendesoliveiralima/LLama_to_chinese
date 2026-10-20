@@ -1,3 +1,5 @@
+Versão 0.9.1 (2026-10-20): centraliza os diretórios de assets e outputs, reorganiza o pipeline e as aplicações legadas, e salva os resultados completos das simulações em JSON com data e hora.
+
 Versão 0.9.0 (2026-10-18): adiciona treinamento incremental com arquivos Parquet, releases numeradas e publicação do modelo FINAL. Introduz um catálogo de modelos para a simulação e padroniza o banco SWPC em assets/data.
 
 Versão 0.8.0 (2026-10-17): adiciona leitura de Parquet em fluxo, geração de datasets e integração dessas fontes ao pipeline de treinamento. Inclui suporte ao fine-tuning com datasets Parquet e testes dedicados.

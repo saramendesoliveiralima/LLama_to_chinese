@@ -15,4 +15,4 @@ source "$VENV_DIR/bin/activate"
 cd "$PROJECT_ROOT"
 export PYTHONPYCACHEPREFIX="${PYTHONPYCACHEPREFIX:-$HOME/.cache/ia-python}"
 
-exec python src/app_ia/organizar_pasta_de_treinamento.py "$@"
+exec python src/app_organizer/organizar_pasta_de_treinamento.py "$@"

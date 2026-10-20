@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from src.app_ia import organizar_pasta_de_treinamento
+from src.app_organizer import organizar_pasta_de_treinamento
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -24,7 +24,7 @@ def create_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = create_parser().parse_args(argv)
 
-    if args.command == "organizar-pasta":
+    if args.command in {"organize", "organizar-pasta"}:
         organizer_args = []
         if args.source is not None:
             organizer_args.extend(["--source", args.source])

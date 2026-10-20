@@ -5,6 +5,7 @@ import json
 import math
 import re
 import sqlite3
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,10 +17,21 @@ except Exception:  # pragma: no cover - depende do ambiente
     xgr = None
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-DEFAULT_TRAINING_DIR = BASE_DIR / "assets" / "training"
-DEFAULT_DB_PATH = BASE_DIR / "assets" / "data" / "swpc_bnf_db.sqlite"
-DEFAULT_GRAMMAR_PATH = BASE_DIR / "assets" / "grammar" / "swpc.bnf"
-DEFAULT_OUTPUT_PATH = BASE_DIR / "outputs" / "swpc_rl_parser_output.json"
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from src.asset_directories import (
+    ASSETS_DIR_NAME,
+    DATA_DIR_NAME,
+    GRAMMAR_DIR_NAME,
+    TRAINING_DIR_NAME,
+)
+from src.output_directories import OUTPUTS_DIR_NAME
+
+DEFAULT_TRAINING_DIR = BASE_DIR / ASSETS_DIR_NAME / TRAINING_DIR_NAME
+DEFAULT_DB_PATH = BASE_DIR / ASSETS_DIR_NAME / DATA_DIR_NAME / "swpc_bnf_db.sqlite"
+DEFAULT_GRAMMAR_PATH = BASE_DIR / ASSETS_DIR_NAME / GRAMMAR_DIR_NAME / "swpc.bnf"
+DEFAULT_OUTPUT_PATH = BASE_DIR / OUTPUTS_DIR_NAME / "swpc_rl_parser_output.json"
 
 CHINESE_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 CHINESE_WORD_RE = re.compile(r"[\u4e00-\u9fff]+")
