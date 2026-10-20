@@ -11,8 +11,7 @@ if [ ! -d "$VENV_DIR" ]; then
   exit 1
 fi
 
-source "$VENV_DIR/bin/activate"
 cd "$PROJECT_ROOT"
 export PYTHONPYCACHEPREFIX="${PYTHONPYCACHEPREFIX:-$HOME/.cache/ia-python}"
 
-exec python -m src.app_ia.tokenizer "$@"
+exec "$VENV_DIR/bin/python" -m src.app_ia.tokenizer "$@"

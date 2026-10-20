@@ -1,0 +1,121 @@
+@startuml
+left to right direction
+
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+title Roadmap de Evolução do Projeto
+
+package "Agosto 2026" #D6EAF8 {
+  rectangle "v0.0.0\n27 Ago" as V000
+  rectangle "v0.1.0\n29 Ago" as V010
+}
+
+package "Setembro 2026" #D5F5E3 {
+  rectangle "v0.2.0\n09 Set" as V020
+  rectangle "v0.2.1\n10 Set" as V021
+  rectangle "v0.3.0\n14 Set" as V030
+  rectangle "v0.4.0\n19 Set" as V040
+  rectangle "v0.5.0\n21 Set" as V050
+  rectangle "v0.6.0\n25 Set" as V060
+}
+
+package "Outubro 2026" #FDEBD0 {
+  rectangle "v0.7.0\n09 Out" as V070
+  rectangle "v0.8.0\n17 Out" as V080
+  rectangle "v0.9.0\n18 Out" as V090
+  rectangle "v0.9.1\n20 Out" as V091
+}
+
+V000 --> V010
+V010 --> V020
+V020 --> V021
+V021 --> V030
+V030 --> V040
+V040 --> V050
+V050 --> V060
+V060 --> V070
+V070 --> V080
+V080 --> V090
+V090 --> V091
+
+note bottom of V000 #D6EAF8
+Registra as primeiras ideias e protótipos
+das aplicações app_sem e app_com.
+end note
+
+note bottom of V010 #D6EAF8
+Estabelece a estrutura inicial do projeto,
+configura o ambiente Python e introduz o
+parser baseado em XGrammar e o acesso
+ao banco SWPC.
+end note
+
+note bottom of V020 #D5F5E3
+Estabelece a configuração inicial do Makefile,
+scripts de execução e documentação teórica
+sobre XGrammar e Ollama local.
+end note
+
+note bottom of V021 #D5F5E3
+Melhora a resolução do banco SQLite e o
+tratamento de respostas estruturadas, além de
+refinar prompts e ampliar o limite de tokens
+do Ollama.
+end note
+
+note bottom of V030 #D5F5E3
+Cria a geração de datasets JSONL com análise
+SWPC, resumos estatísticos e conversão para
+o formato de fine-tuning.
+end note
+
+note bottom of V040 #D5F5E3
+Adiciona testes para geração de datasets e um
+organizador que separa os textos em lotes ZIP
+para as rodadas de treinamento.
+end note
+
+note bottom of V050 #D5F5E3
+Organiza o treinamento em etapas e passa a
+gerar snapshots intermediários e uma release
+final, preservando a origem dos dados.
+end note
+
+note bottom of V060 #D5F5E3
+Amplia os testes do projeto e permite informar
+o caractere Hanzi diretamente ao script de
+geração com XGrammar.
+end note
+
+note bottom of V070 #FDEBD0
+Introduz a simulação comparativa de modelos
+Ollama com frases chinesas, pontuação por
+cobertura de caracteres e relatórios de
+resultados.
+end note
+
+note bottom of V080 #FDEBD0
+Adiciona leitura de Parquet em fluxo, geração
+de datasets e integração dessas fontes ao
+pipeline de treinamento. Inclui suporte ao
+fine-tuning com datasets Parquet e testes
+dedicados.
+end note
+
+note bottom of V090 #FDEBD0
+Adiciona treinamento incremental com arquivos
+Parquet, releases numeradas e publicação do
+modelo FINAL. Introduz um catálogo de modelos
+para a simulação e padroniza o banco SWPC
+em assets/data.
+end note
+
+note bottom of V091 #FDEBD0
+Centraliza os diretórios de assets e outputs,
+reorganiza o pipeline e as aplicações legadas,
+e salva os resultados completos das simulações
+em JSON com data e hora.
+end note
+
+@enduml

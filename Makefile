@@ -29,11 +29,7 @@ activate:
 	@echo "source $(VENV_DIR)/bin/activate"
 
 permissoes:
-	chmod u+x ./run/app_tokenizer.sh
-	chmod u+x ./run/legacy/app_sem.sh
-	chmod u+x ./run/legacy/app_com.sh
-	chmod u+x ./run/legacy/app_com_swpc.sh
-	chmod u+x ./run/legacy/app_xgrammar_swpc.sh
+	chmod u+x ./run/*.sh ./run/legacy/*.sh
 
 # Validação da gramática SWPC e de seu gerador
 test: $(VENV_DIR)/bin/activate

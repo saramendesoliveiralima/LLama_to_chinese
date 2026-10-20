@@ -24,6 +24,8 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Configuração do pytest ampliada com descoberta de testes em `tests/`
 - Organização dos pacotes e referências atualizada para separar o organizador em `src/app_organizer/` e as aplicações legadas em `src/app_legados/`
 - Scripts shell das aplicações legadas movidos para `run/legacy/`, com caminhos de execução ajustados para o novo local
+- README ampliado com instruções de execução pelo módulo Python e pelos scripts de `run/`, além dos caminhos e formatos dos dados exigidos pelo pipeline
+- Scripts principais de `run/` configurados para chamar diretamente o Python do ambiente virtual; `make permissoes` agora cobre também os scripts em `run/legacy/`
 - Documentação, scripts de execução e testes atualizados para os novos módulos e diretórios
 
 ### Removido

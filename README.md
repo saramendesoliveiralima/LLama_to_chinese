@@ -1,98 +1,49 @@
 # LLama_to_chinese — Configuração e Execução Local
 
-Este repositório contém código e experimentos para integrar o modelo Llama 3 com **regras estruturais de caracteres chineses (SWPC - Spatial/Structural Writing of Chinese Characters)**. O objetivo é permitir que modelos de linguagem analisem, decomponham e gerem a estrutura composicional de caracteres chineses respeitando regras gramaticais formais (EBNF/BNF).
-
-O projeto suporta dois fluxos principais de execução:
-
-1. **Fluxo Ollama com Validação Formal (`src/app_legados/app_com_swpc.py`)**: Experimento legado que roda via API REST do Ollama.
-2. **Fluxo Hugging Face + XGrammar (`src/app_legados/app_xgrammar_swpc.py`)**: Experimento legado de decodificação restrita por gramática.
+Este repositório reúne ferramentas para analisar e gerar textos e caracteres
+chineses com informações SWPC (Spatial/Structural Writing of Chinese
+Characters) e gramáticas formais EBNF/BNF. Inclui um pipeline de preparação de
+datasets e publicação de snapshots/releases, uma aplicação de simulação
+comparativa via Ollama e experimentos legados com Ollama e XGrammar.
 
 ---
 
 ## Sumário
 
-- [LLama\_to\_chinese — Configuração e Execução Local](#llama_to_chinese--configuração-e-execução-local)
-  - [Sumário](#sumário)
-  - [Pré-requisitos Gerais](#pré-requisitos-gerais)
-  - [Instalação e Configuração do Ollama (Obrigatório para `app_com_swpc.py`)](#instalação-e-configuração-do-ollama-obrigatório-para-app_com_swpcpy)
-    - [1. Instalação por Sistema Operacional](#1-instalação-por-sistema-operacional)
-    - [2. Iniciar o Servidor Ollama](#2-iniciar-o-servidor-ollama)
-    - [3. Baixar o Modelo do Experimento](#3-baixar-o-modelo-do-experimento)
-  - [Guia de Primeira Execução por Sistema Operacional](#guia-de-primeira-execução-por-sistema-operacional)
-    - [🐧 Linux](#-linux)
-    - [🍎 macOS](#-macos)
-    - [🪟 Windows (PowerShell / Prompt)](#-windows-powershell--prompt)
-  - [Dados (SQLite) e Gramática](#dados-sqlite-e-gramática)
-- [copiar ou mover os .sqlite para assets/data/](#copiar-ou-mover-os-sqlite-para-assetsdata)
-  - [Pipeline de treinamento](#pipeline-de-treinamento)
-  - [Como executar os exemplos](#como-executar-os-exemplos)
-  - [Como Executar os Experimentos](#como-executar-os-experimentos)
-    - [Experimento Principal via Ollama (`app_com_swpc.py`)](#experimento-principal-via-ollama-app_com_swpcpy)
-      - [Ajustes para máquinas modestas (Timeout e Limite de Tokens)](#ajustes-para-máquinas-modestas-timeout-e-limite-de-tokens)
-      - [Saída e Resultados](#saída-e-resultados)
-    - [Experimento com Decodificação Restrita via XGrammar (`app_xgrammar_swpc.py`)](#experimento-com-decodificação-restrita-via-xgrammar-app_xgrammar_swpcpy)
-    - [Scripts Auxiliares](#scripts-auxiliares)
-  - [Erros comuns e como resolver](#erros-comuns-e-como-resolver)
-  - [Créditos e autoria](#créditos-e-autoria)
-  - [Recomendação para reprodução](#recomendação-para-reprodução)
-  - [Variáveis de Ambiente Úteis](#variáveis-de-ambiente-úteis)
-  - [Resolução de Problemas Comuns (Troubleshooting)](#resolução-de-problemas-comuns-troubleshooting)
+- [Início rápido](#início-rápido)
+- [Pré-requisitos gerais](#pré-requisitos-gerais)
+- [Instalação do ambiente](#guia-de-primeira-execução-por-sistema-operacional)
+- [Pipeline de treinamento](#pipeline-de-treinamento)
+- [Simulação comparativa](#simulação-comparativa)
+- [Experimentos legados](#como-executar-os-experimentos)
+- [Testes automatizados](#testes-automatizados)
+- [Variáveis de ambiente](#variáveis-de-ambiente-úteis)
+- [Solução de problemas](#resolução-de-problemas-comuns-troubleshooting)
+- [Créditos e autoria](#créditos-e-autoria)
 
-  ## Treinamento real
+## Início rápido
 
-  O pipeline separa preparação de dados e treinamento de pesos. Por padrão, ele
-  gera os datasets e snapshots sem baixar modelos nem consumir GPU. Para executar
-  fine-tuning causal com Transformers em uma rodada pequena:
+Depois de instalar as dependências e preparar os dados descritos em
+[Pipeline de treinamento](#pipeline-de-treinamento), execute a partir da raiz
+do repositório:
 
-  ```bash
-  python -m src.app_ia.pipeline \
-    --source-dir assets/data_training \
-    --db-path assets/data/swpc_bnf_db.sqlite \
-    --training-model-dir training_model \
-    --rounds dt1 \
-    --train-model \
-    --base-model meta-llama/Meta-Llama-3-8B \
-    --epochs 1
-  ```
+```bash
+# Validar primeiro apenas a rodada dt1
+python -m src.app_ia.pipeline --rounds dt1
+# Ou use o script que seleciona automaticamente o .venv do projeto
+./run/training_pipeline.sh --rounds dt1
 
-  O checkpoint Hugging Face e `training_manifest.json` ficam dentro do snapshot.
-  Os nomes de todos os snapshots, releases e de `FINAL` publicados na execução
-  são registrados, um por linha, em `outputs/training_model/ia_llama_models.txt`;
-  o app de simulação usa esse catálogo para selecionar os modelos.
-  As classes `FineTuningConfig` e `FineTuningEngine`, em
-  `src/app_ia/training/engine.py`, mantem a configuracao e a execucao separadas
-  do processamento de dataset. O treinamento exige memoria suficiente para o
-  modelo escolhido; comece com `dt1` antes de processar todas as rodadas.
+# Executar todas as rodadas ZIP e processar os Parquets encontrados
+# em assets/parquet/
+python -m src.app_ia.pipeline
+# Alternativa equivalente por script
+./run/training_pipeline.sh
+```
 
-  Cada registro tambem passa por `ChineseTokenizer`, em
-  `src/app_ia/tokenizer.py`. Ele segmenta palavras chinesas usando as entradas
-  SWC cadastradas, usa cada caractere como fallback e decodifica seus componentes
-  SWPC. O resultado fica no campo `decoded` do JSONL e tambem na resposta
-  supervisionada usada no fine-tuning.
-
-  ## Simulação comparativa
-
-  Depois de publicar os modelos, execute as mesmas 100 frases em cada snapshot e
-  na release final usando:
-
-  ```bash
-  python -m src.app_simulation.simulation
-  ```
-
-  O resultado completo, com todas as métricas coletadas, é salvo em
-  `outputs/simulations/<data_hora>.json`, por exemplo
-  `outputs/simulations/2026_10_19_08_30_45.json`. Relatórios por modelo também
-  ficam em uma subpasta da mesma localização. O arquivo de frases padrão fica
-  em `src/app_simulation/phrases.json`. É possível informar outro diretório de
-  modelos ou limitar a quantidade com `--training-model-dir` e `--count`.
-
-  A documentação detalhada está em [APP_SIMULATION.md](APP_SIMULATION.md).
-    - [1. `ConnectionRefusedError: [Errno 61] Connection refused` ou `Ollama indisponível`](#1-connectionrefusederror-errno-61-connection-refused-ou-ollama-indisponível)
-    - [2. `RuntimeError: Modelo 'llama3:8b' não está instalado no Ollama`](#2-runtimeerror-modelo-llama38b-não-está-instalado-no-ollama)
-    - [3. Windows PowerShell: `A execução de scripts foi desabilitada neste sistema`](#3-windows-powershell-a-execução-de-scripts-foi-desabilitada-neste-sistema)
-    - [4. `ModuleNotFoundError: No module named 'transformers'` ou `'xgrammar'`](#4-modulenotfounderror-no-module-named-transformers-ou-xgrammar)
-    - [5. Respostas muito lentas ou erro de Timeout no Ollama](#5-respostas-muito-lentas-ou-erro-de-timeout-no-ollama)
-    - [6. Erros de limite de download do Hugging Face (para scripts com Transformers)](#6-erros-de-limite-de-download-do-hugging-face-para-scripts-com-transformers)
+Por padrão, o pipeline **prepara os datasets e publica snapshots/Modelfiles**;
+isso não executa fine-tuning dos pesos. Para treinamento real com Transformers,
+adicione `--train-model` e informe um modelo Hugging Face autorizado. Veja os
+detalhes e os requisitos abaixo antes de iniciar.
 
 ---
 
@@ -100,13 +51,13 @@ O projeto suporta dois fluxos principais de execução:
 
 - **Git** instalado no sistema.
 - **Python 3.10 ou superior** (testado em 3.10, 3.11, 3.12 e 3.13). Recomenda-se usar uma versão estável instalada no PATH.
-- **Ollama** (necessário apenas para os experimentos em `src/app_legados/`).
+- **Ollama** (necessário para a simulação comparativa e alguns experimentos legados; não é necessário para a preparação padrão dos datasets).
 - **(Opcional) Aceleração por GPU / Hardware**:
   - **Linux / Windows**: Placa de vídeo NVIDIA com suporte a CUDA para inferência rápida.
   - **macOS**: Apple Silicon (M1/M2/M3/M4) com suporte nativo a Metal/MPS.
   - **CPU**: Funciona perfeitamente em modo CPU (pode levar mais tempo por inferência dependendo da máquina).
 
-  ## Empacotamento do projeto
+## Empacotamento do projeto
 
   Para criar o arquivo [`ia.zip`](ia.zip) na raiz do projeto, sem incluir as
   pastas `assets/`, `outputs/` e `.venv/`, execute:
@@ -120,9 +71,11 @@ O projeto suporta dois fluxos principais de execução:
 
 ---
 
-## Instalação e Configuração do Ollama (Obrigatório para `app_com_swpc.py`)
+## Instalação e Configuração do Ollama
 
-O script legado `src/app_legados/app_com_swpc.py` depende de uma instância local do **Ollama** rodando na porta padrão `11434`.
+A simulação comparativa e o script legado
+`src/app_legados/app_com_swpc.py` dependem de uma instância local do **Ollama**
+rodando na porta padrão `11434`.
 
 ### 1. Instalação por Sistema Operacional
 
@@ -217,7 +170,7 @@ Escolha a seção correspondente ao seu sistema operacional para clonar o reposi
    ```bash
    make permissoes
    # ou
-   chmod +x ./run/*.sh
+   chmod +x ./run/*.sh ./run/legacy/*.sh
    ```
 
 ---
@@ -252,7 +205,7 @@ Escolha a seção correspondente ao seu sistema operacional para clonar o reposi
 
 5. **(Opcional) Dar permissão aos scripts de execução**:
    ```bash
-   chmod +x ./run/*.sh
+   chmod +x ./run/*.sh ./run/legacy/*.sh
    ```
 
 ---
@@ -296,19 +249,168 @@ Escolha a seção correspondente ao seu sistema operacional para clonar o reposi
 
 ---
 
-## Dados (SQLite) e Gramática
-
-Por proteção de direitos autorais e distribuição, os arquivos SQLite usados pelo projeto NÃO são incluídos no repositório. Se o fluxo do projeto requer arquivos em `assets/data/*.sqlite`, obtenha-os junto às fontes autorizadas ou ao responsável pelo projeto e coloque-os localmente em `assets/data/`.
-
-Para facilitar a reprodução, crie a pasta caso ela não exista e coloque os arquivos necessários:
-
-mkdir -p assets/data
-
-# copiar ou mover os .sqlite para assets/data/
-
 ## Pipeline de treinamento
 
-O projeto também inclui um pipeline de treinamento em etapas para processar lotes de arquivos em ZIP e, depois, todos os Parquets de `assets/parquet`. O fluxo publica snapshots intermediários, `RELEASE_1`, releases incrementais para cada Parquet e o modelo acumulado `FINAL` para uso em Ollama.
+O pipeline está implementado em `src/app_ia/pipeline/` e é iniciado com
+`python -m src.app_ia.pipeline`. Ele recebe textos em lotes ZIP e, em seguida,
+processa cada arquivo Parquet encontrado na pasta configurada. Para gerar os
+datasets, a aplicação também precisa do banco SWPC em SQLite.
+
+### 1. Instalar dependências
+
+Na raiz do repositório, crie/ative o ambiente e instale os pacotes:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements.txt
+```
+
+No Windows, ative o ambiente com `.\.venv\Scripts\Activate.ps1`.
+`pyarrow` é necessário para ler Parquet. O modo de preparação dos datasets não
+carrega modelos Transformers nem exige GPU. O fine-tuning real precisa também
+das dependências de treinamento já listadas em `requirements.txt`, memória
+suficiente e acesso ao modelo Hugging Face escolhido.
+
+### 2. Preparar os arquivos de entrada
+
+Os arquivos de entrada não são todos distribuídos no repositório. Coloque-os
+nestes caminhos relativos à raiz:
+
+```text
+assets/
+├── data/
+│   └── swpc_bnf_db.sqlite
+├── data_training/
+│   ├── dt1.zip
+│   ├── dt2.zip
+│   ├── dt4.zip
+│   ├── dt8.zip
+│   ├── dt16.zip
+│   └── dt32.zip
+└── parquet/                 # opcional
+    ├── corpus_01.parquet
+    └── corpus_02.parquet
+```
+
+**Banco SWPC:** o arquivo padrão é
+`assets/data/swpc_bnf_db.sqlite`. Ele deve ser obtido de uma fonte autorizada;
+não é distribuído pelo projeto. O processamento precisa das tabelas
+`hanzi`, `hanzi_swpc` e `swpc_code`. Para a análise completa de palavras e
+estruturas, o banco também deve conter `swwc_words`,
+`swwc_word_components` e `bnf_structures`.
+
+**Lotes ZIP:** cada arquivo deve se chamar exatamente como uma rodada
+(`dt1.zip`, `dt2.zip`, etc.) e conter arquivos de texto `.txt` codificados em
+UTF-8. Os `.txt` podem estar em subpastas dentro do ZIP, mas seus nomes-base
+devem ser únicos porque são extraídos para uma pasta plana. O pipeline processa,
+no máximo, a quantidade da rodada: `dt1` até 1.000 arquivos; `dt2` até 2.000;
+`dt4` até 4.000; `dt8` até 8.000; `dt16` até 16.000; e `dt32` até 32.000.
+Se usar `--rounds` para selecionar rodadas específicas, cada ZIP selecionado
+precisa existir.
+
+**Parquet (opcional):** use arquivos `.parquet` que contenham uma coluna de
+texto. O nome preferido é `text`; também são reconhecidos `content`, `body`,
+`sentence`, `prompt` e `corpus`. A coluna deve conter textos, idealmente como
+strings UTF-8. Para outro nome, informe `--parquet-text-column NOME`. A busca
+automática em `assets/parquet/` considera apenas arquivos `.parquet` diretamente
+nessa pasta, em ordem alfabética. Cada arquivo encontrado vira uma etapa
+incremental depois dos ZIPs e gera um snapshot e uma release.
+
+Um Parquet pode ser processado explicitamente com `--source-parquet`. Nesse
+modo, o pipeline não faz a descoberta automática da pasta de Parquet:
+
+```bash
+python -m src.app_ia.pipeline \
+  --source-parquet assets/parquet/corpus_01.parquet \
+  --rounds dt1
+```
+
+Com o script auxiliar, use os mesmos argumentos:
+
+```bash
+./run/training_pipeline.sh \
+  --source-parquet assets/parquet/corpus_01.parquet \
+  --rounds dt1
+```
+
+Também é possível passar uma pasta como `--source-parquet`; os Parquets dentro
+dela serão lidos em ordem. Mesmo nesse modo, selecione as rodadas ZIP que deseja
+executar com `--rounds` (por exemplo, `--rounds dt1`).
+
+### 3. Executar
+
+Para validar a configuração com uma rodada:
+
+```bash
+python -m src.app_ia.pipeline --rounds dt1
+# Alternativa usando o ambiente .venv do projeto
+./run/training_pipeline.sh --rounds dt1
+```
+
+Para executar todas as rodadas ZIP por padrão, na sequência `dt1`, `dt2`, `dt4`,
+`dt8`, `dt16` e `dt32`, e depois processar os Parquets de `assets/parquet/`:
+
+```bash
+python -m src.app_ia.pipeline
+# Alternativa equivalente por script
+./run/training_pipeline.sh
+```
+
+É possível selecionar rodadas:
+
+```bash
+python -m src.app_ia.pipeline --rounds dt1 dt2
+```
+
+Os scripts de `run/` localizam a raiz do projeto e usam o ambiente `.venv`
+criado na instalação. Passe neles os mesmos argumentos que passaria ao módulo
+Python. No Windows, use os comandos `python -m ...` com o ambiente virtual
+ativado; os scripts `.sh` são para Linux e macOS.
+
+O comando limpa **todo** o diretório `outputs/training_model/` ao começar
+pela rodada `dt1`. Faça backup dos resultados anteriores se quiser preservá-los.
+Os artefatos gerados incluem datasets `.jsonl`, resumos `.json`, snapshots,
+Modelfiles, releases, o modelo `FINAL` e o catálogo
+`outputs/training_model/ia_llama_models.txt`.
+
+### 4. Fine-tuning real (opcional)
+
+Sem `--train-model`, o pipeline gera/prepara os datasets e os artefatos de
+publicação, mas não ajusta os pesos do modelo. Para solicitar fine-tuning causal
+com Transformers, use por exemplo:
+
+```bash
+python -m src.app_ia.pipeline \
+  --rounds dt1 \
+  --train-model \
+  --base-model meta-llama/Meta-Llama-3-8B \
+  --epochs 1
+```
+
+Também é possível chamar essa configuração pelo wrapper:
+
+```bash
+./run/training_pipeline.sh \
+  --rounds dt1 \
+  --train-model \
+  --base-model meta-llama/Meta-Llama-3-8B \
+  --epochs 1
+```
+
+O modelo precisa estar disponível para download no Hugging Face e, se exigir
+autorização, a conta deve ter acesso aprovado e token configurado. O checkpoint
+e `training_manifest.json` são salvos dentro do snapshot da rodada. Esse modo
+consome recursos significativos de memória/GPU; comece com `dt1`.
+
+### Arquivos gerados pelo dataset
+
+Os datasets de análise são JSON Lines (`.jsonl`), em UTF-8, com um objeto JSON
+por linha. Cada registro contém `id`, `source_file`, `source_path`, `text`,
+`decoded`, `token_analysis` e `summary`. O pipeline também converte cada registro
+para JSONL de fine-tuning com uma lista `messages` contendo as mensagens
+`system`, `user` e `assistant`.
 
 Os nomes dos diretórios usados sob `assets/` e `outputs/` são centralizados em
 [`src/asset_directories.py`](src/asset_directories.py) e
@@ -318,16 +420,63 @@ O código do pipeline está organizado em `src/app_ia/pipeline/`: `config.py` re
 
 As funções de geração de datasets usadas pelo pipeline estão em `src/app_ia/dataset_builder.py`. A CLI independente fica em `src/app_legados/app_training_dataset.py`.
 
-O organizador dos arquivos de treinamento fica em `src/app_organizer/` e pode ser executado pelo script `./run/organizar_pasta_de_treinamento.sh` ou pelo comando `python -m src.app_ia organize`.
+O organizador dos arquivos de treinamento fica em `src/app_organizer/` e pode
+ser executado pelo script `./run/organizar_pasta_de_treinamento.sh` ou pelo
+comando `python -m src.app_ia organize`. Ele precisa de uma pasta de textos de
+origem e produz ZIPs por rodada; informe caminhos adequados ao seu ambiente.
 
-Documentação detalhada: [TRAINING_MODEL.md](TRAINING_MODEL.md)
+Documentação detalhada: [TRAINING_MODEL.md](docs/documentacoes/TRAINING_MODEL.md).
+
+## Simulação comparativa
+
+Depois de gerar o catálogo e os Modelfiles pelo pipeline, inicie o Ollama e
+baixe o modelo referenciado pelos Modelfiles:
+
+```bash
+ollama serve
+# Em outro terminal:
+ollama pull llama3:8b
+```
+
+Execute a simulação pelo módulo Python ou pelo script de conveniência:
+
+```bash
+python -m src.app_simulation.simulation --count 10
+# Alternativa por script em Linux/macOS:
+./run/app_simulation.sh --count 10
+```
+
+O argumento `--count 10` limita a execução a dez frases; sem ele, são usadas
+100. O resultado consolidado com respostas e métricas fica em
+`outputs/simulations/<AAAA_MM_DD_HH_MM_SS>.json`. Os relatórios detalhados por
+modelo ficam em uma subpasta. A CLI também aceita `--training-model-dir`,
+`--output-dir`, `--phrases`, `--timeout` e `--threshold`. Consulte
+[APP_SIMULATION.md](docs/documentacoes/APP_SIMULATION.md) para detalhes.
+
+## Scripts de execução
+
+Os scripts em `run/` são atalhos para as aplicações principais e aceitam os
+mesmos argumentos de suas CLIs:
+
+| Script | Aplicação |
+| --- | --- |
+| `./run/training_pipeline.sh` | Pipeline de treinamento |
+| `./run/app_simulation.sh` | Simulação comparativa |
+| `./run/organizar_pasta_de_treinamento.sh` | Organizador dos lotes |
+| `./run/app_tokenizer.sh` | Tokenizador SWC/SWPC |
+
+Os scripts localizam a raiz do projeto e usam o ambiente `.venv`; portanto,
+crie-o e instale as dependências antes de executar. No Windows, use os comandos
+`python -m ...` com o ambiente ativado, pois os scripts `.sh` são destinados a
+Linux/macOS. Experimentos e CLIs legados ficam em `run/legacy/`, por exemplo
+`./run/legacy/app_com_swpc.sh` e `./run/legacy/app_xgrammar_swpc.sh`.
 
 ## Como executar os exemplos
 
-Com o venv ativado, execute os scripts diretamente com Python. Exemplos:
-Por proteção de direitos autorais e distribuição de fontes de pesquisa, o banco SQLite SWPC completo não é incluído no controle de versão do repositório.
+O banco SQLite SWPC completo não é incluído no controle de versão. Obtenha-o
+de uma fonte autorizada e coloque-o em `assets/data/`:
 
-- **Banco SWPC padrão**: `assets/data/swpc_bnf_db.sqlite` (o nome pode ser substituído com `export SWPC_DB_FILENAME=seu_banco.sqlite`; o arquivo continua dentro de `assets/data/`).
+- **Banco SWPC padrão**: `assets/data/swpc_bnf_db.sqlite`. No pipeline, um banco em outro local pode ser informado com `--db-path CAMINHO`.
 - **Onde colocar**:
   ```bash
   mkdir -p assets/data
@@ -358,7 +507,7 @@ Este experimento executa 10 prompts de consulta de caracteres chineses, solicita
      ```
    - **Windows**:
      ```powershell
-     python src\app_ia\app_com_swpc.py
+     python src\app_legados\app_com_swpc.py
      ```
 
 #### Ajustes para máquinas modestas (Timeout e Limite de Tokens)
@@ -373,7 +522,7 @@ Cada prompt tem limite padrão de 256 tokens gerados e timeout de 180 segundos. 
   ```powershell
   $env:OLLAMA_NUM_PREDICT="64"
   $env:OLLAMA_TIMEOUT_SECONDS="90"
-  python src\app_ia\app_com_swpc.py
+  python src\app_legados\app_com_swpc.py
   ```
 
 #### Saída e Resultados
