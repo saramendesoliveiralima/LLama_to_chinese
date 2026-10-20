@@ -446,8 +446,14 @@ Documentação detalhada: [TRAINING_MODEL.md](docs/documentacoes/TRAINING_MODEL.
 
 ## Simulação comparativa
 
-Depois de gerar o catálogo e os Modelfiles pelo pipeline, inicie o Ollama e
-baixe o modelo referenciado pelos Modelfiles:
+Para modelos sem adaptador PEFT, inicie o Ollama e baixe o modelo referenciado
+pelos Modelfiles:
+
+Modelos que possuem adaptador LoRA/QLoRA treinado são carregados pela simulação
+com o modelo-base Hugging Face e o adaptador PEFT registrado no manifesto de
+cada snapshot/release/FINAL. Esses modelos são executados via Transformers,
+sem substituir o adaptador por um Modelfile genérico do Ollama. Modelos sem
+adaptador treinado continuam sendo criados e executados pelo Ollama.
 
 ```bash
 ollama serve

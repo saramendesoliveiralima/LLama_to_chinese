@@ -5,7 +5,7 @@ import re
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 from src.app_simulation.simulation import discover_models, simulate
@@ -77,6 +77,137 @@ class DiscoverModelsTests(unittest.TestCase):
 
             with self.assertRaises(FileNotFoundError):
                 discover_models(model_root)
+
+    def test_discovery_marks_trained_snapshots_releases_and_final_as_peft(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir) / "models"
+            adapter_dir = model_root / "snapshots" / "dt1_snapshot" / "checkpoint"
+            adapter_dir.mkdir(parents=True)
+            (adapter_dir / "adapter_config.json").write_text("{}", encoding="utf-8")
+            (adapter_dir / "adapter_model.safetensors").write_bytes(b"weights")
+
+            entries = {
+                "snapshots/dt1_snapshot/Modelfile.dt1.snapshot": (
+                    "snapshots/dt1_snapshot/dt1_snapshot_manifest.json",
+                    {
+                        "training": {
+                            "status": "trained",
+                            "artifact_type": "peft_adapter",
+                            "output_dir": str(adapter_dir),
+                            "method": "qlora",
+                            "precision": "bf16",
+                            "config": {"base_model": "local/base"},
+                        }
+                    },
+                ),
+                "releases/RELEASE_1/Modelfile.RELEASE_1": (
+                    "releases/RELEASE_1/RELEASE_1_manifest.json",
+                    {
+                        "trained_model": {
+                            "adapter_dir": str(adapter_dir),
+                            "base_model": "local/base",
+                            "method": "qlora",
+                            "precision": "bf16",
+                        }
+                    },
+                ),
+                "final/FINAL/Modelfile.FINAL": (
+                    "final/FINAL/FINAL_manifest.json",
+                    {
+                        "trained_model": {
+                            "adapter_dir": str(adapter_dir),
+                            "base_model": "local/base",
+                            "method": "qlora",
+                            "precision": "bf16",
+                        }
+                    },
+                ),
+            }
+            for modelfile, (manifest, content) in entries.items():
+                model_file = model_root / modelfile
+                model_file.parent.mkdir(parents=True, exist_ok=True)
+                model_file.write_text("FROM llama3:8b\n", encoding="utf-8")
+                manifest_path = model_root / manifest
+                manifest_path.write_text(json.dumps(content), encoding="utf-8")
+            (model_root / "ia_llama_models.txt").write_text(
+                "dt1_snapshot\nRELEASE_1\nFINAL\n",
+                encoding="utf-8",
+            )
+
+            models = discover_models(model_root)
+
+            self.assertEqual([model["backend"] for model in models], ["transformers_peft"] * 3)
+            self.assertEqual(
+                [model["trained_model"]["method"] for model in models],
+                ["qlora", "qlora", "qlora"],
+            )
+            self.assertEqual(
+                [model["trained_model"]["adapter_dir"] for model in models],
+                [str(adapter_dir)] * 3,
+            )
+
+    def test_simulate_runs_trained_adapter_without_creating_ollama_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base_dir = Path(temp_dir)
+            model_root = base_dir / "models"
+            final_dir = model_root / "final" / "FINAL"
+            adapter_dir = model_root / "snapshots" / "dt1_snapshot" / "checkpoint"
+            final_dir.mkdir(parents=True)
+            adapter_dir.mkdir(parents=True)
+            (adapter_dir / "adapter_config.json").write_text("{}", encoding="utf-8")
+            (adapter_dir / "adapter_model.safetensors").write_bytes(b"weights")
+            (final_dir / "Modelfile.FINAL").write_text("FROM llama3:8b\n", encoding="utf-8")
+            (final_dir / "FINAL_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "trained_model": {
+                            "adapter_dir": str(adapter_dir),
+                            "base_model": "local/base",
+                            "method": "lora",
+                            "precision": "fp32",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = base_dir / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+            fake_runner = Mock()
+            fake_runner.run.return_value = {
+                "phrase": "你好",
+                "response": "你好",
+                "stderr": "",
+                "return_code": 0,
+                "started_at": "2026-10-20T10:00:00+00:00",
+                "completed_at": "2026-10-20T10:00:01+00:00",
+                "ok": True,
+                "score": 1.0,
+                "recognized_characters": ["你", "好"],
+            }
+
+            with (
+                patch("src.app_simulation.simulation.TransformersAdapterRunner", return_value=fake_runner) as runner,
+                patch("src.app_simulation.simulation.subprocess.run") as ollama_create,
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=base_dir / "simulations",
+                    phrases_path=phrases_path,
+                    count=1,
+                )
+
+            runner.assert_called_once_with(
+                {
+                    "adapter_dir": str(adapter_dir),
+                    "base_model": "local/base",
+                    "method": "lora",
+                    "precision": "fp32",
+                }
+            )
+            fake_runner.run.assert_called_once_with("你好")
+            ollama_create.assert_not_called()
+            self.assertEqual(result["models"][0]["backend"], "transformers_peft")
 
     def test_simulate_saves_complete_timestamped_results(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

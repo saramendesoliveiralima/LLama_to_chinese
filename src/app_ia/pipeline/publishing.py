@@ -8,6 +8,20 @@ from typing import Any
 from src.app_ia.pipeline.common import log_step, write_modelfile
 
 
+def _trained_model_metadata(snapshot: dict[str, Any]) -> dict[str, Any] | None:
+    training = snapshot.get("training", {})
+    config = training.get("config", {})
+    if training.get("status") != "trained" or training.get("artifact_type") != "peft_adapter":
+        return None
+
+    return {
+        "adapter_dir": training["output_dir"],
+        "base_model": config["base_model"],
+        "method": training["method"],
+        "precision": training["precision"],
+    }
+
+
 def finalize_release(
     training_model_dir: Path,
     snapshots: list[dict[str, Any]],
@@ -38,6 +52,7 @@ def finalize_release(
         "rounds": [snapshot["round"] for snapshot in snapshots],
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "base_snapshot": latest_snapshot["snapshot_dir"],
+        "trained_model": _trained_model_metadata(latest_snapshot),
         "modelfile": str(release_modelfile),
         "previous_release": previous_release,
     }
@@ -70,6 +85,7 @@ def finalize_release(
         "snapshots_used": [snapshot["round"] for snapshot in snapshots],
         "release_name": release_name,
         "release_number": release_number,
+        "trained_model": release_manifest["trained_model"],
     }
 
 
@@ -95,6 +111,7 @@ def finalize_final(
         "base_release": latest_release["release_name"],
         "releases": [release["release_name"] for release in (releases or [latest_release])],
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "trained_model": latest_release.get("trained_model"),
         "modelfile": str(final_modelfile),
     }
     manifest_path = final_dir / "FINAL_manifest.json"
@@ -108,4 +125,3 @@ def finalize_final(
         "modelfile": str(final_modelfile),
         "manifest": str(manifest_path),
     }
-

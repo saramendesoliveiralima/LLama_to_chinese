@@ -23,6 +23,7 @@ from src.app_ia.training_pipeline import (
     train_round,
     write_modelfile,
 )
+from src.app_ia.pipeline.publishing import finalize_final
 from src.app_ia.training import FineTuningConfig, FineTuningEngine, TrainingWeights
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -121,6 +122,40 @@ class ModelTrainingTest(unittest.TestCase):
             written = write_modelfile(target_path, "dt1", "custom-model")
             self.assertEqual(written, target_path)
             self.assertTrue(target_path.exists())
+
+    def test_release_and_final_keep_latest_peft_adapter_reference(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_model_dir = base / "training_model"
+            snapshot = {
+                "round": "dt1",
+                "snapshot_dir": str(training_model_dir / "snapshots" / "dt1_snapshot"),
+                "modelfile": str(training_model_dir / "snapshots" / "dt1_snapshot" / "Modelfile.dt1.snapshot"),
+                "training": {
+                    "status": "trained",
+                    "artifact_type": "peft_adapter",
+                    "output_dir": str(
+                        training_model_dir / "snapshots" / "dt1_snapshot" / "checkpoint"
+                    ),
+                    "method": "qlora",
+                    "precision": "bf16",
+                    "config": {"base_model": "local/base"},
+                },
+            }
+
+            release = finalize_release(training_model_dir, [snapshot])
+            release_manifest = json.loads(Path(release["manifest"]).read_text(encoding="utf-8"))
+            final = finalize_final(training_model_dir, release)
+            final_manifest = json.loads(Path(final["manifest"]).read_text(encoding="utf-8"))
+
+            expected_adapter = {
+                "adapter_dir": snapshot["training"]["output_dir"],
+                "base_model": "local/base",
+                "method": "qlora",
+                "precision": "bf16",
+            }
+            self.assertEqual(release_manifest["trained_model"], expected_adapter)
+            self.assertEqual(final_manifest["trained_model"], expected_adapter)
 
     def test_train_round_raises_value_error_if_no_txt(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

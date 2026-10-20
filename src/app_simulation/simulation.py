@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 from datetime import datetime, timezone
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,46 @@ CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
 MODEL_CATALOG_NAME = "ia_llama_models.txt"
 
 
+def _resolve_trained_model(model_root: Path, manifest_path: Path) -> dict[str, str] | None:
+    if not manifest_path.is_file():
+        return None
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    trained_model = manifest.get("trained_model")
+    if trained_model is None:
+        training = manifest.get("training", {})
+        if training.get("status") != "trained" or training.get("artifact_type") != "peft_adapter":
+            return None
+        config = training.get("config", {})
+        trained_model = {
+            "adapter_dir": training.get("output_dir"),
+            "base_model": config.get("base_model"),
+            "method": training.get("method"),
+            "precision": training.get("precision"),
+        }
+
+    required = ("adapter_dir", "base_model", "method", "precision")
+    if not isinstance(trained_model, dict) or any(not trained_model.get(key) for key in required):
+        raise ValueError(f"Metadados do adaptador incompletos em {manifest_path}")
+
+    adapter_dir = Path(trained_model["adapter_dir"])
+    if not adapter_dir.is_absolute():
+        candidates = (Path.cwd() / adapter_dir, model_root / adapter_dir, manifest_path.parent / adapter_dir)
+        adapter_dir = next((candidate for candidate in candidates if candidate.is_dir()), candidates[0])
+    adapter_dir = adapter_dir.resolve()
+    if not (adapter_dir / "adapter_config.json").is_file():
+        raise FileNotFoundError(f"Configuração do adaptador PEFT não encontrada: {adapter_dir / 'adapter_config.json'}")
+    if not any((adapter_dir / filename).is_file() for filename in ("adapter_model.safetensors", "adapter_model.bin")):
+        raise FileNotFoundError(f"Pesos do adaptador PEFT não encontrados em {adapter_dir}")
+
+    return {
+        "adapter_dir": str(adapter_dir),
+        "base_model": str(trained_model["base_model"]),
+        "method": str(trained_model["method"]),
+        "precision": str(trained_model["precision"]),
+    }
+
+
 def load_phrases(path: Path = PHRASES_FILE, count: int = 100) -> list[str]:
     phrases = json.loads(path.read_text(encoding="utf-8"))
     if len(phrases) < count:
@@ -27,10 +68,10 @@ def load_phrases(path: Path = PHRASES_FILE, count: int = 100) -> list[str]:
     return phrases[:count]
 
 
-def discover_models(model_root: Path) -> list[dict[str, str]]:
+def discover_models(model_root: Path) -> list[dict[str, Any]]:
     catalog_path = model_root / MODEL_CATALOG_NAME
     if catalog_path.exists():
-        models: list[dict[str, str]] = []
+        models: list[dict[str, Any]] = []
         for line in catalog_path.read_text(encoding="utf-8").splitlines():
             name = line.strip()
             if not name:
@@ -39,34 +80,82 @@ def discover_models(model_root: Path) -> list[dict[str, str]]:
             if name == "FINAL":
                 kind = "final"
                 modelfile = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+                manifest_path = model_root / "final" / "FINAL" / "FINAL_manifest.json"
             elif re.fullmatch(r"RELEASE_\d+", name):
                 kind = "release"
                 modelfile = model_root / "releases" / name / f"Modelfile.{name}"
+                manifest_path = model_root / "releases" / name / f"{name}_manifest.json"
             elif re.fullmatch(r"[A-Za-z0-9_-]+_snapshot", name):
                 kind = "snapshot"
                 round_name = name.removesuffix("_snapshot")
                 modelfile = model_root / "snapshots" / name / f"Modelfile.{round_name}.snapshot"
+                manifest_path = model_root / "snapshots" / name / f"{round_name}_snapshot_manifest.json"
             else:
                 raise ValueError(f"Nome de modelo invalido no catalogo {catalog_path}: {name}")
 
             if not modelfile.is_file():
                 raise FileNotFoundError(f"Modelfile listado no catalogo nao encontrado: {modelfile}")
-            models.append({"name": name, "kind": kind, "modelfile": str(modelfile)})
+            model = {"name": name, "kind": kind, "modelfile": str(modelfile)}
+            trained_model = _resolve_trained_model(model_root, manifest_path)
+            if trained_model is not None:
+                model["backend"] = "transformers_peft"
+                model["trained_model"] = trained_model
+            else:
+                model["backend"] = "ollama"
+            models.append(model)
         return models
 
-    models: list[dict[str, str]] = []
+    models: list[dict[str, Any]] = []
     snapshots = model_root / "snapshots"
     for modelfile in sorted(snapshots.glob("*/Modelfile.*.snapshot")):
-        models.append({"name": modelfile.parent.name, "kind": "snapshot", "modelfile": str(modelfile)})
+        round_name = modelfile.parent.name.removesuffix("_snapshot")
+        model = {"name": modelfile.parent.name, "kind": "snapshot", "modelfile": str(modelfile)}
+        trained_model = _resolve_trained_model(
+            model_root,
+            modelfile.parent / f"{round_name}_snapshot_manifest.json",
+        )
+        if trained_model is not None:
+            model["backend"] = "transformers_peft"
+            model["trained_model"] = trained_model
+        else:
+            model["backend"] = "ollama"
+        models.append(model)
     releases = model_root / "releases"
     for modelfile in sorted(releases.glob("RELEASE_*/Modelfile.RELEASE_*")):
-        models.append({"name": modelfile.parent.name, "kind": "release", "modelfile": str(modelfile)})
+        model = {"name": modelfile.parent.name, "kind": "release", "modelfile": str(modelfile)}
+        trained_model = _resolve_trained_model(
+            model_root,
+            modelfile.parent / f"{modelfile.parent.name}_manifest.json",
+        )
+        if trained_model is not None:
+            model["backend"] = "transformers_peft"
+            model["trained_model"] = trained_model
+        else:
+            model["backend"] = "ollama"
+        models.append(model)
     final = model_root / "final" / "FINAL" / "Modelfile.FINAL"
     if final.exists():
-        models.append({"name": "FINAL", "kind": "final", "modelfile": str(final)})
+        model = {"name": "FINAL", "kind": "final", "modelfile": str(final)}
+        trained_model = _resolve_trained_model(model_root, final.parent / "FINAL_manifest.json")
+        if trained_model is not None:
+            model["backend"] = "transformers_peft"
+            model["trained_model"] = trained_model
+        else:
+            model["backend"] = "ollama"
+        models.append(model)
     release = model_root / "release" / "Modelfile.release"
     if release.exists() and not any(releases.glob("RELEASE_*/Modelfile.RELEASE_*")):
-        models.append({"name": "release", "kind": "release", "modelfile": str(release)})
+        model = {"name": "release", "kind": "release", "modelfile": str(release)}
+        trained_model = _resolve_trained_model(
+            model_root,
+            release.parent / "release_manifest.json",
+        )
+        if trained_model is not None:
+            model["backend"] = "transformers_peft"
+            model["trained_model"] = trained_model
+        else:
+            model["backend"] = "ollama"
+        models.append(model)
     return models
 
 
@@ -104,6 +193,109 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
         "score": round(score, 4),
         "recognized_characters": sorted(recognized_characters),
     }
+
+
+class TransformersAdapterRunner:
+    """Carrega uma vez um modelo-base e seu adaptador PEFT para a simulação."""
+
+    def __init__(self, trained_model: dict[str, str]) -> None:
+        try:
+            import torch
+            from peft import PeftModel
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError(
+                "Executar snapshots LoRA/QLoRA requer torch, transformers e peft. "
+                "Instale as dependências de requirements.txt."
+            ) from exc
+
+        method = trained_model["method"]
+        if method not in {"lora", "qlora"}:
+            raise ValueError(f"Método PEFT não suportado para simulação: {method}")
+
+        use_cuda = torch.cuda.is_available()
+        if method == "qlora" and not use_cuda:
+            raise RuntimeError("A simulação de um adaptador QLoRA requer uma GPU CUDA disponível.")
+
+        precision = trained_model["precision"]
+        if not use_cuda:
+            compute_dtype = torch.float32
+        elif precision == "bf16":
+            if not torch.cuda.is_bf16_supported():
+                raise RuntimeError("O adaptador foi treinado em bf16, mas a GPU atual não oferece suporte a bfloat16.")
+            compute_dtype = torch.bfloat16
+        elif precision == "fp16":
+            compute_dtype = torch.float16
+        else:
+            compute_dtype = torch.float32
+
+        model_kwargs: dict[str, Any] = {"torch_dtype": compute_dtype}
+        if use_cuda:
+            model_kwargs["device_map"] = "auto"
+        if method == "qlora":
+            try:
+                import_module("bitsandbytes")
+            except ImportError as exc:
+                raise RuntimeError("A simulação de adaptadores QLoRA requer bitsandbytes instalado.") from exc
+            from transformers import BitsAndBytesConfig
+
+            model_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_compute_dtype=compute_dtype,
+            )
+
+        self.tokenizer = AutoTokenizer.from_pretrained(trained_model["base_model"])
+        if self.tokenizer.pad_token is None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+        base_model = AutoModelForCausalLM.from_pretrained(trained_model["base_model"], **model_kwargs)
+        self.model = PeftModel.from_pretrained(base_model, trained_model["adapter_dir"])
+        self.model.eval()
+
+    def run(self, phrase: str) -> dict[str, Any]:
+        prompt = (
+            "Analise a frase chinesa abaixo conforme o conhecimento do modelo. "
+            "Responda somente com a analise, sem explicar esta instrucao.\n\n"
+            f"Frase: {phrase}"
+        )
+        if getattr(self.tokenizer, "chat_template", None):
+            prompt = self.tokenizer.apply_chat_template(
+                [{"role": "user", "content": prompt}],
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        inputs = self.tokenizer(prompt, return_tensors="pt")
+        device = getattr(self.model, "device", None)
+        if device is not None:
+            inputs = {key: value.to(device) for key, value in inputs.items()}
+
+        started = datetime.now(timezone.utc)
+        import torch
+
+        with torch.inference_mode():
+            generated = self.model.generate(
+                **inputs,
+                max_new_tokens=256,
+                do_sample=False,
+                pad_token_id=self.tokenizer.pad_token_id,
+            )
+        prompt_length = inputs["input_ids"].shape[-1]
+        response = self.tokenizer.decode(generated[0][prompt_length:], skip_special_tokens=True).strip()
+        input_characters = set(CHINESE_RE.findall(phrase))
+        recognized_characters = input_characters.intersection(response)
+        score = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+        return {
+            "phrase": phrase,
+            "response": response,
+            "stderr": "",
+            "return_code": 0,
+            "started_at": started.isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+            "ok": True,
+            "score": round(score, 4),
+            "recognized_characters": sorted(recognized_characters),
+        }
 
 
 def summarize_model(results: list[dict[str, Any]], threshold: float) -> dict[str, Any]:
@@ -158,20 +350,29 @@ def simulate(
     detailed_model_results: list[dict[str, Any]] = []
 
     for model in models:
-        tag = ollama_tag(model["name"], run_id)
-        created = subprocess.run(
-            ["ollama", "create", tag, "-f", model["modelfile"]],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-        )
-        if created.returncode != 0:
-            raise RuntimeError(f"Falha ao criar {model['name']}: {created.stderr.strip()}")
-        results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+        if model["backend"] == "transformers_peft":
+            runner = TransformersAdapterRunner(model["trained_model"])
+            try:
+                results = [runner.run(phrase) for phrase in phrases]
+            finally:
+                del runner
+            model_execution = {"backend": model["backend"]}
+        else:
+            tag = ollama_tag(model["name"], run_id)
+            created = subprocess.run(
+                ["ollama", "create", tag, "-f", model["modelfile"]],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
+            if created.returncode != 0:
+                raise RuntimeError(f"Falha ao criar {model['name']}: {created.stderr.strip()}")
+            results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+            model_execution = {"backend": model["backend"], "ollama_tag": tag}
         model_result = {
             **model,
-            "ollama_tag": tag,
+            **model_execution,
             "results": results,
             "summary": summarize_model(results, threshold),
         }
@@ -182,6 +383,7 @@ def simulate(
         model_results.append({
             "name": model["name"],
             "kind": model["kind"],
+            "backend": model["backend"],
             **model_result["summary"],
         })
 
