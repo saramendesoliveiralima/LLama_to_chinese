@@ -12,7 +12,7 @@ PACKAGE_FILE = packages/IA_LLAMA_$(VERSION).zip
 PYTHONPYCACHEPREFIX ?= $(HOME)/.cache/ia-python
 PYTHON_ENV = PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=$(PYTHONPYCACHEPREFIX)
 
-.PHONY: install activate permissoes test test-cov test-cov-html simulation simulation-small simulation-summary package clean pycache
+.PHONY: install activate permissoes test test-pytest test-cov test-cov-html simulation simulation-small simulation-summary package clean pycache
 
 # Criação do ambiente virtual
 $(VENV_DIR)/bin/activate: 
@@ -31,19 +31,24 @@ activate:
 permissoes:
 	chmod u+x ./run/*.sh ./run/legacy/*.sh
 
-# Validação da gramática SWPC e de seu gerador
+# Validação da suíte de testes com unittest
 test: $(VENV_DIR)/bin/activate
 	$(PYTHON_ENV) $(PYTHON) -m unittest discover -s tests -v
 
-# Execução dos testes com relatório de cobertura no terminal (Issue #8)
-test-cov: $(VENV_DIR)/bin/activate
-	$(PYTHON_ENV) $(PYTHON) -m coverage run -m unittest discover -s tests
-	$(PYTHON_ENV) $(PYTHON) -m coverage report -m
+# Validação da suíte de testes com pytest
+test-pytest: $(VENV_DIR)/bin/activate
+	$(PYTHON_ENV) $(PYTHON) -m pytest
 
-# Geração de relatório de cobertura em HTML
+# Execução dos testes com relatório de cobertura no terminal
+test-cov: $(VENV_DIR)/bin/activate
+	$(PYTHON_ENV) $(PYTHON) -m coverage run -m pytest
+	$(PYTHON_ENV) $(PYTHON) -m coverage report
+
+# Geração de relatório de cobertura em HTML (salvo em htmlcov/)
 test-cov-html: $(VENV_DIR)/bin/activate
-	$(PYTHON_ENV) $(PYTHON) -m coverage run -m unittest discover -s tests
-	$(PYTHON_ENV) $(PYTHON) -m coverage html -d outputs/coverage_html
+	$(PYTHON_ENV) $(PYTHON) -m coverage run -m pytest
+	$(PYTHON_ENV) $(PYTHON) -m coverage html
+	@echo "Relatório HTML gerado em: htmlcov/index.html"
 
 # Executa as 100 frases nos snapshots e na release via Ollama.
 simulation: $(VENV_DIR)/bin/activate
@@ -66,12 +71,17 @@ package:
 	rm -f "$(PACKAGE_FILE)"
 	zip -r "$(PACKAGE_FILE)" . \
 		-x "assets/*" "outputs/*" ".venv/*" ".git/*" ".pytest_cache/*" "packages/*" \
+		-x "htmlcov/*" ".coverage*" \
 		-x "**/__pycache__/*" "*.pyc"
 	@echo "Pacote criado: $(PACKAGE_FILE)"
 
 # Limpeza do ambiente virtual
 clean:
 	rm -rf $(VENV_DIR)
+
+# Limpeza de relatórios e caches de cobertura
+clean-cov:
+	rm -rf htmlcov .coverage .coverage.*
 
 # Remove caches do Python e do pytest no projeto e em suas subpastas.
 pycache:
