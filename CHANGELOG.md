@@ -5,6 +5,24 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [Unreleased]
+
+### Adicionado
+
+- Integração oficial do **Coverage.py** para coleta e análise de cobertura de código nos testes automatizados (Issue #13)
+- Arquivo de configuração `.coveragerc` padronizando branch coverage, inclusão de `src/` e exclusão de testes/ambientes virtuais
+- Script unificado `run/test_coverage.sh` para execução da suíte, exibição de métricas no terminal e compilação do relatório HTML
+- Dependências `coverage` e `pytest` adicionadas a `requirements.txt`
+- Alvos `make test-pytest`, `make test-cov`, `make test-cov-html` e `make clean-cov` no `Makefile`
+- Geração automática de relatórios HTML interativos em `htmlcov/` acessíveis via `htmlcov/index.html`
+- Documentação técnica e guia de uso em `docs/testes/relatorio_cobertura_issue_13.md` e no `README.md`
+
+### Modificado
+
+- Alvo `test-cov-html` no `Makefile` atualizado para direcionar a saída HTML para `htmlcov/` (em conformidade com o padrão do Coverage.py e `.gitignore`)
+- Empacotador `make package` atualizado para ignorar a pasta `htmlcov/` e arquivos `.coverage*`
+- Resolução de caminhos em `tests/test_simulation.py` para compatibilidade com symlinks de diretórios temporários no macOS
+
 ---
 
 ## [0.9.1] - 2026-10-20

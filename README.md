@@ -18,6 +18,7 @@ comparativa via Ollama e experimentos legados com Ollama e XGrammar.
 - [Simulação comparativa](#simulação-comparativa)
 - [Experimentos legados](#como-executar-os-experimentos)
 - [Testes automatizados](#testes-automatizados)
+- [Cobertura de código](#cobertura-de-código-coveragepy)
 - [Variáveis de ambiente](#variáveis-de-ambiente-úteis)
 - [Solução de problemas](#resolução-de-problemas-comuns-troubleshooting)
 - [Créditos e autoria](#créditos-e-autoria)
@@ -712,19 +713,77 @@ Consulte os autores e contribuições do projeto em [AUTHORS.md](AUTHORS.md).
 
 ## Testes Automatizados
 
-Para validar as regras da gramática SWPC, a integridade do compilador e a sanitização de regras:
+O projeto conta com suítes de testes unitários abrangendo os módulos de pipeline, tokenização, dataset, simulação e gramática SWPC.
+
+### 1. Execução Básica dos Testes
 
 - **Linux / macOS**:
-```bash
-make test
-# ou diretamente:
-python -m unittest discover -s tests -v
-````
+  ```bash
+  make test             # Via unittest
+  make test-pytest      # Via pytest
+  # ou diretamente:
+  python -m pytest
+  python -m unittest discover -s tests -v
+  ```
 
 - **Windows**:
   ```powershell
+  python -m pytest
+  # ou
   python -m unittest discover -s tests -v
   ```
+
+---
+
+## Cobertura de Código (Coverage.py)
+
+O projeto está integrado ao **Coverage.py** para aferição de cobertura de código da pasta `src/` e geração de relatórios tanto em modo texto no terminal quanto em HTML interativo.
+
+### 1. Via Script Shell (Linux / macOS)
+
+O script unificado executa os testes com coleta, emite o relatório no terminal e gera o relatório HTML:
+
+```bash
+./run/test_coverage.sh
+```
+
+### 2. Via Makefile
+
+```bash
+# Relatório no terminal:
+make test-cov
+
+# Relatório navegável em HTML (gerado em htmlcov/):
+make test-cov-html
+
+# Limpeza dos arquivos de relatório e cache do coverage:
+make clean-cov
+```
+
+### 3. Via Linha de Comando (CLI com ambiente `.venv` ativo)
+
+```bash
+# 1. Executar testes coletando cobertura
+coverage run -m pytest
+
+# 2. Exibir o relatório de cobertura no terminal
+coverage report
+
+# 3. Gerar o relatório interativo em HTML
+coverage html
+```
+
+### 4. Visualização do Relatório HTML
+
+O relatório HTML é salvo na pasta `htmlcov/` e pode ser visualizado no navegador:
+
+- **Ponto de entrada:** `htmlcov/index.html`
+- **Abrir no navegador:**
+  - macOS: `open htmlcov/index.html`
+  - Linux: `xdg-open htmlcov/index.html`
+  - Windows: `Start-Process htmlcov/index.html`
+
+Para mais detalhes sobre as métricas por módulo e a arquitetura de testes, consulte o [Relatório de Cobertura de Testes (Issue #13)](docs/testes/relatorio_cobertura_issue_13.md).
 
 ---
 

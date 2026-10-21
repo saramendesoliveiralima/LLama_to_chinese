@@ -85,7 +85,7 @@ class DiscoverModelsTests(unittest.TestCase):
     def test_discovery_marks_trained_snapshots_releases_and_final_as_peft(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             model_root = Path(temp_dir) / "models"
-            adapter_dir = model_root / "snapshots" / "dt1_snapshot" / "checkpoint"
+            adapter_dir = (model_root / "snapshots" / "dt1_snapshot" / "checkpoint").resolve()
             adapter_dir.mkdir(parents=True)
             (adapter_dir / "adapter_config.json").write_text("{}", encoding="utf-8")
             (adapter_dir / "adapter_model.safetensors").write_bytes(b"weights")
@@ -155,7 +155,7 @@ class DiscoverModelsTests(unittest.TestCase):
             base_dir = Path(temp_dir)
             model_root = base_dir / "models"
             final_dir = model_root / "final" / "FINAL"
-            adapter_dir = model_root / "snapshots" / "dt1_snapshot" / "checkpoint"
+            adapter_dir = (model_root / "snapshots" / "dt1_snapshot" / "checkpoint").resolve()
             final_dir.mkdir(parents=True)
             adapter_dir.mkdir(parents=True)
             (adapter_dir / "adapter_config.json").write_text("{}", encoding="utf-8")
