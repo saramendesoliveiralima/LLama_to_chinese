@@ -5,7 +5,7 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
-## [Unreleased]
+## [0.10.0] - 2026-10-21
 
 ### Adicionado
 

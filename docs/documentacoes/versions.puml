@@ -25,6 +25,7 @@ package "Outubro 2026" #FDEBD0 {
   rectangle "v0.8.0\n17 Out" as V080
   rectangle "v0.9.0\n18 Out" as V090
   rectangle "v0.9.1\n20 Out" as V091
+  rectangle "v0.10.0\n21 Out" as V0100
 }
 
 V000 --> V010
@@ -38,6 +39,7 @@ V060 --> V070
 V070 --> V080
 V080 --> V090
 V090 --> V091
+V091 --> V0100
 
 note bottom of V000 #D6EAF8
 Registra as primeiras ideias e protótipos
@@ -116,6 +118,12 @@ Centraliza os diretórios de assets e outputs,
 reorganiza o pipeline e as aplicações legadas,
 e salva os resultados completos das simulações
 em JSON com data e hora.
+end note
+
+note bottom of V0100 #FDEBD0
+Integra o Coverage.py para relatórios
+de cobertura de testes em HTML e terminal,
+com automação via Makefile e scripts.
 end note
 
 @enduml

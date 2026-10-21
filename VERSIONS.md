@@ -1,3 +1,5 @@
+Versão 0.10.0 (2026-10-21): integra o Coverage.py para relatórios de cobertura de testes em HTML e terminal, padroniza a configuração com .coveragerc e adiciona novos alvos de teste e cobertura ao Makefile.
+
 Versão 0.9.1 (2026-10-20): centraliza os diretórios de assets e outputs, reorganiza o pipeline e as aplicações legadas, documenta a execução via Python e scripts de run, e salva os resultados completos das simulações em JSON com data e hora.
 
 Versão 0.9.0 (2026-10-18): adiciona treinamento incremental com arquivos Parquet, releases numeradas e publicação do modelo FINAL. Introduz um catálogo de modelos para a simulação e padroniza o banco SWPC em assets/data.
