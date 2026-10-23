@@ -5,6 +5,23 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.10.1] - 2026-10-22
+
+### Testado
+
+- Cobertura total de testes aumentada de 76% para 85%, com 134 testes aprovados
+- Ampliados os testes das CLIs de treinamento, tokenizer e geração XGrammar, incluindo opções, saídas e validações
+- Adicionados testes para carregamento de estruturas SWPC e tratamento de manifests e adaptadores PEFT
+- Exercitados os fluxos de simulação Ollama e Transformers/PEFT com dependências externas simuladas, sem downloads ou GPU
+- Cobertos os caminhos de sucesso e erro da geração de gramática e da disponibilidade do Ollama
+
+### Verificado
+
+- `make test-cov-html`: 134 testes aprovados e relatório HTML de cobertura gerado
+- Cobertura total confirmada em 85% pelo `coverage report`
+
+---
+
 ## [0.10.0] - 2026-10-21
 
 ### Adicionado
@@ -15,7 +32,6 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Dependências `coverage` e `pytest` adicionadas a `requirements.txt`
 - Alvos `make test-pytest`, `make test-cov`, `make test-cov-html` e `make clean-cov` no `Makefile`
 - Geração automática de relatórios HTML interativos em `htmlcov/` acessíveis via `htmlcov/index.html`
-- Documentação técnica e guia de uso em `docs/testes/relatorio_cobertura_issue_13.md` e no `README.md`
 
 ### Modificado
 

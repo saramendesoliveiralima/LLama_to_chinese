@@ -1,3 +1,5 @@
+Versão 0.10.1 (2026-10-22): amplia a suíte de testes para CLIs, tokenizer, geração XGrammar, pipeline e simulação PEFT/Ollama; alcança 85% de cobertura total com 134 testes aprovados.
+
 Versão 0.10.0 (2026-10-21): integra o Coverage.py para relatórios de cobertura de testes em HTML e terminal, padroniza a configuração com .coveragerc e adiciona novos alvos de teste e cobertura ao Makefile.
 
 Versão 0.9.1 (2026-10-20): centraliza os diretórios de assets e outputs, reorganiza o pipeline e as aplicações legadas, documenta a execução via Python e scripts de run, e salva os resultados completos das simulações em JSON com data e hora.

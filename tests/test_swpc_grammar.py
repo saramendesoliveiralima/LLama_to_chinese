@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import xgrammar as xgr
 
@@ -15,14 +15,17 @@ from src.app_legados.app_com_swpc import (
     build_core_ebnf,
     build_ebnf_from_db,
     build_ollama_payload,
+    ensure_ollama_available,
     extract_structure_from_content,
     format_experiment_error,
+    generate_with_ollama,
     load_terminals_from_db,
     resolve_db_path,
     sanitize_rule_name,
     terminals_for_run,
     validate_structure,
 )
+from src.app_legados import app_com_swpc
 from src.app_legados.app_xgrammar_swpc import create_parser, resolve_hanzi_rule
 
 
@@ -213,6 +216,105 @@ class SwpcGrammarTest(unittest.TestCase):
             found_path = resolve_db_path(base)
             self.assertEqual(found_path.name, "swpc_bnf_db.sqlite")
             self.assertEqual(found_path.parent, data_dir)
+
+    def test_ensure_ollama_available_accepts_model_and_reports_unavailable_states(self) -> None:
+        available_response = MagicMock()
+        available_response.__enter__.return_value.read.return_value = json.dumps(
+            {"models": [{"name": "llama3.1:8b"}]}
+        ).encode("utf-8")
+        with patch("src.app_legados.app_com_swpc.urlopen", return_value=available_response):
+            ensure_ollama_available()
+
+        missing_model_response = MagicMock()
+        missing_model_response.__enter__.return_value.read.return_value = json.dumps(
+            {"models": [{"name": "another-model"}]}
+        ).encode("utf-8")
+        with patch("src.app_legados.app_com_swpc.urlopen", return_value=missing_model_response):
+            with self.assertRaisesRegex(RuntimeError, "não está instalado"):
+                ensure_ollama_available()
+
+        with patch(
+            "src.app_legados.app_com_swpc.urlopen",
+            side_effect=OSError("connection refused"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Ollama indisponível"):
+                ensure_ollama_available()
+
+    def test_generate_with_ollama_sends_json_and_validates_structure(self) -> None:
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(
+            {"message": {"content": '{"structure":"LR(水,木)"}'}}
+        ).encode("utf-8")
+        with patch("src.app_legados.app_com_swpc.urlopen", return_value=response) as open_url:
+            generated = generate_with_ollama("analise 水", {"水", "木"})
+
+        request = open_url.call_args.args[0]
+        payload = json.loads(request.data.decode("utf-8"))
+        self.assertEqual(request.method, "POST")
+        self.assertEqual(generated, {"structure": "LR(水,木)", "valid_swpc": True})
+        self.assertFalse(payload["stream"])
+        self.assertIn("analise 水", payload["messages"][1]["content"])
+
+    def test_experiment_main_processes_prompts_and_saves_successes_and_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            database = base / "mapping.sqlite"
+            database.touch()
+            output_dir = base / "output"
+            output_file = output_dir / "results.json"
+            generated = [{"structure": "水", "valid_swpc": True}]
+            outcomes = generated + [RuntimeError("temporary model error")] + generated * 8
+            with (
+                patch.object(app_com_swpc, "DB_PATH", database),
+                patch.object(app_com_swpc, "CORE_GRAMMAR_PATH", base / "core.bnf"),
+                patch.object(app_com_swpc, "OUT_GRAMMAR_PATH", base / "swpc.bnf"),
+                patch.object(app_com_swpc, "OUT_DIR", output_dir),
+                patch.object(app_com_swpc, "OUT_FILE", output_file),
+                patch.object(app_com_swpc, "terminals_for_run", return_value=["水"]),
+                patch.object(app_com_swpc, "build_core_ebnf") as build_core,
+                patch.object(app_com_swpc, "build_ebnf_from_db") as build_full,
+                patch.object(app_com_swpc, "ensure_ollama_available") as ensure_available,
+                patch.object(app_com_swpc, "generate_with_ollama", side_effect=outcomes) as generate,
+            ):
+                app_com_swpc.main()
+
+            build_core.assert_called_once_with(["水"], base / "core.bnf")
+            build_full.assert_called_once_with(database, base / "swpc.bnf")
+            ensure_available.assert_called_once()
+            self.assertEqual(generate.call_count, len(app_com_swpc.PROMPTS))
+            saved = json.loads(output_file.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved), len(app_com_swpc.PROMPTS))
+            self.assertEqual(saved[0]["valid_swpc"], True)
+            self.assertEqual(saved[1]["error_type"], "RuntimeError")
+            self.assertIn("temporary model error", saved[1]["error"])
+
+    def test_experiment_main_uses_grammar_fallback_when_database_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            fallback_grammar = base / "assets" / "grammar" / "grammar.ebnf"
+            fallback_grammar.parent.mkdir(parents=True)
+            fallback_grammar.write_text('root ::= "水"\n', encoding="utf-8")
+            output_dir = base / "output"
+            output_file = output_dir / "results.json"
+            with (
+                patch.object(app_com_swpc, "BASE_DIR", base),
+                patch.object(app_com_swpc, "DB_PATH", base / "missing.sqlite"),
+                patch.object(app_com_swpc, "CORE_GRAMMAR_PATH", base / "core.bnf"),
+                patch.object(app_com_swpc, "OUT_DIR", output_dir),
+                patch.object(app_com_swpc, "OUT_FILE", output_file),
+                patch.object(app_com_swpc, "terminals_for_run", return_value=["水"]),
+                patch.object(app_com_swpc, "build_core_ebnf") as build_core,
+                patch.object(app_com_swpc, "ensure_ollama_available"),
+                patch.object(
+                    app_com_swpc,
+                    "generate_with_ollama",
+                    return_value={"structure": "水", "valid_swpc": True},
+                ),
+            ):
+                app_com_swpc.main()
+
+            build_core.assert_called_once_with(["水"], base / "core.bnf")
+            self.assertTrue(output_file.is_file())
 
     def test_xgrammar_swpc_cli_parser(self) -> None:
         parser = create_parser()

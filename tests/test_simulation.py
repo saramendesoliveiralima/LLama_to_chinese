@@ -1,20 +1,315 @@
 from __future__ import annotations
 
 import json
+import io
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from contextlib import nullcontext
+from types import ModuleType, SimpleNamespace
 from unittest.mock import Mock, patch
 from pathlib import Path
 
-from src.app_simulation.simulation import discover_models, score_character_overlap, simulate
+from src.app_simulation.simulation import (
+    TransformersAdapterRunner,
+    _resolve_trained_model,
+    discover_models,
+    load_phrases,
+    main,
+    run_ollama,
+    score_character_overlap,
+    simulate,
+)
 
 
 class DiscoverModelsTests(unittest.TestCase):
     def test_character_overlap_score_is_f1_not_recall_only(self) -> None:
         self.assertAlmostEqual(score_character_overlap("你好", "你好吗"), 0.8)
         self.assertEqual(score_character_overlap("你好", "abc"), 0.0)
+
+    def test_load_phrases_limits_results_and_rejects_short_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            phrases_path = Path(temp_dir) / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好", "世界", "中国"]), encoding="utf-8")
+
+            self.assertEqual(load_phrases(phrases_path, count=2), ["你好", "世界"])
+            with self.assertRaisesRegex(ValueError, "pelo menos 4 frases"):
+                load_phrases(phrases_path, count=4)
+
+    def test_run_ollama_scores_chinese_overlap_and_reports_failure(self) -> None:
+        completed = subprocess.CompletedProcess(
+            args=["ollama", "run"],
+            returncode=1,
+            stdout=" 你好吗 \n",
+            stderr="model failed",
+        )
+        with patch("src.app_simulation.simulation.subprocess.run", return_value=completed) as run:
+            result = run_ollama("test-model", "你好", timeout=15)
+
+        self.assertEqual(result["response"], "你好吗")
+        self.assertEqual(result["stderr"], "model failed")
+        self.assertEqual(result["return_code"], 1)
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["recognized_characters"], ["你", "好"])
+        self.assertAlmostEqual(result["precision"], 2 / 3, places=4)
+        self.assertEqual(result["recall"], 1.0)
+        self.assertEqual(result["f1"], 0.8)
+        run.assert_called_once()
+        self.assertEqual(run.call_args.kwargs["timeout"], 15)
+
+    def test_run_ollama_handles_response_without_chinese_characters(self) -> None:
+        completed = subprocess.CompletedProcess(
+            args=["ollama", "run"],
+            returncode=0,
+            stdout="No Chinese characters",
+            stderr="",
+        )
+        with patch("src.app_simulation.simulation.subprocess.run", return_value=completed):
+            result = run_ollama("test-model", "你好", timeout=15)
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["score"], 0.0)
+        self.assertEqual(result["precision"], 0.0)
+        self.assertEqual(result["recall"], 0.0)
+
+    def test_resolve_trained_model_supports_legacy_manifest_and_bin_weights(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            adapter = root / "adapter"
+            adapter.mkdir()
+            (adapter / "adapter_config.json").write_text("{}", encoding="utf-8")
+            (adapter / "adapter_model.bin").write_bytes(b"weights")
+            manifest = root / "manifest.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "training": {
+                            "status": "trained",
+                            "artifact_type": "peft_adapter",
+                            "output_dir": str(adapter),
+                            "method": "lora",
+                            "precision": "fp32",
+                            "config": {"base_model": "local/base"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            resolved = _resolve_trained_model(root, manifest)
+
+            self.assertEqual(
+                resolved,
+                {
+                    "adapter_dir": str(adapter.resolve()),
+                    "base_model": "local/base",
+                    "method": "lora",
+                    "precision": "fp32",
+                },
+            )
+
+    def test_resolve_trained_model_handles_untrained_and_invalid_manifests(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            absent = root / "absent.json"
+            self.assertIsNone(_resolve_trained_model(root, absent))
+
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"training": {"status": "not_trained"}}), encoding="utf-8")
+            self.assertIsNone(_resolve_trained_model(root, manifest))
+
+            manifest.write_text(json.dumps({"trained_model": {"base_model": "local/base"}}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Metadados do adaptador incompletos"):
+                _resolve_trained_model(root, manifest)
+
+    def test_resolve_trained_model_reports_missing_adapter_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            adapter = root / "adapter"
+            adapter.mkdir()
+            manifest = root / "manifest.json"
+            valid_metadata = {
+                "adapter_dir": str(adapter),
+                "base_model": "local/base",
+                "method": "lora",
+                "precision": "fp32",
+            }
+            manifest.write_text(json.dumps({"trained_model": valid_metadata}), encoding="utf-8")
+            with self.assertRaisesRegex(FileNotFoundError, "adapter_config.json"):
+                _resolve_trained_model(root, manifest)
+
+            (adapter / "adapter_config.json").write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(FileNotFoundError, "Pesos do adaptador"):
+                _resolve_trained_model(root, manifest)
+
+    def test_transformers_adapter_runner_loads_and_runs_lora_on_cpu(self) -> None:
+        torch_module = ModuleType("torch")
+        torch_module.cuda = SimpleNamespace(is_available=Mock(return_value=False))
+        torch_module.float32 = "float32"
+        torch_module.inference_mode = Mock(return_value=nullcontext())
+
+        tokenizer = Mock()
+        tokenizer.chat_template = "available"
+        tokenizer.pad_token = None
+        tokenizer.eos_token = "eos"
+        tokenizer.pad_token_id = 7
+        tokenizer.apply_chat_template.return_value = "templated prompt"
+
+        class InputIds:
+            shape = (1, 3)
+
+            def to(self, device: str):
+                self.device = device
+                return self
+
+        tokenizer.return_value = {"input_ids": InputIds()}
+        tokenizer.decode.return_value = " 你好吗 "
+
+        base_model = Mock()
+        adapter_model = Mock()
+        adapter_model.device = "cpu"
+        # The generated sequence must support the prompt-slice operation.
+        class GeneratedSequence:
+            def __getitem__(self, item):
+                return "new tokens"
+
+        adapter_model.generate.return_value = [GeneratedSequence()]
+        peft_module = ModuleType("peft")
+        peft_module.PeftModel = Mock()
+        peft_module.PeftModel.from_pretrained.return_value = adapter_model
+        transformers_module = ModuleType("transformers")
+        transformers_module.AutoTokenizer = Mock()
+        transformers_module.AutoTokenizer.from_pretrained.return_value = tokenizer
+        transformers_module.AutoModelForCausalLM = Mock()
+        transformers_module.AutoModelForCausalLM.from_pretrained.return_value = base_model
+
+        trained_model = {
+            "method": "lora",
+            "precision": "fp32",
+            "base_model": "local/base",
+            "adapter_dir": "/models/adapter",
+        }
+        with patch.dict(
+            sys.modules,
+            {"torch": torch_module, "peft": peft_module, "transformers": transformers_module},
+        ):
+            runner = TransformersAdapterRunner(trained_model)
+            result = runner.run("你好")
+
+        tokenizer.pad_token = "eos"
+        tokenizer.apply_chat_template.assert_called_once()
+        transformers_module.AutoModelForCausalLM.from_pretrained.assert_called_once_with(
+            "local/base", torch_dtype="float32"
+        )
+        peft_module.PeftModel.from_pretrained.assert_called_once_with(base_model, "/models/adapter")
+        adapter_model.eval.assert_called_once()
+        adapter_model.generate.assert_called_once_with(
+            input_ids=tokenizer.return_value["input_ids"],
+            max_new_tokens=256,
+            do_sample=False,
+            pad_token_id=7,
+        )
+        self.assertEqual(result["response"], "你好吗")
+        self.assertEqual(result["recognized_characters"], ["你", "好"])
+        self.assertEqual(result["score"], 0.8)
+
+    def test_transformers_adapter_runner_rejects_unsupported_method_and_cpu_qlora(self) -> None:
+        torch_module = ModuleType("torch")
+        torch_module.cuda = SimpleNamespace(is_available=Mock(return_value=False))
+        torch_module.float32 = "float32"
+        peft_module = ModuleType("peft")
+        peft_module.PeftModel = Mock()
+        transformers_module = ModuleType("transformers")
+        transformers_module.AutoTokenizer = Mock()
+        transformers_module.AutoModelForCausalLM = Mock()
+
+        with patch.dict(
+            sys.modules,
+            {"torch": torch_module, "peft": peft_module, "transformers": transformers_module},
+        ):
+            with self.assertRaisesRegex(ValueError, "não suportado"):
+                TransformersAdapterRunner({"method": "other", "precision": "fp32"})
+            with self.assertRaisesRegex(RuntimeError, "requer uma GPU CUDA"):
+                TransformersAdapterRunner({"method": "qlora", "precision": "fp32"})
+
+    def test_simulate_reports_failed_ollama_model_creation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            model_root = root / "models"
+            modelfile = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+            modelfile.parent.mkdir(parents=True)
+            modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = root / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+            failed_create = subprocess.CompletedProcess(
+                args=["ollama", "create"],
+                returncode=1,
+                stdout="",
+                stderr="modelfile error",
+            )
+
+            with patch(
+                "src.app_simulation.simulation.subprocess.run",
+                return_value=failed_create,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "Falha ao criar FINAL: modelfile error"):
+                    simulate(
+                        model_root=model_root,
+                        output_dir=root / "simulations",
+                        phrases_path=phrases_path,
+                        count=1,
+                    )
+
+    def test_simulate_rejects_empty_model_catalog(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            with self.assertRaisesRegex(FileNotFoundError, "Nenhum snapshot/release"):
+                simulate(model_root=root, output_dir=root / "out", phrases_path=root / "missing.json")
+
+    def test_cli_runs_simulation_and_prints_json_result(self) -> None:
+        result = {"run_dir": "run", "best_model": "FINAL"}
+        stdout = io.StringIO()
+        with (
+            patch(
+                "sys.argv",
+                [
+                    "simulation",
+                    "--training-model-dir",
+                    "models",
+                    "--output-dir",
+                    "results",
+                    "--phrases",
+                    "phrases.json",
+                    "--count",
+                    "5",
+                    "--timeout",
+                    "20",
+                    "--threshold",
+                    "0.75",
+                ],
+            ),
+            patch("src.app_simulation.simulation.simulate", return_value=result) as run,
+            patch("src.app_simulation.simulation.print_summary") as print_summary,
+            redirect_stdout(stdout),
+        ):
+            main()
+
+        run.assert_called_once_with(
+            Path("models"), Path("results"), Path("phrases.json"), 5, 20, 0.75
+        )
+        print_summary.assert_called_once_with(result)
+        self.assertIn('"best_model": "FINAL"', stdout.getvalue())
+
+    def test_cli_rejects_threshold_outside_unit_interval(self) -> None:
+        with patch("sys.argv", ["simulation", "--threshold", "1.5"]):
+            with self.assertRaises(SystemExit) as error:
+                main()
+
+        self.assertEqual(error.exception.code, 2)
 
     def test_uses_catalog_order_and_names_instead_of_discovering_artifacts(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

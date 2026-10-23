@@ -24,6 +24,7 @@ from src.app_ia.training_pipeline import (
     write_modelfile,
 )
 from src.app_ia.pipeline.publishing import finalize_final
+from src.app_ia.pipeline.runner import _find_previous_adapter
 from src.app_ia.training import FineTuningConfig, FineTuningEngine, TrainingWeights
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -56,6 +57,57 @@ def create_mock_swpc_db(db_path: Path) -> None:
 
 
 class ModelTrainingTest(unittest.TestCase):
+    def test_find_previous_adapter_skips_untrained_snapshots_and_finds_latest_trained(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            snapshot_root = root / "snapshots"
+            untrained_manifest = snapshot_root / "dt1_snapshot" / "dt1_snapshot_manifest.json"
+            untrained_manifest.parent.mkdir(parents=True)
+            untrained_manifest.write_text(
+                json.dumps({"training": {"status": "not_trained"}}),
+                encoding="utf-8",
+            )
+            adapter_dir = snapshot_root / "dt2_snapshot" / "adapter"
+            adapter_dir.mkdir(parents=True)
+            trained_manifest = snapshot_root / "dt2_snapshot" / "dt2_snapshot_manifest.json"
+            trained_manifest.write_text(
+                json.dumps(
+                    {
+                        "training": {
+                            "status": "trained",
+                            "artifact_type": "peft_adapter",
+                            "output_dir": str(adapter_dir),
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            self.assertEqual(_find_previous_adapter(root, "dt4"), adapter_dir)
+            self.assertIsNone(_find_previous_adapter(root, "dt1"))
+            self.assertIsNone(_find_previous_adapter(root, "unknown"))
+
+    def test_find_previous_adapter_reports_missing_adapter_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            manifest = root / "snapshots" / "dt1_snapshot" / "dt1_snapshot_manifest.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "training": {
+                            "status": "trained",
+                            "artifact_type": "peft_adapter",
+                            "output_dir": str(root / "missing-adapter"),
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(FileNotFoundError, "Adaptador da rodada anterior"):
+                _find_previous_adapter(root, "dt2")
+
     def test_log_step_executes_without_errors(self) -> None:
         # Garante que log_step formata e imprime métricas sem exceções
         log_step("TESTE", "Executando passo de teste", metric1=10, metric2="ok")
