@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
 
 from src.app_ia.training_pipeline import (
@@ -443,6 +443,20 @@ class ModelTrainingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lora_dropout"):
             FineTuningConfig(lora_dropout=1)
 
+    def test_fine_tuning_config_rejects_invalid_ranges(self) -> None:
+        invalid_configs = (
+            {"precision": "int8"},
+            {"eval_split_ratio": 0},
+            {"epochs": 0},
+            {"max_length": 0},
+            {"logging_steps": 0},
+            {"lora_alpha": 0},
+            {"lora_target_modules": ()},
+        )
+        for values in invalid_configs:
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                FineTuningConfig(**values)
+
     def test_qlora_fails_clearly_without_cuda(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             dataset_path = Path(temp_dir) / "dataset.jsonl"
@@ -577,6 +591,168 @@ class ModelTrainingTest(unittest.TestCase):
                 is_trainable=True,
             )
             get_peft_model.assert_called_once()
+
+    def test_qlora_training_formats_examples_and_reports_overflowing_perplexity(self) -> None:
+        class FakeDataset:
+            def __init__(self, rows: list[dict[str, object]]) -> None:
+                self.rows = rows
+                self.column_names = list(rows[0]) if rows else []
+
+            def __len__(self) -> int:
+                return len(self.rows)
+
+            def map(self, function, batched: bool = False, **kwargs):
+                if batched:
+                    batch = {"text": [str(row["text"]) for row in self.rows]}
+                    mapped = function(batch)
+                    return FakeDataset(
+                        [{key: values[index] for key, values in mapped.items()} for index in range(len(self.rows))]
+                    )
+                return FakeDataset([function(row) for row in self.rows])
+
+            def train_test_split(self, **kwargs):
+                return {
+                    "train": FakeDataset(self.rows[:1]),
+                    "test": FakeDataset(self.rows[1:]),
+                }
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            dataset_path = base / "dataset.parquet"
+            dataset_path.touch()
+            raw_dataset = FakeDataset(
+                [
+                    {"messages": [{"role": "user", "content": "你好"}]},
+                    {"text": "世界"},
+                ]
+            )
+            tokenizer = Mock(pad_token=None, eos_token="eos", pad_token_id=0, chat_template=None)
+            tokenizer.side_effect = lambda texts, **kwargs: {"input_ids": [[1] for _ in texts]}
+            model = Mock(config=SimpleNamespace(pad_token_id=None, use_cache=True))
+            trainer = Mock()
+            trainer.train.return_value.metrics = {"train_loss": 0.25}
+            trainer.evaluate.return_value = {"eval_loss": 1000.0}
+            datasets = SimpleNamespace(load_dataset=Mock(return_value=raw_dataset))
+            transformers = SimpleNamespace(
+                AutoModelForCausalLM=SimpleNamespace(from_pretrained=Mock(return_value=model)),
+                AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=tokenizer)),
+                BitsAndBytesConfig=Mock(return_value="quantization"),
+                DataCollatorForLanguageModeling=Mock(return_value="collator"),
+                Trainer=Mock(return_value=trainer),
+                TrainingArguments=Mock(return_value="arguments"),
+            )
+            peft = SimpleNamespace(
+                LoraConfig=Mock(),
+                PeftConfig=Mock(),
+                PeftModel=Mock(),
+                TaskType=SimpleNamespace(CAUSAL_LM="CAUSAL_LM"),
+                get_peft_model=Mock(return_value=model),
+                prepare_model_for_kbit_training=Mock(return_value=model),
+            )
+            torch = SimpleNamespace(
+                cuda=SimpleNamespace(
+                    is_available=Mock(return_value=True),
+                    is_bf16_supported=Mock(return_value=True),
+                ),
+                float32="float32",
+                float16="float16",
+                bfloat16="bfloat16",
+            )
+
+            with patch.dict(
+                "sys.modules",
+                {
+                    "torch": torch,
+                    "transformers": transformers,
+                    "peft": peft,
+                    "datasets": datasets,
+                    "bitsandbytes": ModuleType("bitsandbytes"),
+                },
+            ):
+                result = FineTuningEngine(
+                    FineTuningConfig(method="qlora", base_model="local/model")
+                ).train(dataset_path, base / "output")
+
+            self.assertEqual(result["precision"], "bf16")
+            self.assertEqual(result["training_examples"], 1)
+            self.assertEqual(result["validation_examples"], 1)
+            self.assertIsNone(result["metrics"]["eval_perplexity"])
+            datasets.load_dataset.assert_called_once_with(
+                "parquet",
+                data_files=str(dataset_path),
+                split="train",
+            )
+            peft.prepare_model_for_kbit_training.assert_called_once_with(
+                model,
+                use_gradient_checkpointing=True,
+            )
+            tokenizer.assert_called_once_with(
+                ["user: 你好", "世界"],
+                truncation=True,
+                max_length=1024,
+                padding=False,
+            )
+            transformers.Trainer.assert_called_once()
+
+    def test_training_reports_missing_dependencies_dataset_and_precision_errors(self) -> None:
+        torch = SimpleNamespace(
+            cuda=SimpleNamespace(
+                is_available=Mock(return_value=False),
+                is_bf16_supported=Mock(return_value=False),
+            ),
+            float32="float32",
+            float16="float16",
+            bfloat16="bfloat16",
+        )
+        transformers = SimpleNamespace(
+            AutoModelForCausalLM=Mock(),
+            AutoTokenizer=Mock(),
+            BitsAndBytesConfig=Mock(),
+            DataCollatorForLanguageModeling=Mock(),
+            Trainer=Mock(),
+            TrainingArguments=Mock(),
+        )
+        peft = SimpleNamespace(
+            LoraConfig=Mock(),
+            PeftConfig=Mock(),
+            PeftModel=Mock(),
+            TaskType=SimpleNamespace(CAUSAL_LM="CAUSAL_LM"),
+            get_peft_model=Mock(),
+        )
+        dependencies = {
+            "torch": torch,
+            "datasets": SimpleNamespace(load_dataset=Mock()),
+            "transformers": transformers,
+            "peft": peft,
+        }
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            dataset_path = base / "dataset.jsonl"
+            dataset_path.write_text('{"text":"sample"}\n', encoding="utf-8")
+
+            with patch.dict("sys.modules", {**dependencies, "datasets": None}):
+                with self.assertRaisesRegex(RuntimeError, "transformers e datasets instalados"):
+                    FineTuningEngine().train(dataset_path, base / "output")
+
+            with patch.dict("sys.modules", dependencies):
+                with self.assertRaisesRegex(FileNotFoundError, "nao encontrado"):
+                    FineTuningEngine().train(base / "missing.jsonl", base / "output")
+                with self.assertRaisesRegex(RuntimeError, "precisao fp16 requer"):
+                    FineTuningEngine(FineTuningConfig(precision="fp16")).train(
+                        dataset_path,
+                        base / "output",
+                    )
+                with self.assertRaisesRegex(RuntimeError, "precisao bf16 requer"):
+                    FineTuningEngine(FineTuningConfig(precision="bf16")).train(
+                        dataset_path,
+                        base / "output",
+                    )
+
+                empty_dataset = MagicMock()
+                empty_dataset.__len__.return_value = 0
+                dependencies["datasets"].load_dataset.return_value = empty_dataset
+                with self.assertRaisesRegex(ValueError, "não contém exemplos"):
+                    FineTuningEngine().train(dataset_path, base / "output")
 
     def test_training_weights_calculate_batch_warmup_and_learning_rate(self) -> None:
         weights = TrainingWeights(

@@ -235,6 +235,340 @@ class DiscoverModelsTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "requer uma GPU CUDA"):
                 TransformersAdapterRunner({"method": "qlora", "precision": "fp32"})
 
+    def test_simulate_runs_ollama_and_writes_all_reports(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            model_root = root / "models"
+            modelfile = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+            modelfile.parent.mkdir(parents=True)
+            modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = root / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+
+            created = subprocess.CompletedProcess(
+                args=["ollama", "create"],
+                returncode=0,
+                stdout="created",
+                stderr="",
+            )
+            generated = subprocess.CompletedProcess(
+                args=["ollama", "run"],
+                returncode=0,
+                stdout="你好",
+                stderr="",
+            )
+            output_dir = root / "simulations"
+            with patch(
+                "src.app_simulation.simulation.subprocess.run",
+                side_effect=[created, generated],
+            ) as run:
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=output_dir,
+                    phrases_path=phrases_path,
+                    count=1,
+                )
+
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(result["best_model"], "FINAL")
+            self.assertEqual(result["models"][0]["average_score"], 1.0)
+            self.assertTrue(Path(result["run_dir"], "manifest.json").is_file())
+            self.assertTrue(Path(result["run_dir"], "summary.txt").is_file())
+            self.assertTrue((output_dir / "latest.json").is_file())
+            self.assertTrue((output_dir / "comparison_summary.txt").is_file())
+            self.assertEqual(len(list(output_dir.glob("20*.json"))), 1)
+
+    def test_simulate_runs_trained_adapter_backend(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            model_root = root / "models"
+            adapter = model_root / "snapshots" / "dt1_snapshot" / "adapter"
+            adapter.mkdir(parents=True)
+            (adapter / "adapter_config.json").write_text("{}", encoding="utf-8")
+            (adapter / "adapter_model.safetensors").write_bytes(b"weights")
+            model_dir = adapter.parent
+            (model_dir / "Modelfile.dt1.snapshot").write_text("FROM llama3:8b\n", encoding="utf-8")
+            (model_dir / "dt1_snapshot_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "trained_model": {
+                            "adapter_dir": str(adapter),
+                            "base_model": "local/base",
+                            "method": "lora",
+                            "precision": "fp32",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            phrases_path = root / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+            runner = Mock()
+            runner.run.return_value = {
+                "phrase": "你好",
+                "response": "你好",
+                "score": 1.0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "return_code": 0,
+                "ok": True,
+                "recognized_characters": ["你", "好"],
+            }
+
+            with patch(
+                "src.app_simulation.simulation.TransformersAdapterRunner",
+                return_value=runner,
+            ) as load_runner:
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=root / "simulations",
+                    phrases_path=phrases_path,
+                    count=1,
+                )
+
+            load_runner.assert_called_once()
+            runner.run.assert_called_once_with("你好")
+            self.assertEqual(result["models"][0]["backend"], "transformers_peft")
+
+    def test_transformers_adapter_runner_runs_qlora_without_chat_template(self) -> None:
+        torch_module = ModuleType("torch")
+        torch_module.cuda = SimpleNamespace(
+            is_available=Mock(return_value=True),
+            is_bf16_supported=Mock(return_value=True),
+        )
+        torch_module.float32 = "float32"
+        torch_module.float16 = "float16"
+        torch_module.bfloat16 = "bfloat16"
+        torch_module.inference_mode = Mock(return_value=nullcontext())
+
+        class InputIds:
+            shape = (1, 2)
+
+            def to(self, device: str):
+                return self
+
+        class GeneratedSequence:
+            def __getitem__(self, item):
+                return "generated tokens"
+
+        tokenizer = Mock(
+            chat_template=None,
+            pad_token="pad",
+            pad_token_id=0,
+        )
+        tokenizer.return_value = {"input_ids": InputIds()}
+        tokenizer.decode.return_value = " 你好 "
+        model = Mock(device=None)
+        model.generate.return_value = [GeneratedSequence()]
+        peft_module = ModuleType("peft")
+        peft_module.PeftModel = Mock()
+        peft_module.PeftModel.from_pretrained.return_value = model
+        transformers_module = ModuleType("transformers")
+        transformers_module.AutoTokenizer = Mock()
+        transformers_module.AutoTokenizer.from_pretrained.return_value = tokenizer
+        transformers_module.AutoModelForCausalLM = Mock()
+        transformers_module.AutoModelForCausalLM.from_pretrained.return_value = Mock()
+        transformers_module.BitsAndBytesConfig = Mock(return_value="4bit-config")
+        trained_model = {
+            "method": "qlora",
+            "precision": "bf16",
+            "base_model": "local/base",
+            "adapter_dir": "/models/adapter",
+        }
+
+        with patch.dict(
+            sys.modules,
+            {
+                "torch": torch_module,
+                "peft": peft_module,
+                "transformers": transformers_module,
+                "bitsandbytes": ModuleType("bitsandbytes"),
+            },
+        ):
+            runner = TransformersAdapterRunner(trained_model)
+            result = runner.run("你好")
+
+        transformers_module.BitsAndBytesConfig.assert_called_once_with(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype="bfloat16",
+        )
+        transformers_module.AutoModelForCausalLM.from_pretrained.assert_called_once()
+        self.assertEqual(result["response"], "你好")
+        self.assertEqual(result["score"], 1.0)
+
+    def test_transformers_adapter_runner_rejects_unsupported_bf16(self) -> None:
+        torch_module = ModuleType("torch")
+        torch_module.cuda = SimpleNamespace(
+            is_available=Mock(return_value=True),
+            is_bf16_supported=Mock(return_value=False),
+        )
+        torch_module.float32 = "float32"
+        torch_module.float16 = "float16"
+        torch_module.bfloat16 = "bfloat16"
+        with patch.dict(
+            sys.modules,
+            {
+                "torch": torch_module,
+                "peft": SimpleNamespace(PeftModel=Mock()),
+                "transformers": SimpleNamespace(
+                    AutoTokenizer=Mock(),
+                    AutoModelForCausalLM=Mock(),
+                ),
+            },
+        ):
+            with self.assertRaisesRegex(RuntimeError, "não oferece suporte a bfloat16"):
+                TransformersAdapterRunner(
+                    {
+                        "method": "lora",
+                        "precision": "bf16",
+                        "base_model": "local/base",
+                        "adapter_dir": "/models/adapter",
+                    }
+                )
+
+    def test_discover_numbered_and_legacy_release_precedence(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir)
+            numbered_release = model_root / "releases" / "RELEASE_1" / "Modelfile.RELEASE_1"
+            numbered_release.parent.mkdir(parents=True)
+            numbered_release.write_text("FROM llama3:8b\n", encoding="utf-8")
+            legacy_release = model_root / "release" / "Modelfile.release"
+            legacy_release.parent.mkdir(parents=True)
+            legacy_release.write_text("FROM llama3:8b\n", encoding="utf-8")
+
+            self.assertEqual(
+                [model["name"] for model in discover_models(model_root)],
+                ["RELEASE_1"],
+            )
+
+            numbered_release.unlink()
+            self.assertEqual(
+                [model["name"] for model in discover_models(model_root)],
+                ["release"],
+            )
+
+    def test_discover_rejects_invalid_catalog_model_name(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir)
+            (model_root / "ia_llama_models.txt").write_text("unexpected\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Nome de modelo invalido"):
+                discover_models(model_root)
+
+    def test_discover_resolves_relative_peft_adapters_for_release_and_final(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir) / "models"
+            release_dir = model_root / "releases" / "RELEASE_1"
+            final_dir = model_root / "final" / "FINAL"
+            legacy_release_dir = model_root / "release"
+            for directory in (release_dir, final_dir, legacy_release_dir):
+                directory.mkdir(parents=True)
+            for directory in (release_dir, final_dir, legacy_release_dir):
+                adapter = directory / "adapter"
+                adapter.mkdir()
+                (adapter / "adapter_config.json").write_text("{}", encoding="utf-8")
+                (adapter / "adapter_model.safetensors").write_bytes(b"weights")
+
+            (release_dir / "Modelfile.RELEASE_1").write_text("FROM base\n", encoding="utf-8")
+            (release_dir / "RELEASE_1_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "trained_model": {
+                            "adapter_dir": "adapter",
+                            "base_model": "local/base",
+                            "method": "lora",
+                            "precision": "fp32",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (final_dir / "Modelfile.FINAL").write_text("FROM base\n", encoding="utf-8")
+            (final_dir / "FINAL_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "trained_model": {
+                            "adapter_dir": str(final_dir / "adapter"),
+                            "base_model": "local/base",
+                            "method": "qlora",
+                            "precision": "bf16",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (legacy_release_dir / "Modelfile.release").write_text("FROM base\n", encoding="utf-8")
+            (legacy_release_dir / "release_manifest.json").write_text(
+                json.dumps(
+                    {
+                        "trained_model": {
+                            "adapter_dir": str(legacy_release_dir / "adapter"),
+                            "base_model": "local/base",
+                            "method": "lora",
+                            "precision": "fp32",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            initial = discover_models(model_root)
+            self.assertEqual(
+                [(model["name"], model["backend"]) for model in initial],
+                [("RELEASE_1", "transformers_peft"), ("FINAL", "transformers_peft")],
+            )
+            (release_dir / "Modelfile.RELEASE_1").unlink()
+            fallback = discover_models(model_root)
+            self.assertEqual(
+                [(model["name"], model["backend"]) for model in fallback],
+                [("FINAL", "transformers_peft"), ("release", "transformers_peft")],
+            )
+
+    def test_transformers_adapter_runner_reports_missing_optional_dependencies(self) -> None:
+        with patch.dict("sys.modules", {"torch": None, "peft": None, "transformers": None}):
+            with self.assertRaisesRegex(RuntimeError, "requer torch, transformers e peft"):
+                TransformersAdapterRunner(
+                    {
+                        "method": "lora",
+                        "precision": "fp32",
+                        "base_model": "local/base",
+                        "adapter_dir": "/models/adapter",
+                    }
+                )
+
+        torch_module = ModuleType("torch")
+        torch_module.cuda = SimpleNamespace(
+            is_available=Mock(return_value=True),
+            is_bf16_supported=Mock(return_value=True),
+        )
+        torch_module.float32 = "float32"
+        torch_module.float16 = "float16"
+        torch_module.bfloat16 = "bfloat16"
+        with patch.dict(
+            sys.modules,
+            {
+                "torch": torch_module,
+                "peft": SimpleNamespace(PeftModel=Mock()),
+                "transformers": SimpleNamespace(
+                    AutoTokenizer=Mock(),
+                    AutoModelForCausalLM=Mock(),
+                    BitsAndBytesConfig=Mock(),
+                ),
+                "bitsandbytes": None,
+            },
+        ):
+            with self.assertRaisesRegex(RuntimeError, "requer bitsandbytes"):
+                TransformersAdapterRunner(
+                    {
+                        "method": "qlora",
+                        "precision": "fp32",
+                        "base_model": "local/base",
+                        "adapter_dir": "/models/adapter",
+                    }
+                )
+
     def test_simulate_reports_failed_ollama_model_creation(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)

@@ -1,3 +1,5 @@
+Versão 0.10.2 (2026-10-23): amplia os testes de datasets, Parquet, treinamento, simulação e SWPC; estabelece cobertura mínima de 95% e confirma a meta com 158 testes e 34 subtestes aprovados.
+
 Versão 0.10.1 (2026-10-22): amplia a suíte de testes para CLIs, tokenizer, geração XGrammar, pipeline e simulação PEFT/Ollama; alcança 85% de cobertura total com 134 testes aprovados.
 
 Versão 0.10.0 (2026-10-21): integra o Coverage.py para relatórios de cobertura de testes em HTML e terminal, padroniza a configuração com .coveragerc e adiciona novos alvos de teste e cobertura ao Makefile.

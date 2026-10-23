@@ -6,7 +6,9 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from importlib import import_module
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from src.app_ia.dataset_builder import (
     BASE_DIR,
@@ -23,12 +25,21 @@ from src.app_ia.dataset_builder import (
     to_relative_path,
 )
 from src.app_ia.services import DatasetService
+from src.app_ia.services import ModelTrainingService
+from src.app_ia import dataset_builder
 from src.app_legados.app_training_dataset import parse_args as parse_dataset_args
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 
 class TrainingDatasetUnitTest(unittest.TestCase):
+    def test_version_modules_expose_release_metadata(self) -> None:
+        for module_name in ("src.version", "src.app_ia.version"):
+            with self.subTest(module=module_name):
+                version = import_module(module_name)
+                self.assertRegex(version.__version__, r"^\d+\.\d+\.\d+$")
+                self.assertRegex(version.__build_date__, r"^\d{4}-\d{2}-\d{2}$")
+
     def test_dataset_cli_parses_parquet_options(self) -> None:
         args = parse_dataset_args(
             ["--source-parquet", "assets/dataset/corpus.parquet", "--max-files", "5"]
@@ -102,15 +113,18 @@ class TrainingDatasetUnitTest(unittest.TestCase):
                 )
                 conn.execute("INSERT INTO hanzi VALUES (1, '水')")
                 conn.execute("INSERT INTO hanzi VALUES (2, '晓')")
+                conn.execute("INSERT INTO hanzi VALUES (3, NULL)")
                 conn.execute("INSERT INTO swpc_code VALUES (10, '水')")
                 conn.execute("INSERT INTO swpc_code VALUES (20, '日')")
                 conn.execute("INSERT INTO swpc_code VALUES (21, '尧')")
 
                 # 水 -> [水]
                 conn.execute("INSERT INTO hanzi_swpc VALUES (1, 10, 1)")
+                conn.execute("INSERT INTO hanzi_swpc VALUES (1, 10, 2)")
                 # 晓 -> [日, 尧]
                 conn.execute("INSERT INTO hanzi_swpc VALUES (2, 20, 1)")
                 conn.execute("INSERT INTO hanzi_swpc VALUES (2, 21, 2)")
+                conn.execute("INSERT INTO hanzi_swpc VALUES (3, 20, 1)")
 
             mapping = load_swpc_character_map(db_path)
             self.assertEqual(mapping.get("水"), ["水"])
@@ -196,6 +210,35 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             self.assertEqual(summary_data["files_processed"], 2)
             self.assertEqual(len(summary_data["files"]), 2)
 
+    def test_build_training_dataset_reports_empty_files_to_callback(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_dir = base / "training"
+            training_dir.mkdir()
+            (training_dir / "001-empty.txt").write_text(" \n", encoding="utf-8")
+            (training_dir / "002-valid.txt").write_text("水", encoding="utf-8")
+            db_path = base / "swpc.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE hanzi (hanzi_id INTEGER PRIMARY KEY, character_char TEXT);
+                    CREATE TABLE swpc_code (code_id INTEGER PRIMARY KEY, component_char TEXT);
+                    CREATE TABLE hanzi_swpc (hanzi_id INTEGER, code_id INTEGER, position INTEGER);
+                    """
+                )
+            progress = Mock()
+
+            result = build_training_dataset(
+                training_dir,
+                db_path,
+                base / "out.jsonl",
+                base / "summary.json",
+                progress_callback=progress,
+            )
+
+            self.assertEqual(result["dataset_records"], 1)
+            self.assertEqual(progress.call_args_list, [unittest.mock.call(1, 2), unittest.mock.call(2, 2)])
+
     def test_build_training_dataset_missing_dir_raises(self) -> None:
         missing_dir = Path("/path/to/nonexistent/training")
         fake_db = Path("/fake/db.sqlite")
@@ -272,6 +315,39 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             self.assertEqual(assistant_content["source_file"], "1.txt")
             self.assertIn("swpc_analysis", assistant_content)
             self.assertIn("decoded", assistant_content)
+
+    def test_convert_jsonl_skips_empty_rows_and_stops_at_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            input_path = base / "input.jsonl"
+            output_path = base / "nested" / "finetuning.jsonl"
+            records = [
+                {"text": "  "},
+                {
+                    "source_file": "first.txt",
+                    "text": "水" * 3001,
+                    "token_analysis": [
+                        {"token": "水", "token_type": "chinese", "has_swpc_mapping": True}
+                    ],
+                },
+                {"source_file": "second.txt", "text": "木"},
+            ]
+            input_path.write_text(
+                "\n" + "\n".join(json.dumps(record, ensure_ascii=False) for record in records),
+                encoding="utf-8",
+            )
+
+            result = convert_jsonl_to_finetuning_dataset(input_path, output_path, max_records=1)
+
+            self.assertEqual(result["records_generated"], 1)
+            converted = json.loads(output_path.read_text(encoding="utf-8"))
+            user_message = converted["messages"][1]["content"]
+            self.assertEqual(user_message.count("水"), 3000)
+            assistant = json.loads(converted["messages"][2]["content"])
+            self.assertEqual(
+                assistant["swpc_analysis"]["top_swpc_mapped_tokens"],
+                [{"token": "水", "token_type": "chinese", "swpc_components": []}],
+            )
 
     def test_convert_jsonl_missing_input_raises(self) -> None:
         missing_input = Path("/path/to/nonexistent.jsonl")
@@ -369,6 +445,47 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             self.assertEqual(summary_data["dataset_size"], 1)
             self.assertEqual(summary_data["files_processed"], 1)
 
+    def test_build_training_dataset_from_parquet_skips_empty_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            db_path = base / "swpc.sqlite"
+            with sqlite3.connect(db_path) as conn:
+                conn.executescript(
+                    """
+                    CREATE TABLE hanzi (hanzi_id INTEGER PRIMARY KEY, character_char TEXT);
+                    CREATE TABLE swpc_code (code_id INTEGER PRIMARY KEY, component_char TEXT);
+                    CREATE TABLE hanzi_swpc (hanzi_id INTEGER, code_id INTEGER, position INTEGER);
+                    """
+                )
+            source_file = base / "source.parquet"
+            reader = Mock(
+                files=[source_file],
+                get_total_rows=Mock(return_value=1),
+                iter_texts=Mock(
+                    return_value=iter(
+                        [
+                            {
+                                "index": 0,
+                                "text": "",
+                                "source_file": source_file.name,
+                                "source_path": str(source_file),
+                            }
+                        ]
+                    )
+                ),
+            )
+            with patch.object(dataset_builder, "ParquetReader", return_value=reader):
+                result = build_training_dataset_from_parquet(
+                    source_file,
+                    db_path,
+                    base / "out.jsonl",
+                    base / "summary.json",
+                )
+
+            self.assertEqual(result["dataset_records"], 0)
+            self.assertEqual(result["aggregate_summary"]["dataset_size"], 0)
+            self.assertEqual((base / "out.jsonl").read_text(encoding="utf-8"), "")
+
     def test_dataset_service_build_from_parquet(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             base = Path(temp_dir)
@@ -398,6 +515,47 @@ class TrainingDatasetUnitTest(unittest.TestCase):
             )
             self.assertEqual(res["dataset_records"], 1)
             self.assertTrue((base / "ft.jsonl").exists())
+
+    def test_services_delegate_build_and_model_training(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            expected_dataset = {"dataset_records": 1}
+            with (
+                patch("src.app_ia.services.build_training_dataset", return_value=expected_dataset) as build,
+                patch(
+                    "src.app_ia.services.convert_jsonl_to_finetuning_dataset",
+                    return_value={"records_generated": 1},
+                ) as convert,
+            ):
+                result = DatasetService(base / "db.sqlite").build(
+                    base / "training",
+                    base / "out.jsonl",
+                    base / "summary.json",
+                    base / "finetuning.jsonl",
+                    max_files=2,
+                )
+
+            self.assertEqual(result["finetuning"]["records_generated"], 1)
+            build.assert_called_once()
+            convert.assert_called_once()
+
+            engine = Mock()
+            engine.train.return_value = {"status": "trained"}
+            with patch("src.app_ia.services.FineTuningEngine", return_value=engine) as engine_factory:
+                training_service = ModelTrainingService()
+                trained = training_service.train(
+                    base / "input.jsonl",
+                    base / "checkpoint",
+                    base / "initial-adapter",
+                )
+
+            engine_factory.assert_called_once()
+            self.assertEqual(trained, {"status": "trained"})
+            engine.train.assert_called_once_with(
+                base / "input.jsonl",
+                base / "checkpoint",
+                base / "initial-adapter",
+            )
 
 
 if __name__ == "__main__":
