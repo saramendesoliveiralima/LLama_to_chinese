@@ -73,6 +73,46 @@ class ParquetReaderTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ParquetReader(txt_file)
 
+    def test_reader_validates_list_sources_and_empty_directories(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            parquet_file = create_sample_parquet(base / "nested" / "data.parquet", ["文本"])
+
+            reader = ParquetReader([base / "nested", parquet_file])
+            self.assertEqual(reader.files, [parquet_file])
+
+            with self.assertRaises(FileNotFoundError):
+                ParquetReader([base / "missing"])
+
+            empty_dir = base / "empty"
+            empty_dir.mkdir()
+            with self.assertRaisesRegex(FileNotFoundError, "Nenhum arquivo Parquet"):
+                ParquetReader(empty_dir)
+
+            text_file = base / "not-parquet.txt"
+            text_file.write_text("data", encoding="utf-8")
+            with self.assertRaises(FileNotFoundError):
+                ParquetReader._resolve_source_files([text_file])
+
+    def test_reader_validates_offsets_and_skips_null_or_blank_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            first = base / "first.parquet"
+            second = base / "second.parquet"
+            table1 = pa.Table.from_pydict({"text": ["one", "two"]})
+            table2 = pa.Table.from_pydict({"text": [None, " ", "three"]})
+            pq.write_table(table1, first)
+            pq.write_table(table2, second)
+
+            reader = ParquetReader([first, second])
+            with self.assertRaisesRegex(ValueError, "offset não pode ser negativo"):
+                list(reader.iter_texts(offset=-1))
+            self.assertEqual(list(reader.iter_texts(max_records=0)), [])
+
+            values = list(reader.iter_texts(offset=2))
+            self.assertEqual([item["text"] for item in values], ["three"])
+            self.assertEqual(values[0]["index"], 0)
+
     def test_reader_iter_texts_with_limits_and_offset(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             pq_file = Path(temp_dir) / "corpus.parquet"

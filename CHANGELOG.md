@@ -5,6 +5,29 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.10.2] - 2026-10-23
+
+### Modificado
+
+- Definida cobertura mínima global de 95% no `.coveragerc`, fazendo o relatório falhar quando a meta não for atingida
+- Documentada no README a meta de cobertura e a inclusão de desvios condicionais na aferição
+
+### Removido
+
+- Eliminadas definições duplicadas e inacessíveis de utilitários no módulo legado `app_com_swpc`
+
+### Testado
+
+- Ampliados os testes de datasets, leitura Parquet, treinamento LoRA/QLoRA, simulação e parser/gramática SWPC
+- Cobertos caminhos de erro, configurações de dependências externas e relatórios da simulação com dependências simuladas
+
+### Verificado
+
+- Suíte completa: 158 testes e 34 subtestes aprovados
+- Cobertura total confirmada em 95% pelo `coverage report`
+
+---
+
 ## [0.10.1] - 2026-10-22
 
 ### Testado

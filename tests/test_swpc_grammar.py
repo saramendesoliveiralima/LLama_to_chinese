@@ -89,6 +89,13 @@ class SwpcGrammarTest(unittest.TestCase):
             with self.subTest(structure=structure):
                 self.assertFalse(validate_structure(structure, terminals))
 
+    def test_validator_handles_nested_commas_and_whitespace(self) -> None:
+        terminals = {"水", "木", "雨", "日", "口"}
+
+        self.assertTrue(validate_structure("  LR( TB(水,木) , TMB(雨,日,口) ) ", terminals))
+        self.assertFalse(validate_structure("LR(水,,木)", terminals))
+        self.assertFalse(validate_structure("LR(水,木,雨)", terminals))
+
     def test_experiment_errors_are_compact(self) -> None:
         error = RuntimeError("falha principal\n" + "detalhe " * 200)
 
@@ -135,6 +142,91 @@ class SwpcGrammarTest(unittest.TestCase):
             self.assertIn('Tp_u2193_ ::= ( "⺮" ) | ( "水" )', grammar)
             self.assertEqual(grammar.count("Tp_u2193_ ::="), 1)
             xgr.Grammar.from_ebnf(grammar)
+
+    def test_generator_covers_nested_node_shapes_and_rule_name_collisions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = Path(directory) / "swpc.sqlite"
+            grammar_path = Path(directory) / "swpc.bnf"
+            with sqlite3.connect(db_path) as connection:
+                connection.executescript(
+                    """
+                    CREATE TABLE swpc_code (code_unit TEXT, component_char TEXT);
+                    CREATE TABLE macro_units (mu_name TEXT, unit_json TEXT);
+                    CREATE TABLE bnf_structures (hanzi_id INTEGER, bnf_structure TEXT);
+                    CREATE TABLE hanzi (hanzi_id INTEGER, character_char TEXT);
+                    """
+                )
+                connection.executemany(
+                    "INSERT INTO swpc_code VALUES (?, ?)",
+                    [("a-b", "木"), ("a_u002d_b", "目"), ("9", "水")],
+                )
+                connection.executemany(
+                    "INSERT INTO macro_units VALUES (?, ?)",
+                    [
+                        ("a-b", json.dumps({"v": "木"}, ensure_ascii=False)),
+                        ("reference", json.dumps({"v": "$a-b"}, ensure_ascii=False)),
+                        ("sequence", json.dumps({"op": "LR", "args": ["木", {"v": "a-b"}]}, ensure_ascii=False)),
+                        ("delimited", json.dumps({"op": "TB", "t": "雨", "b": "日", "delim": ","}, ensure_ascii=False)),
+                        ("unknown_op", json.dumps({"op": "OTHER", "b": "水", "t": "口"}, ensure_ascii=False)),
+                        ("plain_mapping", json.dumps({"l": "人"}, ensure_ascii=False)),
+                        ("number", json.dumps(7)),
+                        ("empty", "null"),
+                    ],
+                )
+                connection.executemany(
+                    "INSERT INTO bnf_structures VALUES (?, ?)",
+                    [
+                        (1, json.dumps({"op": "TMB", "args": ["水", "木", "日"]}, ensure_ascii=False)),
+                        (2, "not-json"),
+                        (3, "null"),
+                    ],
+                )
+                connection.executemany(
+                    "INSERT INTO hanzi VALUES (?, ?)",
+                    [(1, "竹"), (2, None), (3, "空")],
+                )
+
+            with patch.object(xgr.Grammar, "from_ebnf"):
+                grammar = build_ebnf_from_db(db_path, grammar_path)
+
+            self.assertIn('a_u002d_b ::= ( "木" ) | ( "木" )', grammar)
+            self.assertIn('a_u002d_b_2 ::= "目"', grammar)
+            self.assertIn('rule_9 ::= "水"', grammar)
+            self.assertIn("reference ::= a_u002d_b", grammar)
+            self.assertIn('sequence ::= ( "木" a_u002d_b )', grammar)
+            self.assertIn('delimited ::= ( "雨" "," "日" )', grammar)
+            self.assertIn('unknown_op ::= ( "水" "口" )', grammar)
+            self.assertIn('plain_mapping ::= "人"', grammar)
+            self.assertIn('number ::= "7"', grammar)
+            self.assertIn('HANZI_1 ::= ( "水" "木" "日" )', grammar)
+            self.assertIn('HANZI_2 ::= "not-json"', grammar)
+            self.assertNotIn("HANZI_3 ::=", grammar)
+            self.assertIn("# HANZI_1 = 竹", grammar)
+            self.assertTrue(grammar_path.is_file())
+
+    def test_generator_rejects_unprocessable_macro_and_invalid_grammar(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = Path(directory) / "swpc.sqlite"
+            grammar_path = Path(directory) / "swpc.bnf"
+            with sqlite3.connect(db_path) as connection:
+                connection.executescript(
+                    """
+                    CREATE TABLE swpc_code (code_unit TEXT, component_char TEXT);
+                    CREATE TABLE macro_units (mu_name TEXT, unit_json TEXT);
+                    CREATE TABLE bnf_structures (hanzi_id INTEGER, bnf_structure TEXT);
+                    CREATE TABLE hanzi (hanzi_id INTEGER, character_char TEXT);
+                    INSERT INTO macro_units VALUES ('broken', '{"v": []}');
+                    """
+                )
+            with self.assertRaisesRegex(ValueError, "Erro ao analisar macro_unit broken"):
+                build_ebnf_from_db(db_path, grammar_path)
+
+            with sqlite3.connect(db_path) as connection:
+                connection.execute("DELETE FROM macro_units")
+                connection.execute("INSERT INTO swpc_code VALUES ('unit', '水')")
+            with patch.object(xgr.Grammar, "from_ebnf", side_effect=ValueError("invalid")):
+                with self.assertRaisesRegex(ValueError, "não é aceita pelo XGrammar"):
+                    build_ebnf_from_db(db_path, grammar_path)
 
     def test_extract_structure_tolerates_truncation_and_formatting(self) -> None:
         # JSON válido padrão

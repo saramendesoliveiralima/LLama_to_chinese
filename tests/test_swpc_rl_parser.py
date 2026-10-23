@@ -4,17 +4,24 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 from src.app_ia.training_pipeline import resolve_round_source_model
+from src.app_legados import app_rl_swpc_parser
 from src.app_legados.app_rl_swpc_parser import (
     PolicyGradientAgent,
     _safe_relative_path,
     analyze_word_candidates,
     build_xgrammar_constraint,
     export_parser_result,
+    main,
     load_swpc_character_map,
     load_swpc_word_map,
     parse_training_documents,
@@ -171,6 +178,67 @@ class SwpcRlParserTest(unittest.TestCase):
         self.assertEqual(validate_candidate_with_grammar("TMB(水,木,日)", constraint), 1.0)
         self.assertEqual(validate_candidate_with_grammar("OTHER(水)", constraint), 0.5)
 
+    def test_build_xgrammar_constraint_handles_unavailable_empty_and_compilation_error(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            grammar_path = Path(temp_dir) / "grammar.ebnf"
+            with patch.object(app_rl_swpc_parser, "xgr", None):
+                self.assertIsNone(build_xgrammar_constraint(grammar_path))
+
+            with patch.object(app_rl_swpc_parser, "xgr", SimpleNamespace()):
+                self.assertIsNone(build_xgrammar_constraint(grammar_path))
+                grammar_path.write_text(" \n", encoding="utf-8")
+                self.assertIsNone(build_xgrammar_constraint(grammar_path))
+                grammar_path.write_text('root ::= "水"\n', encoding="utf-8")
+
+                tokenizer_info = SimpleNamespace(from_huggingface=lambda *args, **kwargs: "tokenizer")
+
+                class Compiler:
+                    def __init__(self, tokenizer):
+                        self.tokenizer = tokenizer
+
+                    def compile_grammar(self, grammar):
+                        return ("compiled", grammar)
+
+                fake_xgrammar = SimpleNamespace(
+                    TokenizerInfo=tokenizer_info,
+                    GrammarCompiler=Compiler,
+                )
+                with patch.object(app_rl_swpc_parser, "xgr", fake_xgrammar):
+                    constraint = build_xgrammar_constraint(grammar_path)
+                self.assertEqual(constraint["compiled"], ("compiled", 'root ::= "水"\n'))
+
+                failing_xgrammar = SimpleNamespace(
+                    TokenizerInfo=tokenizer_info,
+                    GrammarCompiler=Mock(side_effect=RuntimeError("compile error")),
+                )
+                with patch.object(app_rl_swpc_parser, "xgr", failing_xgrammar):
+                    failed = build_xgrammar_constraint(grammar_path)
+                self.assertIsNone(failed["compiled"])
+
+    def test_parse_training_documents_handles_text_without_chinese(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_dir = base / "training"
+            training_dir.mkdir()
+            (training_dir / "ascii.txt").write_text("plain text 123", encoding="utf-8")
+            (training_dir / "mixed.txt").write_text("水abc", encoding="utf-8")
+            db_path = base / "swpc.sqlite"
+            create_mock_rl_db(db_path)
+
+            records = parse_training_documents(
+                training_dir=training_dir,
+                db_path=db_path,
+                grammar_path=None,
+                agent=PolicyGradientAgent(),
+            )
+
+            self.assertEqual([record["source_file"] for record in records], ["ascii.txt", "mixed.txt"])
+            self.assertEqual(records[0]["chars"], [])
+            self.assertEqual(records[0]["words"], [])
+            self.assertEqual(records[0]["features"]["coverage"], 0.0)
+            self.assertEqual(records[0]["grammar_validity"], 0.0)
+            self.assertEqual(records[1]["chars"], ["水"])
+
     def test_safe_relative_path(self) -> None:
         base = Path("/root/base")
         sub = base / "child" / "file.txt"
@@ -215,6 +283,39 @@ class SwpcRlParserTest(unittest.TestCase):
             payload = json.loads(out_file.read_text(encoding="utf-8"))
             self.assertEqual(payload["record_count"], 1)
 
+    def test_cli_exports_records_and_handles_empty_input(self) -> None:
+        args = [
+            "parser",
+            "--training-dir",
+            "training",
+            "--db-path",
+            "mapping.sqlite",
+            "--grammar-path",
+            "grammar.ebnf",
+            "--output",
+            "result.json",
+        ]
+        for records in (
+            [{"source_file": "sample.txt", "reward": 0.8}],
+            [],
+        ):
+            stdout = StringIO()
+            with (
+                patch.object(sys, "argv", args),
+                patch.object(app_rl_swpc_parser, "parse_training_documents", return_value=records) as parse_documents,
+                patch.object(
+                    app_rl_swpc_parser,
+                    "export_parser_result",
+                    return_value={"record_count": len(records), "output_path": "result.json"},
+                ) as export_result,
+                redirect_stdout(stdout),
+            ):
+                main()
+
+            parse_documents.assert_called_once()
+            export_result.assert_called_once_with(records, output_path=Path("result.json"))
+            self.assertIn("Registros processados:", stdout.getvalue())
+            self.assertEqual("Primeiro arquivo:" in stdout.getvalue(), bool(records))
 
     def test_resolve_round_source_model_uses_previous_snapshot_as_base(self) -> None:
         from src.app_ia.training_pipeline import resolve_round_source_model

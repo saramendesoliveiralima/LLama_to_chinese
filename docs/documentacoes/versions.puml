@@ -26,6 +26,8 @@ package "Outubro 2026" #FDEBD0 {
   rectangle "v0.9.0\n18 Out" as V090
   rectangle "v0.9.1\n20 Out" as V091
   rectangle "v0.10.0\n21 Out" as V0100
+  rectangle "v0.10.1\n22 Out" as V0101
+  rectangle "v0.10.2\n23 Out" as V0102
 }
 
 V000 --> V010
@@ -40,6 +42,8 @@ V070 --> V080
 V080 --> V090
 V090 --> V091
 V091 --> V0100
+V0100 --> V0101
+V0101 --> V0102
 
 note bottom of V000 #D6EAF8
 Registra as primeiras ideias e protótipos
@@ -124,6 +128,19 @@ note bottom of V0100 #FDEBD0
 Integra o Coverage.py para relatórios
 de cobertura de testes em HTML e terminal,
 com automação via Makefile e scripts.
+end note
+
+note bottom of V0101 #FDEBD0
+Amplia testes de CLIs, tokenizer, XGrammar,
+pipeline e simulação PEFT/Ollama; alcança
+85% de cobertura total.
+end note
+
+note bottom of V0102 #FDEBD0
+Amplia os testes do projeto, estabelece
+cobertura mínima global de 95% e remove
+definições duplicadas e inacessíveis
+no módulo legado app_com_swpc.
 end note
 
 @enduml

@@ -739,6 +739,7 @@ O projeto conta com suítes de testes unitários abrangendo os módulos de pipel
 ## Cobertura de Código (Coverage.py)
 
 O projeto está integrado ao **Coverage.py** para aferição de cobertura de código da pasta `src/` e geração de relatórios tanto em modo texto no terminal quanto em HTML interativo.
+O relatório considera desvios condicionais e exige cobertura mínima global de 95%; `coverage report` falha se a meta não for atingida.
 
 ### 1. Via Script Shell (Linux / macOS)
 
