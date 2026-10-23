@@ -1,0 +1,140 @@
+@startuml banco_swpc_bnf_db
+
+title Modelo entidade-relacionamento do banco SWPC / SWWC
+
+hide circle
+skinparam backgroundColor #FAFAF7
+skinparam entity {
+  BackgroundColor #E8F1F2
+  BorderColor #315C63
+  FontColor #17343A
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #B98724
+  FontColor #4A3813
+}
+
+entity "levels" as levels {
+  * level_id : INTEGER <<PK>>
+  --
+  * level_name : TEXT <<UNIQUE, NOT NULL>>
+}
+
+entity "confidence" as confidence {
+  * confidence_id : INTEGER <<PK>>
+  --
+  * confidence_name : TEXT <<UNIQUE, NOT NULL>>
+}
+
+entity "macro_structures" as macro_structures {
+  * macro_structure_id : INTEGER <<PK>>
+  --
+  * ms_name : TEXT <<UNIQUE, NOT NULL>>
+    pattern_raw : TEXT
+    pattern_json : TEXT
+}
+
+entity "macro_units" as macro_units {
+  * macro_unit_id : INTEGER <<PK>>
+  --
+  * mu_name : TEXT <<UNIQUE, NOT NULL>>
+    macro_structure_id : INTEGER <<FK, NULL>>
+  * unit_json : TEXT <<NOT NULL>>
+}
+
+entity "swpc_code" as swpc_code {
+  * code_id : INTEGER <<PK>>
+  --
+  * code_unit : TEXT <<UNIQUE, NOT NULL>>
+  * component_char : TEXT <<NOT NULL>>
+    is_macro_unit : INTEGER <<DEFAULT 0>>
+    macro_unit_id : INTEGER <<FK, NULL>>
+}
+
+entity "hanzi" as hanzi {
+  * hanzi_id : INTEGER <<PK>>
+  --
+  * character_char : TEXT <<NOT NULL>>
+    code_length : INTEGER
+    num_units : INTEGER
+    frequency : REAL
+    category : INTEGER
+    is_duplicated_char : INTEGER
+    is_duplicated_code : INTEGER
+    level_id : INTEGER <<FK, NULL>>
+    confidence_id : INTEGER <<FK, NULL>>
+}
+
+entity "hanzi_swpc" as hanzi_swpc {
+  * hanzi_id : INTEGER <<PK, FK>>
+  * code_id : INTEGER <<PK, FK>>
+  * position : INTEGER <<PK>>
+}
+
+entity "bnf_structures" as bnf_structures {
+  * hanzi_id : INTEGER <<PK, FK>>
+  --
+  * bnf_structure : TEXT <<NOT NULL>>
+}
+
+entity "swwc_words" as swwc_words {
+  * word_id : INTEGER <<PK>>
+  --
+  * word_text : TEXT <<UNIQUE, NOT NULL>>
+    freq : REAL
+  * swwc_expression : TEXT <<NOT NULL>>
+}
+
+entity "swwc_word_components" as swwc_word_components {
+  * word_id : INTEGER <<PK, FK>>
+  * position : INTEGER <<PK, NOT NULL>>
+  --
+  * char_text : TEXT <<NOT NULL>>
+    hanzi_id : INTEGER <<FK, NULL>>
+    role : TEXT
+}
+
+levels |o--o{ hanzi : level_id
+confidence |o--o{ hanzi : confidence_id
+macro_structures |o--o{ macro_units : macro_structure_id
+macro_units |o--o{ swpc_code : macro_unit_id
+hanzi ||--o{ hanzi_swpc : hanzi_id
+swpc_code ||--o{ hanzi_swpc : code_id
+hanzi ||--o| bnf_structures : hanzi_id
+swwc_words ||--o{ swwc_word_components : word_id
+hanzi |o--o{ swwc_word_components : hanzi_id
+
+note right of hanzi_swpc
+  Tabela de associacao entre caracteres
+  e codigos SWPC. A chave primaria
+  composta inclui position.
+end note
+
+note bottom of bnf_structures
+  Um registro opcional por hanzi.
+  bnf_structure contem JSON serializado.
+end note
+
+note bottom of swwc_words
+  swwc_expression contem a expressao
+  da palavra serializada em JSON.
+end note
+
+note bottom of swpc_code
+  Banco: assets/data/swpc_bnf_db.sqlite
+
+  Tambem existem os indices:
+  idx_hanzi_char(character_char)
+  idx_swwc_word_text(word_text)
+
+  ON DELETE:
+  CASCADE em hanzi_swpc e bnf_structures;
+  SET NULL em macro_units.macro_structure_id,
+  hanzi.level_id, hanzi.confidence_id e
+  swwc_word_components.hanzi_id;
+  CASCADE em swpc_code.macro_unit_id e
+  swwc_word_components.word_id.
+end note
+
+@enduml

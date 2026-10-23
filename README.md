@@ -590,6 +590,7 @@ O banco SQLite SWPC completo não é incluído no controle de versão. Obtenha-o
 de uma fonte autorizada e coloque-o em `assets/data/`:
 
 - **Banco SWPC padrão**: `assets/data/swpc_bnf_db.sqlite`. No pipeline, um banco em outro local pode ser informado com `--db-path CAMINHO`.
+- **Modelo do banco**: consulte o [diagrama entidade-relacionamento em PlantUML](docs/documentacoes/banco_swpc_bnf_db.puml).
 - **Onde colocar**:
   ```bash
   mkdir -p assets/data
