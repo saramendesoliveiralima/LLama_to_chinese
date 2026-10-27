@@ -116,6 +116,22 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Desativa gradient checkpointing (usa mais memória, mas pode acelerar o treino).",
     )
+    parser.add_argument(
+        "--keep-work-artifacts",
+        action="store_true",
+        help="Mantém artefatos intermediários e extrações na pasta work (por padrão, os temporários são descartados para economizar espaço em disco).",
+    )
+    parser.add_argument(
+        "--export-parquet",
+        action="store_true",
+        help="Exporta cópias comprimidas em formato Parquet dos datasets de cada rodada.",
+    )
+    parser.add_argument(
+        "--parquet-compression",
+        choices=("snappy", "zstd", "gzip"),
+        default="snappy",
+        help="Algoritmo de compressão para exportação Parquet (padrão: 'snappy').",
+    )
     return parser.parse_args()
 
 
@@ -144,6 +160,9 @@ def main() -> None:
         source_parquet=args.source_parquet,
         parquet_text_column=args.parquet_text_column,
         parquet_dir=args.parquet_dir,
+        keep_work_artifacts=args.keep_work_artifacts,
+        export_parquet=args.export_parquet,
+        parquet_compression=args.parquet_compression,
     )
 
     print("\n=== RESUMO FINAL ===")

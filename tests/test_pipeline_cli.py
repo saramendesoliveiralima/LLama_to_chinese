@@ -56,6 +56,10 @@ class PipelineCliTest(unittest.TestCase):
                 "--seed",
                 "17",
                 "--no-gradient-checkpointing",
+                "--keep-work-artifacts",
+                "--export-parquet",
+                "--parquet-compression",
+                "zstd",
             ],
         ):
             args = parse_args()
@@ -76,6 +80,9 @@ class PipelineCliTest(unittest.TestCase):
         self.assertEqual(args.training_precision, "bf16")
         self.assertEqual(args.seed, 17)
         self.assertTrue(args.no_gradient_checkpointing)
+        self.assertTrue(args.keep_work_artifacts)
+        self.assertTrue(args.export_parquet)
+        self.assertEqual(args.parquet_compression, "zstd")
 
     def test_main_passes_options_and_prints_pipeline_summary(self) -> None:
         pipeline_result = {
@@ -132,6 +139,9 @@ class PipelineCliTest(unittest.TestCase):
         self.assertEqual(kwargs["parquet_dir"], Path("parquets"))
         self.assertEqual(kwargs["fine_tuning_config"].method, "qlora")
         self.assertFalse(kwargs["fine_tuning_config"].gradient_checkpointing)
+        self.assertFalse(kwargs["keep_work_artifacts"])
+        self.assertFalse(kwargs["export_parquet"])
+        self.assertEqual(kwargs["parquet_compression"], "snappy")
         self.assertIn("Origem: source.parquet", stdout.getvalue())
         self.assertIn("Snapshot dt1: snapshot.modelfile", stdout.getvalue())
         self.assertIn("RELEASE_1: release.modelfile", stdout.getvalue())

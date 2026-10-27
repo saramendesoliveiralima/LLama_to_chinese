@@ -14,10 +14,12 @@ from src.app_ia.dataset_builder import (
     BASE_DIR,
     DEFAULT_DB_PATH,
     analyze_text_tokens,
+    benchmark_dataset_compression,
     build_training_dataset,
     build_training_dataset_from_parquet,
     classify_token,
     convert_jsonl_to_finetuning_dataset,
+    convert_jsonl_to_parquet,
     load_swpc_character_map,
     prepare_training_workspace,
     read_text_file,
@@ -556,6 +558,63 @@ class TrainingDatasetUnitTest(unittest.TestCase):
                 base / "checkpoint",
                 base / "initial-adapter",
             )
+
+    def test_convert_jsonl_to_parquet_creates_compressed_file_and_preserves_records(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            jsonl_path = base / "sample.jsonl"
+            pq_path = base / "sample.parquet"
+
+            with self.assertRaises(FileNotFoundError):
+                convert_jsonl_to_parquet(base / "inexistent.jsonl", pq_path)
+
+            records = [
+                {"id": 1, "text": "测试1", "list": [1, 2]},
+                {"id": 2, "text": "测试2", "list": [3, 4]},
+                {"id": 3, "text": "测试3", "list": [5, 6]},
+            ]
+            with jsonl_path.open("w", encoding="utf-8") as f:
+                for item in records:
+                    f.write(json.dumps(item) + "\n")
+
+            result = convert_jsonl_to_parquet(jsonl_path, pq_path, compression="snappy", batch_size=2)
+            self.assertEqual(result["total_records"], 3)
+            self.assertEqual(result["compression"], "snappy")
+            self.assertTrue(pq_path.exists())
+
+            read_table = pq.read_table(str(pq_path))
+            pylist = read_table.to_pylist()
+            self.assertEqual(pylist, records)
+
+            # Arquivo vazio
+            empty_jsonl = base / "empty.jsonl"
+            empty_jsonl.write_text("", encoding="utf-8")
+            empty_pq = base / "empty.parquet"
+            empty_res = convert_jsonl_to_parquet(empty_jsonl, empty_pq)
+            self.assertEqual(empty_res["total_records"], 0)
+            self.assertTrue(empty_pq.exists())
+
+    def test_benchmark_dataset_compression_evaluates_formats(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            jsonl_path = base / "data.jsonl"
+
+            with self.assertRaises(FileNotFoundError):
+                benchmark_dataset_compression(base / "missing.jsonl")
+
+            with jsonl_path.open("w", encoding="utf-8") as f:
+                for i in range(10):
+                    f.write(json.dumps({"id": i, "content": "文字" * 30}) + "\n")
+
+            bench = benchmark_dataset_compression(jsonl_path, output_dir=base / "bench_out")
+            self.assertIn("original_jsonl", bench)
+            self.assertIn("jsonl_gzip", bench)
+            self.assertIn("parquet", bench)
+            self.assertIn("snappy", bench["parquet"])
+            self.assertIn("zstd", bench["parquet"])
+            self.assertIn("gzip", bench["parquet"])
+            self.assertTrue(Path(bench["jsonl_gzip"]["path"]).exists())
+            self.assertTrue(Path(bench["parquet"]["snappy"]["path"]).exists())
 
 
 if __name__ == "__main__":

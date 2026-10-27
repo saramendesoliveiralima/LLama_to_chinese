@@ -63,6 +63,9 @@ def run_training_pipeline(
     source_parquet: Path | str | None = None,
     parquet_text_column: str = "text",
     parquet_dir: Path | str | None = None,
+    keep_work_artifacts: bool = False,
+    export_parquet: bool = False,
+    parquet_compression: str = "snappy",
 ) -> dict[str, Any]:
     selected_rounds = list(rounds) if rounds else list(ROUND_SIZES.keys())
     origin_display = str(source_parquet) if source_parquet is not None else str(source_dir)
@@ -109,6 +112,9 @@ def run_training_pipeline(
                 initial_adapter_dir=previous_adapter_dir,
                 parquet_source=source_parquet,
                 text_column=parquet_text_column,
+                keep_work_artifacts=keep_work_artifacts,
+                export_parquet=export_parquet,
+                parquet_compression=parquet_compression,
             )
         else:
             zip_path = ensure_round_zip(round_name, source_dir)
@@ -128,6 +134,9 @@ def run_training_pipeline(
                 train_model=train_model,
                 fine_tuning_config=fine_tuning_config,
                 initial_adapter_dir=previous_adapter_dir,
+                keep_work_artifacts=keep_work_artifacts,
+                export_parquet=export_parquet,
+                parquet_compression=parquet_compression,
             )
         snapshots.append(result)
         training = result.get("training", {})
@@ -176,6 +185,9 @@ def run_training_pipeline(
             initial_adapter_dir=previous_adapter_dir,
             parquet_source=parquet_file,
             text_column=parquet_text_column,
+            keep_work_artifacts=keep_work_artifacts,
+            export_parquet=export_parquet,
+            parquet_compression=parquet_compression,
         )
         snapshots.append(result)
         training = result.get("training", {})
@@ -200,6 +212,12 @@ def run_training_pipeline(
     final_result = finalize_final(training_model_dir, releases[-1], model_name, releases)
     with model_catalog.open("a", encoding="utf-8") as catalog_file:
         catalog_file.write(f"{final_result['name']}\n")
+
+    if not keep_work_artifacts:
+        work_dir = training_model_dir / "work"
+        if work_dir.exists() and not any(work_dir.iterdir()):
+            work_dir.rmdir()
+
     log_step(
         "PIPELINE CONCLUÍDO",
         "Fine-tuning supervisionado finalizado com sucesso",

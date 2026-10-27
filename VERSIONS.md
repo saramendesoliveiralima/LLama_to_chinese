@@ -1,3 +1,5 @@
+Versão 0.11.0 (2026-10-27): otimiza o ciclo de vida dos arquivos de treinamento, eliminando duplicações redundantes entre as pastas work e snapshots (economia imediata de ~1,29 GB); adiciona suporte à exportação de datasets em Parquet comprimido (snappy, zstd, gzip) e utilitário de benchmark comparativo com JSONL; introduz política de descarte de temporários de staging pós-rodada via pipeline e CLI.
+
 Versão 0.10.2 (2026-10-23): amplia os testes de datasets, Parquet, treinamento, simulação e SWPC; estabelece cobertura mínima de 95% e confirma a meta com 158 testes e 34 subtestes aprovados.
 
 Versão 0.10.1 (2026-10-22): amplia a suíte de testes para CLIs, tokenizer, geração XGrammar, pipeline e simulação PEFT/Ollama; alcança 85% de cobertura total com 134 testes aprovados.

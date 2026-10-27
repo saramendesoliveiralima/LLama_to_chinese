@@ -5,6 +5,29 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.11.0] - 2026-10-27
+
+### Adicionado
+
+- Função `cleanup_round_staging` em `src/app_ia/pipeline/common.py` para descarte e limpeza segura de arquivos temporários de staging (work)
+- Funções `convert_jsonl_to_parquet` e `benchmark_dataset_compression` em `src/app_ia/dataset_builder.py` para conversão streaming em lotes e aferição comparativa de economia de espaço (JSONL vs Parquet snappy/zstd/gzip vs JSONL gzip)
+- Opções `--keep-work-artifacts`, `--export-parquet` e `--parquet-compression` adicionadas à CLI do pipeline (`src/app_ia/pipeline/cli.py`) e ao runner
+- Exportação opcional de artefatos de fine-tuning e dataset SWPC em formato Parquet comprimido dentro dos snapshots, preservando compatibilidade integral com o treinamento PEFT/Transformers
+- Testes dedicados para ciclo de vida de staging, exportação Parquet e benchmark de compressão em `tests/test_model_training.py` e `tests/test_training_dataset.py`
+
+### Otimizado
+
+- Eliminação de duplicações redundantes entre a pasta `work` e as pastas `snapshots/{round}_snapshot`: os artefatos gerados são consolidados no snapshot definitivo por movimentação atômica, poupando ~1,29 GB por ciclo
+- Descarte automático das pastas de arquivos de texto extraídos de arquivos ZIP após a geração do dataset da rodada
+- Limpeza automática do diretório transitório `work` ao concluir o pipeline quando não houver arquivos pendentes
+
+### Verificado
+
+- Suíte de testes aprovada com 164 testes e 34 subtestes
+- Cobertura global mantida em 95%, em conformidade com o `.coveragerc`
+
+---
+
 ## [0.10.2] - 2026-10-23
 
 ### Modificado

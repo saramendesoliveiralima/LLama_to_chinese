@@ -550,3 +550,119 @@ def convert_jsonl_to_finetuning_dataset(
         "output_finetuning": str(output_finetuning_path),
         "records_generated": records_count,
     }
+
+
+def convert_jsonl_to_parquet(
+    input_jsonl: Path | str,
+    output_parquet: Path | str,
+    compression: str = "snappy",
+    batch_size: int = 1000,
+) -> dict[str, Any]:
+    """Converte um arquivo JSONL para Parquet comprimido, preservando registros e campos."""
+    input_path = Path(input_jsonl)
+    output_path = Path(output_parquet)
+    if not input_path.exists():
+        raise FileNotFoundError(f"Arquivo JSONL não encontrado: {input_path}")
+
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    records: list[dict[str, Any]] = []
+    total_records = 0
+    writer: pq.ParquetWriter | None = None
+    schema = None
+
+    with input_path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            raw = line.strip()
+            if not raw:
+                continue
+            records.append(json.loads(raw))
+            if len(records) >= batch_size:
+                batch_table = pa.Table.from_pylist(records, schema=schema)
+                if writer is None:
+                    schema = batch_table.schema
+                    writer = pq.ParquetWriter(str(output_path), schema, compression=compression)
+                writer.write_table(batch_table)
+                total_records += len(records)
+                records.clear()
+
+        if records:
+            batch_table = pa.Table.from_pylist(records, schema=schema)
+            if writer is None:
+                schema = batch_table.schema
+                writer = pq.ParquetWriter(str(output_path), schema, compression=compression)
+            writer.write_table(batch_table)
+            total_records += len(records)
+            records.clear()
+
+    if writer is not None:
+        writer.close()
+    else:
+        empty_table = pa.Table.from_pylist([])
+        pq.write_table(empty_table, str(output_path), compression=compression)
+
+    input_size = input_path.stat().st_size
+    output_size = output_path.stat().st_size
+    reduction_pct = round((1 - output_size / input_size) * 100, 2) if input_size > 0 else 0.0
+
+    return {
+        "input_jsonl": str(input_path),
+        "output_parquet": str(output_path),
+        "total_records": total_records,
+        "compression": compression,
+        "input_size_bytes": input_size,
+        "output_size_bytes": output_size,
+        "reduction_percent": reduction_pct,
+    }
+
+
+def benchmark_dataset_compression(
+    jsonl_path: Path | str,
+    output_dir: Path | str | None = None,
+) -> dict[str, Any]:
+    """Compara o tamanho do JSONL com versões comprimidas (Parquet snappy/zstd/gzip e JSONL.gz)."""
+    import gzip
+
+    input_path = Path(jsonl_path)
+    if not input_path.exists():
+        raise FileNotFoundError(f"Arquivo JSONL não encontrado: {input_path}")
+
+    target_dir = Path(output_dir) if output_dir is not None else input_path.parent / "benchmark"
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    original_size = input_path.stat().st_size
+    stem = input_path.stem
+
+    gz_path = target_dir / f"{stem}.jsonl.gz"
+    with input_path.open("rb") as f_in, gzip.open(gz_path, "wb") as f_out:
+        shutil.copyfileobj(f_in, f_out)
+    gz_size = gz_path.stat().st_size
+
+    parquet_results: dict[str, Any] = {}
+    for comp in ("snappy", "zstd", "gzip"):
+        pq_path = target_dir / f"{stem}_{comp}.parquet"
+        res = convert_jsonl_to_parquet(input_path, pq_path, compression=comp)
+        parquet_results[comp] = {
+            "path": str(pq_path),
+            "size_bytes": res["output_size_bytes"],
+            "size_mb": round(res["output_size_bytes"] / (1024 * 1024), 2),
+            "reduction_percent": res["reduction_percent"],
+        }
+
+    return {
+        "original_jsonl": {
+            "path": str(input_path),
+            "size_bytes": original_size,
+            "size_mb": round(original_size / (1024 * 1024), 2),
+        },
+        "jsonl_gzip": {
+            "path": str(gz_path),
+            "size_bytes": gz_size,
+            "size_mb": round(gz_size / (1024 * 1024), 2),
+            "reduction_percent": round((1 - gz_size / original_size) * 100, 2) if original_size > 0 else 0.0,
+        },
+        "parquet": parquet_results,
+    }
