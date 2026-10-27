@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, Mock, patch
 from src.app_ia.training_pipeline import (
     build_ollama_modelfile,
     clean_work_dir,
+    cleanup_round_staging,
     ensure_round_zip,
     extract_txt_from_zip,
     finalize_release,
@@ -124,6 +125,29 @@ class ModelTrainingTest(unittest.TestCase):
             self.assertEqual(cleaned, work_dir)
             self.assertTrue(work_dir.exists())
             self.assertEqual(list(work_dir.iterdir()), [])
+
+    def test_cleanup_round_staging_removes_round_dir_and_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            work_dir = Path(temp_dir) / "work"
+            work_dir.mkdir(parents=True)
+            extracted_dir = work_dir / "dt1"
+            extracted_dir.mkdir(parents=True)
+            (extracted_dir / "0001.txt").write_text("txt", encoding="utf-8")
+
+            extra_file = work_dir / "temp.json"
+            extra_file.write_text("{}", encoding="utf-8")
+            extra_dir = work_dir / "sub_temp"
+            extra_dir.mkdir()
+
+            cleanup_round_staging(
+                work_dir=work_dir,
+                round_name="dt1",
+                extracted_dir=extracted_dir,
+                artifacts=[extra_file, extra_dir],
+            )
+            self.assertFalse(extracted_dir.exists())
+            self.assertFalse(extra_file.exists())
+            self.assertFalse(extra_dir.exists())
 
     def test_ensure_round_zip_finds_file_or_raises_error(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -304,6 +328,92 @@ class ModelTrainingTest(unittest.TestCase):
             self.assertTrue(Path(pipeline_result["release"]["release_dir"]).exists())
             catalog_lines = (training_model_dir / "ia_llama_models.txt").read_text(encoding="utf-8").splitlines()
             self.assertEqual(catalog_lines, ["dt2_snapshot", "RELEASE_1", "FINAL"])
+
+    def test_train_round_staging_cleans_duplicates_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            zip_path = base / "dt1.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "测试文本")
+
+            round_result = train_round(
+                round_name="dt1",
+                zip_path=zip_path,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name="test-llama",
+            )
+            snapshot_dir = Path(round_result["snapshot_dir"])
+            work_dir = training_model_dir / "work"
+
+            # Snapshot tem os arquivos
+            self.assertTrue((snapshot_dir / "dt1_dataset.jsonl").exists())
+            self.assertTrue((snapshot_dir / "dt1_finetuning.jsonl").exists())
+            self.assertTrue((snapshot_dir / "dt1_summary.json").exists())
+
+            # Staging (work) não mantém cópias duplicadas
+            self.assertFalse((work_dir / "dt1_dataset.jsonl").exists())
+            self.assertFalse((work_dir / "dt1_finetuning.jsonl").exists())
+            self.assertFalse((work_dir / "dt1").exists())
+
+    def test_train_round_keeps_work_artifacts_when_explicitly_requested(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            zip_path = base / "dt1.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "测试文本")
+
+            round_result = train_round(
+                round_name="dt1",
+                zip_path=zip_path,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name="test-llama",
+                keep_work_artifacts=True,
+            )
+            snapshot_dir = Path(round_result["snapshot_dir"])
+            work_dir = training_model_dir / "work"
+
+            self.assertTrue((snapshot_dir / "dt1_dataset.jsonl").exists())
+            self.assertTrue((work_dir / "dt1_dataset.jsonl").exists())
+            self.assertTrue((work_dir / "dt1_finetuning.jsonl").exists())
+
+    def test_train_round_exports_parquet_when_requested(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            zip_path = base / "dt1.zip"
+            with zipfile.ZipFile(zip_path, "w") as zf:
+                zf.writestr("000001.txt", "水和木")
+
+            round_result = train_round(
+                round_name="dt1",
+                zip_path=zip_path,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                model_name="test-llama",
+                export_parquet=True,
+                parquet_compression="snappy",
+            )
+            snapshot_dir = Path(round_result["snapshot_dir"])
+            self.assertTrue((snapshot_dir / "dt1_dataset.parquet").exists())
+            self.assertTrue((snapshot_dir / "dt1_finetuning.parquet").exists())
+            self.assertIn("dataset_parquet", round_result)
+            self.assertIn("finetuning_parquet", round_result)
+
+            manifest = json.loads((snapshot_dir / "dt1_snapshot_manifest.json").read_text(encoding="utf-8"))
+            self.assertIn("finetuning_parquet", manifest["artifacts"])
 
     def test_run_training_pipeline_continues_each_round_from_previous_adapter(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

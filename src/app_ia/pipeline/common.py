@@ -54,6 +54,27 @@ def clean_work_dir(work_dir: Path) -> Path:
     return work_dir
 
 
+def cleanup_round_staging(
+    work_dir: Path,
+    round_name: str,
+    extracted_dir: Path | None = None,
+    artifacts: list[Path] | None = None,
+) -> None:
+    """Descarta diretórios e arquivos temporários da rodada em staging (work) para economizar disco."""
+    if extracted_dir is not None and extracted_dir.exists():
+        shutil.rmtree(extracted_dir, ignore_errors=True)
+    round_extracted = work_dir / round_name
+    if round_extracted.exists() and round_extracted.is_dir():
+        shutil.rmtree(round_extracted, ignore_errors=True)
+    if artifacts:
+        for artifact in artifacts:
+            if artifact.exists():
+                if artifact.is_dir():
+                    shutil.rmtree(artifact, ignore_errors=True)
+                else:
+                    artifact.unlink(missing_ok=True)
+
+
 def ensure_round_zip(round_name: str, source_dir: Path) -> Path:
     zip_path = source_dir / f"{round_name}.zip"
     if not zip_path.exists():

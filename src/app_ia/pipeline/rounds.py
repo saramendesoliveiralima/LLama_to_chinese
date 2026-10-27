@@ -11,10 +11,12 @@ from src.app_ia.dataset_builder import (
     build_training_dataset,
     build_training_dataset_from_parquet,
     convert_jsonl_to_finetuning_dataset,
+    convert_jsonl_to_parquet,
 )
 from src.app_ia.pipeline.common import (
     build_progress_callback,
     clean_work_dir,
+    cleanup_round_staging,
     extract_txt_from_zip,
     log_step,
     write_modelfile,
@@ -41,6 +43,9 @@ def train_round(
     parquet_source: Path | str | list[Path | str] | None = None,
     start_offset: int = 0,
     text_column: str = "text",
+    keep_work_artifacts: bool = False,
+    export_parquet: bool = False,
+    parquet_compression: str = "snappy",
 ) -> dict[str, Any]:
     work_dir = training_model_dir / "work"
     origin_desc = str(parquet_source) if parquet_source is not None else str(zip_path)
@@ -62,6 +67,7 @@ def train_round(
     dataset_summary = work_dir / f"{round_name}_summary.json"
     progress_callback = build_progress_callback()
 
+    extracted_dir: Path | None = None
     if parquet_source is not None:
         target_count = None if round_name.startswith("parquet_") else ROUND_SIZES.get(round_name, 1000)
         log_step(
@@ -140,11 +146,47 @@ def train_round(
 
     snapshot_dir = training_model_dir / "snapshots" / f"{round_name}_snapshot"
     snapshot_dir.mkdir(parents=True, exist_ok=True)
-    for artifact in (dataset_jsonl, dataset_summary):
-        shutil.copy2(artifact, snapshot_dir / artifact.name)
-
+    snapshot_dataset = snapshot_dir / dataset_jsonl.name
+    snapshot_summary = snapshot_dir / dataset_summary.name
     finetuning_target = snapshot_dir / finetuning_jsonl.name
-    shutil.copy2(finetuning_jsonl, finetuning_target)
+
+    if keep_work_artifacts:
+        shutil.copy2(dataset_jsonl, snapshot_dataset)
+        shutil.copy2(dataset_summary, snapshot_summary)
+        shutil.copy2(finetuning_jsonl, finetuning_target)
+    else:
+        # Move os artefatos de staging diretamente para o snapshot definitivo, eliminando duplicações
+        shutil.move(str(dataset_jsonl), str(snapshot_dataset))
+        shutil.move(str(dataset_summary), str(snapshot_summary))
+        shutil.move(str(finetuning_jsonl), str(finetuning_target))
+        cleanup_round_staging(
+            work_dir=work_dir,
+            round_name=round_name,
+            extracted_dir=extracted_dir,
+        )
+        log_step(
+            "LIMPEZA DE STAGING",
+            f"Artefatos consolidados no snapshot {round_name}. Arquivos temporários de work descartados.",
+            economia="Duplicações e arquivos de extração em work eliminados",
+        )
+
+    parquet_artifacts: dict[str, str] = {}
+    if export_parquet:
+        dataset_pq = snapshot_dir / f"{round_name}_dataset.parquet"
+        finetuning_pq = snapshot_dir / f"{round_name}_finetuning.parquet"
+        convert_jsonl_to_parquet(snapshot_dataset, dataset_pq, compression=parquet_compression)
+        convert_jsonl_to_parquet(finetuning_target, finetuning_pq, compression=parquet_compression)
+        parquet_artifacts = {
+            "dataset_parquet": str(dataset_pq),
+            "finetuning_parquet": str(finetuning_pq),
+        }
+        log_step(
+            "EXPORTAÇÃO PARQUET",
+            f"Datasets da rodada {round_name} exportados em Parquet com compressão {parquet_compression}",
+            dataset_parquet=str(dataset_pq),
+            finetuning_parquet=str(finetuning_pq),
+        )
+
     training_result: dict[str, Any] = {"status": "prepared"}
     if train_model:
         checkpoint_dir = snapshot_dir / "checkpoint"
@@ -169,9 +211,10 @@ def train_round(
         "snapshot_name": f"{round_name}_snapshot",
         "base_model": source_model or DEFAULT_OLLAMA_MODEL,
         "artifacts": {
-            "dataset_jsonl": str(snapshot_dir / dataset_jsonl.name),
-            "summary": str(snapshot_dir / dataset_summary.name),
+            "dataset_jsonl": str(snapshot_dataset),
+            "summary": str(snapshot_summary),
             "finetuning_jsonl": str(finetuning_target),
+            **parquet_artifacts,
         },
         "training": training_result,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -195,9 +238,9 @@ def train_round(
         f"Snapshot da rodada {round_name} foi gerado com sucesso",
         snapshot_dir=str(snapshot_dir),
         modelfile=str(modelfile_path),
-        dataset_jsonl=str(snapshot_dir / dataset_jsonl.name),
+        dataset_jsonl=str(snapshot_dataset),
     )
-    return {
+    result_dict: dict[str, Any] = {
         "round": round_name,
         "source_type": "parquet" if parquet_source is not None else "zip",
         "zip_file": str(zip_path) if zip_path is not None else None,
@@ -205,9 +248,13 @@ def train_round(
         "extracted_files": extracted_count,
         "snapshot_dir": str(snapshot_dir),
         "modelfile": str(modelfile_path),
-        "dataset_jsonl": str(snapshot_dir / dataset_jsonl.name),
-        "summary": str(snapshot_dir / dataset_summary.name),
+        "dataset_jsonl": str(snapshot_dataset),
+        "summary": str(snapshot_summary),
         "finetuning_jsonl": str(finetuning_target),
         "training": training_result,
         "metadata": metadata,
     }
+    if export_parquet:
+        result_dict["dataset_parquet"] = str(snapshot_dir / f"{round_name}_dataset.parquet")
+        result_dict["finetuning_parquet"] = str(snapshot_dir / f"{round_name}_finetuning.parquet")
+    return result_dict
