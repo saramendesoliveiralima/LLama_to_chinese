@@ -7,10 +7,10 @@ https://figshare.com/articles/dataset/THUCNews_Chinese_News_Text_Classification_
 
 A origem dos dados corresponde a conteúdo de portais de jornais e notícias da China, coletado para fins de classificação de textos.
 
-Observação importante: não foram adicionados todos os arquivos do dataset original. Apenas os 1000 primeiros arquivos foram incluídos na pasta `assets/data_training`.
+Observação importante: não foram adicionados todos os arquivos do dataset original. O organizador seleciona os arquivos recursivamente, em ordem determinística, e os distribui em lotes não sobrepostos.
 
-O conjunto é organizado em lotes ZIP (`dt1`, `dt2`, `dt4`, `dt8`, `dt16` e
-`dt32`) e processado pelo pipeline Llama 3 documentado em
+O conjunto é organizado em lotes ZIP (`dt1` com 50 arquivos, `dt2` com 100,
+`dt3` com 200, `dt4` com 400 e `dt5` com 800) e processado pelo pipeline Llama 3 documentado em
 `TRAINING_MODEL.md`.
 
 ## Arquivos de configuração

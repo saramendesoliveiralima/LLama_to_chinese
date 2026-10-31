@@ -5,6 +5,17 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.12.0] - 2026-10-31
+
+### Adicionado
+
+- Opção `--publish-ollama` para mesclar e registrar no Ollama os modelos treinados de cada snapshot, release e versão `FINAL`, com as tags registradas nos manifestos
+- Suporte à simulação direta de modelos já registrados no Ollama, sem recriá-los a cada execução
+
+### Modificado
+
+- Rodadas de treinamento reorganizadas para `dt1` a `dt5`, com lotes de 50, 100, 200, 400 e 800 arquivos, respectivamente
+
 ## [0.11.0] - 2026-10-27
 
 ### Adicionado

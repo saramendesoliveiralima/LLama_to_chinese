@@ -61,6 +61,15 @@ def _resolve_trained_model(model_root: Path, manifest_path: Path) -> dict[str, s
     }
 
 
+def _resolve_ollama_model_tag(manifest_path: Path) -> str | None:
+    if not manifest_path.is_file():
+        return None
+    model_tag = json.loads(manifest_path.read_text(encoding="utf-8")).get("ollama_model")
+    if model_tag is not None and (not isinstance(model_tag, str) or not model_tag.strip()):
+        raise ValueError(f"Tag Ollama inválida em {manifest_path}")
+    return model_tag
+
+
 def load_phrases(path: Path = PHRASES_FILE, count: int = 100) -> list[str]:
     phrases = json.loads(path.read_text(encoding="utf-8"))
     if len(phrases) < count:
@@ -96,8 +105,12 @@ def discover_models(model_root: Path) -> list[dict[str, Any]]:
             if not modelfile.is_file():
                 raise FileNotFoundError(f"Modelfile listado no catalogo nao encontrado: {modelfile}")
             model = {"name": name, "kind": kind, "modelfile": str(modelfile)}
-            trained_model = _resolve_trained_model(model_root, manifest_path)
-            if trained_model is not None:
+            ollama_model = _resolve_ollama_model_tag(manifest_path)
+            trained_model = None if ollama_model else _resolve_trained_model(model_root, manifest_path)
+            if ollama_model:
+                model["backend"] = "ollama"
+                model["ollama_model"] = ollama_model
+            elif trained_model is not None:
                 model["backend"] = "transformers_peft"
                 model["trained_model"] = trained_model
             else:
@@ -109,12 +122,14 @@ def discover_models(model_root: Path) -> list[dict[str, Any]]:
     snapshots = model_root / "snapshots"
     for modelfile in sorted(snapshots.glob("*/Modelfile.*.snapshot")):
         round_name = modelfile.parent.name.removesuffix("_snapshot")
+        manifest_path = modelfile.parent / f"{round_name}_snapshot_manifest.json"
         model = {"name": modelfile.parent.name, "kind": "snapshot", "modelfile": str(modelfile)}
-        trained_model = _resolve_trained_model(
-            model_root,
-            modelfile.parent / f"{round_name}_snapshot_manifest.json",
-        )
-        if trained_model is not None:
+        ollama_model = _resolve_ollama_model_tag(manifest_path)
+        trained_model = None if ollama_model else _resolve_trained_model(model_root, manifest_path)
+        if ollama_model:
+            model["backend"] = "ollama"
+            model["ollama_model"] = ollama_model
+        elif trained_model is not None:
             model["backend"] = "transformers_peft"
             model["trained_model"] = trained_model
         else:
@@ -123,11 +138,13 @@ def discover_models(model_root: Path) -> list[dict[str, Any]]:
     releases = model_root / "releases"
     for modelfile in sorted(releases.glob("RELEASE_*/Modelfile.RELEASE_*")):
         model = {"name": modelfile.parent.name, "kind": "release", "modelfile": str(modelfile)}
-        trained_model = _resolve_trained_model(
-            model_root,
-            modelfile.parent / f"{modelfile.parent.name}_manifest.json",
-        )
-        if trained_model is not None:
+        manifest_path = modelfile.parent / f"{modelfile.parent.name}_manifest.json"
+        ollama_model = _resolve_ollama_model_tag(manifest_path)
+        trained_model = None if ollama_model else _resolve_trained_model(model_root, manifest_path)
+        if ollama_model:
+            model["backend"] = "ollama"
+            model["ollama_model"] = ollama_model
+        elif trained_model is not None:
             model["backend"] = "transformers_peft"
             model["trained_model"] = trained_model
         else:
@@ -136,8 +153,13 @@ def discover_models(model_root: Path) -> list[dict[str, Any]]:
     final = model_root / "final" / "FINAL" / "Modelfile.FINAL"
     if final.exists():
         model = {"name": "FINAL", "kind": "final", "modelfile": str(final)}
-        trained_model = _resolve_trained_model(model_root, final.parent / "FINAL_manifest.json")
-        if trained_model is not None:
+        manifest_path = final.parent / "FINAL_manifest.json"
+        ollama_model = _resolve_ollama_model_tag(manifest_path)
+        trained_model = None if ollama_model else _resolve_trained_model(model_root, manifest_path)
+        if ollama_model:
+            model["backend"] = "ollama"
+            model["ollama_model"] = ollama_model
+        elif trained_model is not None:
             model["backend"] = "transformers_peft"
             model["trained_model"] = trained_model
         else:
@@ -389,6 +411,10 @@ def simulate(
             finally:
                 del runner
             model_execution = {"backend": model["backend"]}
+        elif model.get("ollama_model"):
+            tag = model["ollama_model"]
+            results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+            model_execution = {"backend": model["backend"], "ollama_tag": tag}
         else:
             tag = ollama_tag(model["name"], run_id)
             created = subprocess.run(

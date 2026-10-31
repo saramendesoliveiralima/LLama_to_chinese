@@ -248,6 +248,7 @@ def train_round(
         "extracted_files": extracted_count,
         "snapshot_dir": str(snapshot_dir),
         "modelfile": str(modelfile_path),
+        "manifest": str(metadata_path),
         "dataset_jsonl": str(snapshot_dataset),
         "summary": str(snapshot_summary),
         "finetuning_jsonl": str(finetuning_target),

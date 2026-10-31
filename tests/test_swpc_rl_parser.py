@@ -317,17 +317,31 @@ class SwpcRlParserTest(unittest.TestCase):
             self.assertIn("Registros processados:", stdout.getvalue())
             self.assertEqual("Primeiro arquivo:" in stdout.getvalue(), bool(records))
 
-    def test_resolve_round_source_model_uses_previous_snapshot_as_base(self) -> None:
+    def test_resolve_round_source_model_uses_published_snapshot_tag(self) -> None:
         from src.app_ia.training_pipeline import resolve_round_source_model
+
         with tempfile.TemporaryDirectory() as temp_dir:
             training_root = Path(temp_dir) / "training_model"
             previous_snapshot = training_root / "snapshots" / "dt1_snapshot"
             previous_snapshot.mkdir(parents=True, exist_ok=True)
-            previous_modelfile = previous_snapshot / "Modelfile.dt1.snapshot"
-            previous_modelfile.write_text("FROM llama3.1\n", encoding="utf-8")
+            (previous_snapshot / "Modelfile.dt1.snapshot").write_text("FROM llama3.1\n", encoding="utf-8")
+            (previous_snapshot / "dt1_snapshot_manifest.json").write_text(
+                json.dumps({"ollama_model": "trained-model:dt1"}),
+                encoding="utf-8",
+            )
 
             source_model = resolve_round_source_model(training_root, "dt2")
-            self.assertEqual(source_model, str(previous_modelfile))
+            self.assertEqual(source_model, "trained-model:dt1")
+
+    def test_resolve_round_source_model_never_uses_another_modelfile_as_base(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            training_root = Path(temp_dir) / "training_model"
+            previous_snapshot = training_root / "snapshots" / "dt1_snapshot"
+            previous_snapshot.mkdir(parents=True, exist_ok=True)
+            (previous_snapshot / "Modelfile.dt1.snapshot").write_text("FROM llama3.1\n", encoding="utf-8")
+
+            source_model = resolve_round_source_model(training_root, "dt2")
+            self.assertEqual(source_model, "llama3:8b")
 
 
 if __name__ == "__main__":

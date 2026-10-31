@@ -8,7 +8,9 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
+from src.app_ia.pipeline.config import ROUND_SIZES
 from src.app_organizer.organizar_pasta_de_treinamento import (
+    DATASET_SIZES,
     clean_target_tree,
     collect_source_files,
     copy_flat_dataset,
@@ -19,6 +21,13 @@ from src.app_organizer.organizar_pasta_de_treinamento import (
 
 
 class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
+    def test_dataset_sizes_match_snapshot_rounds(self) -> None:
+        self.assertEqual(
+            DATASET_SIZES,
+            {"dt1": 50, "dt2": 100, "dt3": 200, "dt4": 400, "dt5": 800},
+        )
+        self.assertEqual(DATASET_SIZES, dict(ROUND_SIZES))
+
     def test_collect_source_files_raises_on_missing_dir(self) -> None:
         missing_dir = Path("/path/that/definitely/does/not/exist/99999")
         with self.assertRaises(FileNotFoundError):
@@ -152,6 +161,30 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
             # dt2 deve conter 3 arquivos numerados 000001, 000002 e 000003
             with zipfile.ZipFile(target_dir / "dt2.zip", "r") as zf2:
                 self.assertEqual(sorted(zf2.namelist()), ["000001.txt", "000002.txt", "000003.txt"])
+
+    def test_organize_training_data_creates_requested_snapshot_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            source_dir = base / "source"
+            target_dir = base / "target"
+            source_dir.mkdir()
+
+            for index in range(sum(DATASET_SIZES.values())):
+                (source_dir / f"doc_{index:04d}.txt").write_text(
+                    f"content {index}",
+                    encoding="utf-8",
+                )
+
+            archives = organize_training_data(source_dir, target_dir)
+
+            self.assertEqual([archive.stem for archive in archives], list(DATASET_SIZES))
+            for dataset_name, expected_count in DATASET_SIZES.items():
+                with zipfile.ZipFile(target_dir / f"{dataset_name}.zip", "r") as archive:
+                    self.assertEqual(
+                        len(archive.namelist()),
+                        expected_count,
+                        f"{dataset_name} deve conter exatamente {expected_count} arquivos",
+                    )
 
     def test_main_cli(self) -> None:
         with patch("src.app_organizer.organizar_pasta_de_treinamento.organize_training_data") as mock_org:

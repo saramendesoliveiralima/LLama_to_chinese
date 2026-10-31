@@ -1,5 +1,6 @@
 """Utilitários compartilhados para executar as etapas do pipeline."""
 
+import json
 import shutil
 import zipfile
 from datetime import datetime, timezone
@@ -107,7 +108,13 @@ def extract_txt_from_zip(zip_path: Path, destination_dir: Path) -> list[Path]:
 def build_ollama_modelfile(round_name: str, model_name: str, source_model: str | None = None) -> str:
     from_model = source_model or DEFAULT_OLLAMA_MODEL
     normalized_round = round_name.lower()
-    suffix = "final" if normalized_round == "final" else ("snapshot" if "snapshot" in normalized_round else "release")
+    suffix = (
+        "final"
+        if normalized_round == "final"
+        else "snapshot"
+        if normalized_round in ROUND_SIZES or normalized_round.startswith("parquet_") or "snapshot" in normalized_round
+        else "release"
+    )
     return (
         f"FROM {from_model}\n"
         "TEMPLATE \"\"\"\n"
@@ -140,17 +147,26 @@ def resolve_round_source_model(training_model_dir: Path, round_name: str) -> str
 
     previous_round = round_order[round_order.index(round_name) - 1]
     previous_snapshot_dir = training_model_dir / "snapshots" / f"{previous_round}_snapshot"
-    previous_modelfile = previous_snapshot_dir / f"Modelfile.{previous_round}.snapshot"
-    if previous_modelfile.exists():
-        return str(previous_modelfile)
+    previous_manifest = previous_snapshot_dir / f"{previous_round}_snapshot_manifest.json"
+    if previous_manifest.is_file():
+        manifest = json.loads(previous_manifest.read_text(encoding="utf-8"))
+        ollama_model = manifest.get("ollama_model")
+        if isinstance(ollama_model, str) and ollama_model:
+            return ollama_model
 
-    release_candidates = sorted((training_model_dir / "releases").glob("RELEASE_*/Modelfile.*"))
+    release_candidates = sorted((training_model_dir / "releases").glob("RELEASE_*/RELEASE_*_manifest.json"))
     if release_candidates:
-        return str(release_candidates[-1])
+        manifest = json.loads(release_candidates[-1].read_text(encoding="utf-8"))
+        ollama_model = manifest.get("ollama_model")
+        if isinstance(ollama_model, str) and ollama_model:
+            return ollama_model
 
-    release_modelfile = training_model_dir / "release" / "Modelfile.release"
-    if release_modelfile.exists():
-        return str(release_modelfile)
+    legacy_release_manifest = training_model_dir / "release" / "release_manifest.json"
+    if legacy_release_manifest.is_file():
+        manifest = json.loads(legacy_release_manifest.read_text(encoding="utf-8"))
+        ollama_model = manifest.get("ollama_model")
+        if isinstance(ollama_model, str) and ollama_model:
+            return ollama_model
 
     return DEFAULT_OLLAMA_MODEL
 

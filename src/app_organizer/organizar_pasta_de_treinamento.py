@@ -9,12 +9,11 @@ import zipfile
 from pathlib import Path
 
 DATASET_SIZES = {
-    "dt1": 1000,
-    "dt2": 2000,
-    "dt4": 4000,
-    "dt8": 8000,
-    "dt16": 16000,
-    "dt32": 32000,
+    "dt1": 50,
+    "dt2": 100,
+    "dt3": 200,
+    "dt4": 400,
+    "dt5": 800,
 }
 
 

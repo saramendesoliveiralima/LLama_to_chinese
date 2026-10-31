@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -24,8 +25,13 @@ from src.app_ia.training_pipeline import (
     train_round,
     write_modelfile,
 )
-from src.app_ia.pipeline.publishing import finalize_final
+from src.app_ia.pipeline.publishing import (
+    finalize_final,
+    ollama_model_tag,
+    publish_trained_adapter_to_ollama,
+)
 from src.app_ia.pipeline.runner import _find_previous_adapter
+from src.app_organizer.organizar_pasta_de_treinamento import DATASET_SIZES, organize_training_data
 from src.app_ia.training import FineTuningConfig, FineTuningEngine, TrainingWeights
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -499,12 +505,215 @@ class ModelTrainingTest(unittest.TestCase):
                 ["dt1_snapshot", "RELEASE_1", "parquet_01_snapshot", "RELEASE_2", "FINAL"],
             )
 
+    def test_pipeline_processes_all_new_round_sizes_end_to_end(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            source_dir = base / "raw"
+            source_dir.mkdir()
+            for index in range(sum(DATASET_SIZES.values())):
+                (source_dir / f"doc_{index:04d}.txt").write_text("水木", encoding="utf-8")
+
+            training_source = base / "data_training"
+            organize_training_data(source_dir, training_source)
+            training_model_dir = base / "training_model"
+            db_path = base / "swpc.sqlite"
+            create_mock_swpc_db(db_path)
+
+            result = run_training_pipeline(
+                source_dir=training_source,
+                training_model_dir=training_model_dir,
+                db_path=db_path,
+                parquet_dir=base / "no_parquet",
+            )
+
+            self.assertEqual(result["rounds_processed"], list(DATASET_SIZES))
+            self.assertEqual(
+                [snapshot["extracted_files"] for snapshot in result["snapshots"]],
+                list(DATASET_SIZES.values()),
+            )
+            self.assertEqual(
+                [snapshot["metadata"]["files_processed"] for snapshot in result["snapshots"]],
+                list(DATASET_SIZES.values()),
+            )
+            self.assertEqual(
+                result["releases"][0]["snapshots_used"],
+                list(DATASET_SIZES),
+            )
+            self.assertTrue((training_model_dir / "releases" / "RELEASE_1").is_dir())
+            self.assertTrue((training_model_dir / "final" / "FINAL").is_dir())
+
+    def test_pipeline_publishes_all_rounds_and_parquet_releases_as_distinct_ollama_models(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base = Path(temp_dir)
+            source_dir = base / "data_training"
+            source_dir.mkdir()
+            round_names = ("dt1", "dt2", "dt3", "dt4", "dt5")
+            for round_name in round_names:
+                (source_dir / f"{round_name}.zip").touch()
+            parquet_dir = base / "parquet"
+            parquet_dir.mkdir()
+            for filename in ("corpus_01.parquet", "corpus_02.parquet"):
+                (parquet_dir / filename).touch()
+            training_model_dir = base / "training_model"
+
+            def train_round_result(*, round_name: str, **kwargs: object) -> dict[str, object]:
+                snapshot_dir = training_model_dir / "snapshots" / f"{round_name}_snapshot"
+                snapshot_dir.mkdir(parents=True, exist_ok=True)
+                adapter_dir = snapshot_dir / "checkpoint"
+                adapter_dir.mkdir()
+                modelfile = snapshot_dir / f"Modelfile.{round_name}.snapshot"
+                modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+                manifest = snapshot_dir / f"{round_name}_snapshot_manifest.json"
+                manifest.write_text("{}", encoding="utf-8")
+                training = {
+                    "status": "trained",
+                    "artifact_type": "peft_adapter",
+                    "output_dir": str(adapter_dir),
+                    "method": "lora",
+                    "precision": "fp32",
+                    "config": {"base_model": "local/model"},
+                }
+                return {
+                    "round": round_name,
+                    "snapshot_dir": str(snapshot_dir),
+                    "modelfile": str(modelfile),
+                    "manifest": str(manifest),
+                    "metadata": {"base_model": "llama3:8b"},
+                    "training": training,
+                }
+
+            with (
+                patch("src.app_ia.pipeline.runner.ensure_ollama_available"),
+                patch(
+                    "src.app_ia.pipeline.runner.publish_trained_adapter_to_ollama",
+                    side_effect=lambda trained_model, tag, model_name, timeout: tag,
+                ) as publish_snapshot,
+                patch(
+                    "src.app_ia.pipeline.runner.copy_ollama_model",
+                    side_effect=lambda source, target, timeout: target,
+                ) as copy_model,
+                patch(
+                    "src.app_ia.pipeline.runner.train_round",
+                    side_effect=train_round_result,
+                ),
+            ):
+                result = run_training_pipeline(
+                    source_dir=source_dir,
+                    training_model_dir=training_model_dir,
+                    db_path=base / "swpc.sqlite",
+                    rounds=list(round_names),
+                    model_name="pipeline-test-model",
+                    train_model=True,
+                    fine_tuning_config=FineTuningConfig(base_model="local/model"),
+                    parquet_dir=parquet_dir,
+                    publish_ollama=True,
+                )
+
+            self.assertEqual(
+                [snapshot["round"] for snapshot in result["snapshots"]],
+                [*round_names, "parquet_01", "parquet_02"],
+            )
+            self.assertEqual(publish_snapshot.call_count, 7)
+            self.assertEqual(
+                [call.args[1] for call in copy_model.call_args_list],
+                [
+                    "pipeline-test-model:release_1",
+                    "pipeline-test-model:release_2",
+                    "pipeline-test-model:release_3",
+                    "pipeline-test-model:final",
+                ],
+            )
+            self.assertEqual(
+                (training_model_dir / "ia_llama_models.txt").read_text(encoding="utf-8").splitlines(),
+                [
+                    "dt1_snapshot",
+                    "dt2_snapshot",
+                    "dt3_snapshot",
+                    "dt4_snapshot",
+                    "dt5_snapshot",
+                    "RELEASE_1",
+                    "parquet_01_snapshot",
+                    "RELEASE_2",
+                    "parquet_02_snapshot",
+                    "RELEASE_3",
+                    "FINAL",
+                ],
+            )
+            release_1 = training_model_dir / "releases" / "RELEASE_1"
+            self.assertEqual(
+                json.loads((release_1 / "RELEASE_1_manifest.json").read_text(encoding="utf-8"))["rounds"],
+                list(round_names),
+            )
+            self.assertIn("FROM pipeline-test-model:dt5", (release_1 / "Modelfile.RELEASE_1").read_text())
+            final_manifest = training_model_dir / "final" / "FINAL" / "FINAL_manifest.json"
+            self.assertEqual(
+                json.loads(final_manifest.read_text(encoding="utf-8"))["ollama_model"],
+                "pipeline-test-model:final",
+            )
+            self.assertEqual(ollama_model_tag("Pipeline Test Model", "RELEASE_1"), "pipeline-test-model:release_1")
+
+    def test_publish_trained_adapter_merges_and_imports_safetensors_into_ollama(self) -> None:
+        torch = SimpleNamespace(
+            float32="fp32-dtype",
+            float16="fp16-dtype",
+            bfloat16="bf16-dtype",
+            cuda=SimpleNamespace(is_available=Mock(return_value=False)),
+        )
+        base_model = Mock()
+        adapted_model = Mock()
+        merged_model = Mock()
+        adapted_model.merge_and_unload.return_value = merged_model
+        transformers = SimpleNamespace(
+            AutoModelForCausalLM=SimpleNamespace(from_pretrained=Mock(return_value=base_model)),
+            AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=Mock())),
+        )
+        peft = SimpleNamespace(PeftModel=SimpleNamespace(from_pretrained=Mock(return_value=adapted_model)))
+        completed = subprocess.CompletedProcess(
+            args=["ollama", "create"],
+            returncode=0,
+            stdout="success",
+            stderr="",
+        )
+        with (
+            patch.dict("sys.modules", {"torch": torch, "transformers": transformers, "peft": peft}),
+            patch("src.app_ia.pipeline.publishing.subprocess.run", return_value=completed) as run,
+        ):
+            published_tag = publish_trained_adapter_to_ollama(
+                {
+                    "adapter_dir": "/tmp/adapter",
+                    "base_model": "local/model",
+                    "precision": "fp32",
+                },
+                "model:dt1",
+                "model",
+            )
+
+        self.assertEqual(published_tag, "model:dt1")
+        transformers.AutoModelForCausalLM.from_pretrained.assert_called_once_with(
+            "local/model",
+            torch_dtype="fp32-dtype",
+        )
+        adapted_model.merge_and_unload.assert_called_once_with()
+        merged_model.save_pretrained.assert_called_once()
+        self.assertTrue(merged_model.save_pretrained.call_args.kwargs["safe_serialization"])
+        self.assertEqual(run.call_args.args[0][:4], ["ollama", "create", "model:dt1", "--experimental"])
+
     def test_parse_args(self) -> None:
         with patch("sys.argv", ["script.py", "--model-name", "custom-swpc", "--rounds", "dt1", "dt2"]):
             args = parse_args()
             self.assertEqual(args.model_name, "custom-swpc")
             self.assertEqual(args.rounds, ["dt1", "dt2"])
 
+    def test_parse_args_supports_ollama_publication(self) -> None:
+        with patch(
+            "sys.argv",
+            ["script.py", "--train-model", "--publish-ollama", "--ollama-timeout", "900"],
+        ):
+            args = parse_args()
+
+        self.assertTrue(args.train_model)
+        self.assertTrue(args.publish_ollama)
+        self.assertEqual(args.ollama_timeout, 900)
 
     def test_parse_args_supports_real_training_configuration(self) -> None:
         with patch(

@@ -10,19 +10,17 @@ As rodadas executadas são:
 
 - `dt1`
 - `dt2`
+- `dt3`
 - `dt4`
-- `dt8`
-- `dt16`
-- `dt32`
+- `dt5`
 
 Cada rodada representa um conjunto de arquivos de treino com a quantidade correspondente:
 
-- `dt1` -> 1000 arquivos
-- `dt2` -> 2000 arquivos
-- `dt4` -> 4000 arquivos
-- `dt8` -> 8000 arquivos
-- `dt16` -> 16000 arquivos
-- `dt32` -> 32000 arquivos
+- `dt1` -> 50 arquivos
+- `dt2` -> 100 arquivos
+- `dt3` -> 200 arquivos
+- `dt4` -> 400 arquivos
+- `dt5` -> 800 arquivos
 
 O pipeline preserva a origem dos dados e publica snapshots e releases. Sem
 `--train-model`, somente prepara e publica artefatos; não altera pesos de
@@ -38,10 +36,9 @@ A pasta de entrada contém os ZIPs por rodada:
 assets/data_training/
 ├── dt1.zip
 ├── dt2.zip
+├── dt3.zip
 ├── dt4.zip
-├── dt8.zip
-├── dt16.zip
-└── dt32.zip
+└── dt5.zip
 ```
 
 ### Diretório de saída do treinamento
@@ -54,10 +51,9 @@ outputs/training_model/
 ├── work/
 │   ├── dt1/
 │   ├── dt2/
+│   ├── dt3/
 │   ├── dt4/
-│   ├── dt8/
-│   ├── dt16/
-│   ├── dt32/
+│   ├── dt5/
 │   ├── dt1_dataset.jsonl
 │   ├── dt2_dataset.jsonl
 │   ├── ...
@@ -66,10 +62,9 @@ outputs/training_model/
 ├── snapshots/
 │   ├── dt1_snapshot/
 │   ├── dt2_snapshot/
+│   ├── dt3_snapshot/
 │   ├── dt4_snapshot/
-│   ├── dt8_snapshot/
-│   ├── dt16_snapshot/
-│   └── dt32_snapshot/
+│   └── dt5_snapshot/
 ├── releases/
 │   ├── RELEASE_1/
 │   ├── RELEASE_2/
@@ -127,7 +122,7 @@ outputs/training_model/work/dt1/
 ├── 000001.txt
 ├── 000002.txt
 ├── ...
-└── 001000.txt
+└── 000050.txt
 ```
 
 ### 3) Modelos-base e continuidade entre rodadas
@@ -275,29 +270,71 @@ python3 -m src.app_ia.pipeline
 ### Executar somente determinadas rodadas
 
 ```bash
-python3 -m src.app_ia.pipeline --rounds dt1 dt4 dt8
+python3 -m src.app_ia.pipeline --rounds dt1 dt3 dt5
 ```
 
 ## Uso dos modelos na simulação e no Ollama
 
 O `app_simulation` usa diretamente o adaptador PEFT em snapshots/releases/FINAL
-treinados com `--train-model`. Para artefatos sem adaptador, usa os Modelfiles via
-Ollama. Os Modelfiles são publicação Ollama e não incorporam, por si só, os pesos
-do adaptador LoRA/QLoRA.
+treinados com `--train-model`, a menos que tenham sido registrados no Ollama com
+`--publish-ollama`. Para artefatos sem adaptador, usa os Modelfiles via Ollama.
+Os Modelfiles, por si só, não incorporam pesos PEFT.
 
-### 1) Registrar o modelo no Ollama
+### Publicar snapshots, releases e FINAL treinados no Ollama
 
-Para carregar a versão final do release:
-
-```bash
-ollama create swpc-reinforcement-model:release -f outputs/training_model/release/Modelfile.release
-```
-
-Se quiser testar uma rodada intermediária, basta usar o Modelfile do snapshot correspondente:
+Para registrar cada snapshot, cada release (inclusive as criadas após arquivos
+Parquet) e o FINAL no Ollama, execute com `--train-model --publish-ollama`:
 
 ```bash
-ollama create swpc-reinforcement-model:dt8 -f outputs/training_model/snapshots/dt8_snapshot/Modelfile.dt8.snapshot
+python3 -m src.app_ia.pipeline \
+  --train-model \
+  --publish-ollama \
+  --base-model meta-llama/Meta-Llama-3-8B
 ```
+
+O pipeline mescla cada adaptador PEFT com o modelo-base, grava temporariamente
+os pesos Safetensors completos e os importa com `ollama create --experimental`.
+Depois, remove a exportação temporária e cria tags distintas para releases e
+FINAL com `ollama cp`, sem misturar esses artefatos às pastas de snapshots. As
+tags geradas são registradas nos manifestos e usadas diretamente pela
+simulação, sem recriar o modelo a cada execução:
+
+```text
+swpc-reinforcement-model:dt1
+swpc-reinforcement-model:dt2
+...
+swpc-reinforcement-model:release_1
+swpc-reinforcement-model:parquet_01
+swpc-reinforcement-model:release_2
+swpc-reinforcement-model:final
+```
+
+Esse modo requer o Ollama em execução, suporte local à opção
+`ollama create --experimental` e espaço/memória para mesclar e importar o modelo
+completo em cada snapshot. É opcional; sem `--publish-ollama`, adaptadores
+treinados continuam sendo avaliados via Transformers/PEFT.
+
+### Registrar um modelo preparado no Ollama
+
+Para artefatos preparados sem `--train-model`, registre a release publicada
+mais recente no diretório `releases/`:
+
+```bash
+ollama create swpc-reinforcement-model:release -f outputs/training_model/releases/RELEASE_1/Modelfile.RELEASE_1
+```
+
+Para testar um snapshot intermediário, use o Modelfile do snapshot
+correspondente:
+
+```bash
+ollama create swpc-reinforcement-model:dt5 -f outputs/training_model/snapshots/dt5_snapshot/Modelfile.dt5.snapshot
+```
+
+As releases ficam em `releases/`; snapshots ficam em `snapshots/`. Uma release
+é publicada após as rodadas ZIP e uma nova release é publicada após cada
+arquivo Parquet processado. O pipeline não grava releases dentro de snapshots.
+Com `--publish-ollama`, use diretamente as tags listadas nos manifestos com
+`ollama run`; releases e snapshots já foram registrados pelo pipeline.
 
 ### 2) Executar o modelo localmente
 
@@ -308,7 +345,7 @@ ollama run swpc-reinforcement-model:release
 Ou, para uma rodada específica:
 
 ```bash
-ollama run swpc-reinforcement-model:dt8
+ollama run swpc-reinforcement-model:dt5
 ```
 
 ## Comparação entre snapshots e release

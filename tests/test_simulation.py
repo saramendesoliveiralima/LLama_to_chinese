@@ -457,6 +457,89 @@ class DiscoverModelsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Nome de modelo invalido"):
                 discover_models(model_root)
 
+    def test_published_ollama_tags_take_precedence_over_peft_adapter_backend(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir) / "models"
+            entries = (
+                ("snapshots/dt1_snapshot/Modelfile.dt1.snapshot", "snapshots/dt1_snapshot/dt1_snapshot_manifest.json", "model:dt1"),
+                ("releases/RELEASE_1/Modelfile.RELEASE_1", "releases/RELEASE_1/RELEASE_1_manifest.json", "model:release_1"),
+                ("final/FINAL/Modelfile.FINAL", "final/FINAL/FINAL_manifest.json", "model:final"),
+            )
+            for modelfile_relative, manifest_relative, tag in entries:
+                modelfile = model_root / modelfile_relative
+                modelfile.parent.mkdir(parents=True, exist_ok=True)
+                modelfile.write_text("FROM model:dt1\n", encoding="utf-8")
+                (model_root / manifest_relative).write_text(
+                    json.dumps(
+                        {
+                            "ollama_model": tag,
+                            "trained_model": {
+                                "adapter_dir": "/not-needed/when-published",
+                                "base_model": "local/base",
+                                "method": "lora",
+                                "precision": "fp32",
+                            },
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+            (model_root / "ia_llama_models.txt").write_text(
+                "dt1_snapshot\nRELEASE_1\nFINAL\n",
+                encoding="utf-8",
+            )
+
+            models = discover_models(model_root)
+
+            self.assertEqual(
+                [(model["name"], model["backend"], model["ollama_model"]) for model in models],
+                [
+                    ("dt1_snapshot", "ollama", "model:dt1"),
+                    ("RELEASE_1", "ollama", "model:release_1"),
+                    ("FINAL", "ollama", "model:final"),
+                ],
+            )
+
+    def test_simulation_uses_registered_ollama_tag_without_recreating_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            model_root = root / "models"
+            final_dir = model_root / "final" / "FINAL"
+            final_dir.mkdir(parents=True)
+            (final_dir / "Modelfile.FINAL").write_text("FROM model:release_1\n", encoding="utf-8")
+            (final_dir / "FINAL_manifest.json").write_text(
+                json.dumps({"ollama_model": "model:final"}),
+                encoding="utf-8",
+            )
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = root / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+            output_dir = root / "simulations"
+
+            with (
+                patch(
+                    "src.app_simulation.simulation.run_ollama",
+                    return_value={
+                        "phrase": "你好",
+                        "response": "你好",
+                        "score": 1.0,
+                        "precision": 1.0,
+                        "recall": 1.0,
+                    },
+                ) as run_ollama,
+                patch("src.app_simulation.simulation.subprocess.run") as ollama_create,
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=output_dir,
+                    phrases_path=phrases_path,
+                    count=1,
+                )
+
+            run_ollama.assert_called_once()
+            self.assertEqual(run_ollama.call_args.args[0], "model:final")
+            ollama_create.assert_not_called()
+            self.assertEqual(result["models"][0]["backend"], "ollama")
+
     def test_discover_resolves_relative_peft_adapters_for_release_and_final(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             model_root = Path(temp_dir) / "models"

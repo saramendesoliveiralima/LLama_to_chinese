@@ -2,7 +2,7 @@
 
 A aplicação `src/app_simulation` executa um conjunto fixo de frases nos modelos
 publicados pelo treinamento. Ela permite comparar a evolução entre os snapshots
-intermediários (`dt1`, `dt2`, `dt4`, `dt8`, `dt16`, `dt32`), as releases e
+intermediários (`dt1`, `dt2`, `dt3`, `dt4`, `dt5`), as releases e
 `FINAL`.
 
 ## Objetivo
@@ -169,10 +169,9 @@ uma subpasta identificada pelo horário UTC:
 outputs/simulations/20261009T120000Z/
 ├── dt1_snapshot.json
 ├── dt2_snapshot.json
+├── dt3_snapshot.json
 ├── dt4_snapshot.json
-├── dt8_snapshot.json
-├── dt16_snapshot.json
-├── dt32_snapshot.json
+├── dt5_snapshot.json
 ├── RELEASE_1.json
 ├── RELEASE_2.json
 ├── FINAL.json

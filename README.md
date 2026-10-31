@@ -35,9 +35,10 @@ conforme [Instalação do ambiente](#guia-de-primeira-execução-por-sistema-ope
 O organizador recebe uma pasta com arquivos de texto e cria os ZIPs das
 rodadas. `--source` e `--target` são obrigatórios; não há caminhos padrão no
 código. Para criar todas as rodadas, a origem precisa conter pelo menos
-63.000 arquivos; eles são selecionados recursivamente, ordenados e copiados
-para lotes `dt1`, `dt2`, `dt4`, `dt8`, `dt16` e `dt32`. O destino deve ser
-`assets/data_training` para que a pipeline o encontre automaticamente.
+1.550 arquivos; eles são selecionados recursivamente, ordenados e copiados
+para lotes `dt1` (50), `dt2` (100), `dt3` (200), `dt4` (400) e `dt5` (800).
+O destino deve ser `assets/data_training` para que a pipeline o encontre
+automaticamente.
 
 ```bash
 ./run/organizar_pasta_de_treinamento.sh \
@@ -55,7 +56,7 @@ pode pular esta etapa e colocá-los diretamente em `assets/data_training/`.
 
 ### 2. Executar a pipeline completa com LoRA
 
-O comando abaixo treina todas as rodadas ZIP (`dt1` a `dt32`) em sequência,
+O comando abaixo treina todas as rodadas ZIP (`dt1` a `dt5`) em sequência,
 continua o adaptador LoRA de uma rodada para a seguinte e publica snapshots,
 releases e o modelo `FINAL`. Se existirem arquivos `.parquet` em
 `assets/parquet/`, eles também serão processados depois das rodadas ZIP.
@@ -74,6 +75,12 @@ LoRA é o método padrão e pode ser executado sem GPU, embora treinar um modelo
 grande em CPU seja muito lento e exija bastante memória. A execução começando
 em `dt1` limpa `outputs/training_model/`; faça backup dos resultados anteriores
 se precisar mantê-los.
+
+Para também mesclar e registrar cada snapshot treinado no Ollama, além de criar
+tags separadas para cada release e `FINAL`, inicie o servidor Ollama e acrescente
+`--publish-ollama` ao comando. Essa opção exige `--train-model` e uma versão do
+Ollama que aceite `ollama create --experimental`; requer espaço e memória para
+exportar temporariamente os pesos completos.
 
 ### 3. Executar a pipeline completa com QLoRA
 
@@ -355,10 +362,9 @@ assets/
 ├── data_training/
 │   ├── dt1.zip
 │   ├── dt2.zip
+│   ├── dt3.zip
 │   ├── dt4.zip
-│   ├── dt8.zip
-│   ├── dt16.zip
-│   └── dt32.zip
+│   └── dt5.zip
 └── parquet/                 # opcional
     ├── corpus_01.parquet
     └── corpus_02.parquet
@@ -375,8 +381,8 @@ estruturas, o banco também deve conter `swwc_words`,
 (`dt1.zip`, `dt2.zip`, etc.) e conter arquivos de texto `.txt` codificados em
 UTF-8. Os `.txt` podem estar em subpastas dentro do ZIP, mas seus nomes-base
 devem ser únicos porque são extraídos para uma pasta plana. O pipeline processa,
-no máximo, a quantidade da rodada: `dt1` até 1.000 arquivos; `dt2` até 2.000;
-`dt4` até 4.000; `dt8` até 8.000; `dt16` até 16.000; e `dt32` até 32.000.
+no máximo, a quantidade da rodada: `dt1` até 50 arquivos; `dt2` até 100;
+`dt3` até 200; `dt4` até 400; e `dt5` até 800.
 Se usar `--rounds` para selecionar rodadas específicas, cada ZIP selecionado
 precisa existir.
 
@@ -419,8 +425,8 @@ python -m src.app_ia.pipeline --rounds dt1
 ./run/training_pipeline.sh --rounds dt1
 ```
 
-Para executar todas as rodadas ZIP por padrão, na sequência `dt1`, `dt2`, `dt4`,
-`dt8`, `dt16` e `dt32`, e depois processar os Parquets de `assets/parquet/`:
+Para executar todas as rodadas ZIP por padrão, na sequência `dt1`, `dt2`, `dt3`,
+`dt4` e `dt5`, e depois processar os Parquets de `assets/parquet/`:
 
 ```bash
 python -m src.app_ia.pipeline

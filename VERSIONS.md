@@ -1,3 +1,5 @@
+Versão 0.12.0 (2026-10-31): adiciona a opção `--publish-ollama` para registrar modelos treinados de snapshots, releases e versão FINAL no Ollama, e permite simular modelos já registrados sem recriá-los. Reorganiza as rodadas de treinamento em `dt1` a `dt5`, com lotes de 50, 100, 200, 400 e 800 arquivos.
+
 Versão 0.11.0 (2026-10-27): otimiza o ciclo de vida dos arquivos de treinamento, eliminando duplicações redundantes entre as pastas work e snapshots (economia imediata de ~1,29 GB); adiciona suporte à exportação de datasets em Parquet comprimido (snappy, zstd, gzip) e utilitário de benchmark comparativo com JSONL; introduz política de descarte de temporários de staging pós-rodada via pipeline e CLI.
 
 Versão 0.10.2 (2026-10-23): amplia os testes de datasets, Parquet, treinamento, simulação e SWPC; estabelece cobertura mínima de 95% e confirma a meta com 158 testes e 34 subtestes aprovados.

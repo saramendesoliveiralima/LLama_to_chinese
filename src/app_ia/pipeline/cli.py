@@ -40,7 +40,7 @@ def parse_args() -> argparse.Namespace:
         "--source-dir",
         type=Path,
         default=DEFAULT_DATA_TRAINING_DIR,
-        help="Diretório contendo os ZIPs dt1.zip, dt2.zip, ... dt32.zip.",
+        help="Diretório contendo os ZIPs dt1.zip, dt2.zip, ... dt5.zip.",
     )
     parser.add_argument(
         "--training-model-dir",
@@ -65,12 +65,23 @@ def parse_args() -> argparse.Namespace:
         nargs="*",
         choices=list(ROUND_SIZES.keys()),
         default=list(ROUND_SIZES.keys()),
-        help="Rodadas a executar: dt1 dt2 dt4 dt8 dt16 dt32.",
+        help="Rodadas a executar: dt1 dt2 dt3 dt4 dt5.",
     )
     parser.add_argument(
         "--train-model",
         action="store_true",
         help="Executa fine-tuning supervisionado cumulativo com Transformers em cada rodada.",
+    )
+    parser.add_argument(
+        "--publish-ollama",
+        action="store_true",
+        help="Publica cada snapshot treinado no Ollama e cria aliases separados para RELEASEs e FINAL (requer --train-model).",
+    )
+    parser.add_argument(
+        "--ollama-timeout",
+        type=int,
+        default=1800,
+        help="Tempo máximo em segundos para registrar modelos no Ollama (padrão: 1800).",
     )
     parser.add_argument(
         "--base-model",
@@ -137,6 +148,10 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if args.publish_ollama and not args.train_model:
+        raise SystemExit("--publish-ollama requer --train-model.")
+    if args.ollama_timeout <= 0:
+        raise SystemExit("--ollama-timeout deve ser maior que zero.")
     result = run_training_pipeline(
         source_dir=args.source_dir,
         training_model_dir=args.training_model_dir,
@@ -163,6 +178,8 @@ def main() -> None:
         keep_work_artifacts=args.keep_work_artifacts,
         export_parquet=args.export_parquet,
         parquet_compression=args.parquet_compression,
+        publish_ollama=args.publish_ollama,
+        ollama_timeout=args.ollama_timeout,
     )
 
     print("\n=== RESUMO FINAL ===")
@@ -173,7 +190,13 @@ def main() -> None:
 
     for snapshot in result["snapshots"]:
         print(f"Snapshot {snapshot['round']}: {snapshot['modelfile']}")
+        if snapshot.get("ollama_model"):
+            print(f"  Ollama: {snapshot['ollama_model']}")
 
     for release in result["releases"]:
         print(f"{release['release_name']}: {release['modelfile']}")
+        if release.get("ollama_model"):
+            print(f"  Ollama: {release['ollama_model']}")
     print(f"FINAL: {result['final']['modelfile']}")
+    if result["final"].get("ollama_model"):
+        print(f"  Ollama: {result['final']['ollama_model']}")
