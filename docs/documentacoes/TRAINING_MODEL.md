@@ -16,11 +16,11 @@ As rodadas executadas são:
 
 Cada rodada representa um conjunto de arquivos de treino com a quantidade correspondente:
 
-- `dt1` -> 50 arquivos
-- `dt2` -> 100 arquivos
-- `dt3` -> 200 arquivos
-- `dt4` -> 400 arquivos
-- `dt5` -> 800 arquivos
+- `dt1` -> 25 arquivos
+- `dt2` -> 50 arquivos
+- `dt3` -> 100 arquivos
+- `dt4` -> 200 arquivos
+- `dt5` -> 400 arquivos
 
 O pipeline preserva a origem dos dados e publica snapshots e releases. Sem
 `--train-model`, somente prepara e publica artefatos; não altera pesos de

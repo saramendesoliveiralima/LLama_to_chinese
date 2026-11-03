@@ -5,6 +5,12 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.12.1] - 2026-11-03
+
+### Modificado
+
+- Tamanhos dos lotes de treinamento ajustados para 25, 50, 100, 200 e 400 arquivos nas rodadas `dt1` a `dt5`
+
 ## [0.12.0] - 2026-10-31
 
 ### Adicionado

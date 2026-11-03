@@ -35,8 +35,8 @@ conforme [Instalação do ambiente](#guia-de-primeira-execução-por-sistema-ope
 O organizador recebe uma pasta com arquivos de texto e cria os ZIPs das
 rodadas. `--source` e `--target` são obrigatórios; não há caminhos padrão no
 código. Para criar todas as rodadas, a origem precisa conter pelo menos
-1.550 arquivos; eles são selecionados recursivamente, ordenados e copiados
-para lotes `dt1` (50), `dt2` (100), `dt3` (200), `dt4` (400) e `dt5` (800).
+775 arquivos; eles são selecionados recursivamente, ordenados e copiados
+para lotes `dt1` (25), `dt2` (50), `dt3` (100), `dt4` (200) e `dt5` (400).
 O destino deve ser `assets/data_training` para que a pipeline o encontre
 automaticamente.
 
@@ -381,8 +381,8 @@ estruturas, o banco também deve conter `swwc_words`,
 (`dt1.zip`, `dt2.zip`, etc.) e conter arquivos de texto `.txt` codificados em
 UTF-8. Os `.txt` podem estar em subpastas dentro do ZIP, mas seus nomes-base
 devem ser únicos porque são extraídos para uma pasta plana. O pipeline processa,
-no máximo, a quantidade da rodada: `dt1` até 50 arquivos; `dt2` até 100;
-`dt3` até 200; `dt4` até 400; e `dt5` até 800.
+no máximo, a quantidade da rodada: `dt1` até 25 arquivos; `dt2` até 50;
+`dt3` até 100; `dt4` até 200; e `dt5` até 400.
 Se usar `--rounds` para selecionar rodadas específicas, cada ZIP selecionado
 precisa existir.
 
@@ -393,6 +393,8 @@ strings UTF-8. Para outro nome, informe `--parquet-text-column NOME`. A busca
 automática em `assets/parquet/` considera apenas arquivos `.parquet` diretamente
 nessa pasta, em ordem alfabética. Cada arquivo encontrado vira uma etapa
 incremental depois dos ZIPs e gera um snapshot e uma release.
+Para gerar arquivos de amostra com 500 registros, consulte
+[CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 Um Parquet pode ser processado explicitamente com `--source-parquet`. Nesse
 modo, o pipeline não faz a descoberta automática da pasta de Parquet:

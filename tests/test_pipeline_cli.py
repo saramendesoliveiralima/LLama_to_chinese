@@ -11,6 +11,20 @@ from src.app_ia.pipeline.cli import main, parse_args
 
 
 class PipelineCliTest(unittest.TestCase):
+    def test_main_rejects_publication_without_training(self) -> None:
+        with (
+            patch.object(sys, "argv", ["pipeline", "--publish-ollama"]),
+            self.assertRaisesRegex(SystemExit, "--publish-ollama requer --train-model"),
+        ):
+            main()
+
+    def test_main_rejects_nonpositive_ollama_timeout(self) -> None:
+        with (
+            patch.object(sys, "argv", ["pipeline", "--ollama-timeout", "0"]),
+            self.assertRaisesRegex(SystemExit, "--ollama-timeout deve ser maior que zero"),
+        ):
+            main()
+
     def test_parse_args_reads_training_and_parquet_options(self) -> None:
         with patch(
             "sys.argv",

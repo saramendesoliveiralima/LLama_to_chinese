@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, Mock, patch
@@ -26,10 +28,13 @@ from src.app_ia.training_pipeline import (
     write_modelfile,
 )
 from src.app_ia.pipeline.publishing import (
+    copy_ollama_model,
+    ensure_ollama_available,
     finalize_final,
     ollama_model_tag,
     publish_trained_adapter_to_ollama,
 )
+from src.app_ia.pipeline.common import build_progress_callback, resolve_round_source_model
 from src.app_ia.pipeline.runner import _find_previous_adapter
 from src.app_organizer.organizar_pasta_de_treinamento import DATASET_SIZES, organize_training_data
 from src.app_ia.training import FineTuningConfig, FineTuningEngine, TrainingWeights
@@ -154,6 +159,50 @@ class ModelTrainingTest(unittest.TestCase):
             self.assertFalse(extracted_dir.exists())
             self.assertFalse(extra_file.exists())
             self.assertFalse(extra_dir.exists())
+
+    def test_progress_callback_reports_only_new_ten_percent_steps(self) -> None:
+        progress = build_progress_callback()
+        stdout = StringIO()
+        with redirect_stdout(stdout):
+            progress(1, 0)
+            progress(1, 10)
+            progress(2, 10)
+            progress(2, 10)
+            progress(10, 10)
+            progress(11, 10)
+
+        output = stdout.getvalue()
+        self.assertIn("progresso:", output)
+        self.assertIn("10%", output)
+        self.assertIn("20%", output)
+        self.assertIn("100%", output)
+        self.assertEqual(output.count("10%"), 1)
+
+    def test_resolve_round_source_model_uses_release_fallbacks(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            self.assertEqual(resolve_round_source_model(root, "dt1"), "llama3:8b")
+            self.assertEqual(resolve_round_source_model(root, "dt2"), "llama3:8b")
+
+            release_manifest = root / "releases" / "RELEASE_1" / "RELEASE_1_manifest.json"
+            release_manifest.parent.mkdir(parents=True)
+            release_manifest.write_text(
+                json.dumps({"ollama_model": "release-model:tag"}),
+                encoding="utf-8",
+            )
+            self.assertEqual(resolve_round_source_model(root, "dt2"), "release-model:tag")
+
+            release_manifest.write_text(json.dumps({}), encoding="utf-8")
+            legacy_manifest = root / "release" / "release_manifest.json"
+            legacy_manifest.parent.mkdir()
+            legacy_manifest.write_text(
+                json.dumps({"ollama_model": "legacy-model:tag"}),
+                encoding="utf-8",
+            )
+            self.assertEqual(resolve_round_source_model(root, "dt2"), "legacy-model:tag")
+
+            legacy_manifest.write_text(json.dumps({"ollama_model": ""}), encoding="utf-8")
+            self.assertEqual(resolve_round_source_model(root, "dt2"), "llama3:8b")
 
     def test_ensure_round_zip_finds_file_or_raises_error(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -697,6 +746,168 @@ class ModelTrainingTest(unittest.TestCase):
         merged_model.save_pretrained.assert_called_once()
         self.assertTrue(merged_model.save_pretrained.call_args.kwargs["safe_serialization"])
         self.assertEqual(run.call_args.args[0][:4], ["ollama", "create", "model:dt1", "--experimental"])
+
+    def test_ensure_ollama_available_checks_executable_and_supported_create_option(self) -> None:
+        with patch("src.app_ia.pipeline.publishing.shutil.which", return_value=None):
+            with self.assertRaisesRegex(FileNotFoundError, "não foi encontrado"):
+                ensure_ollama_available()
+
+        with (
+            patch("src.app_ia.pipeline.publishing.shutil.which", return_value="/usr/bin/ollama"),
+            patch(
+                "src.app_ia.pipeline.publishing.subprocess.run",
+                side_effect=subprocess.TimeoutExpired("ollama list", 1),
+            ),
+        ):
+            with self.assertRaisesRegex(TimeoutError, "não respondeu"):
+                ensure_ollama_available(timeout=1)
+
+        unavailable = subprocess.CompletedProcess(
+            args=["ollama", "list"], returncode=1, stdout="", stderr="server unavailable"
+        )
+        with (
+            patch("src.app_ia.pipeline.publishing.shutil.which", return_value="/usr/bin/ollama"),
+            patch("src.app_ia.pipeline.publishing.subprocess.run", return_value=unavailable),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "server unavailable"):
+                ensure_ollama_available()
+
+        available = subprocess.CompletedProcess(args=["ollama"], returncode=0, stdout="", stderr="")
+        with (
+            patch("src.app_ia.pipeline.publishing.shutil.which", return_value="/usr/bin/ollama"),
+            patch(
+                "src.app_ia.pipeline.publishing.subprocess.run",
+                side_effect=[
+                    available,
+                    subprocess.TimeoutExpired("ollama create --help", 1),
+                ],
+            ),
+        ):
+            with self.assertRaisesRegex(TimeoutError, "comando de criação"):
+                ensure_ollama_available(timeout=1)
+
+        unsupported_options = (
+            subprocess.CompletedProcess(args=["ollama"], returncode=1, stdout="", stderr=""),
+            subprocess.CompletedProcess(args=["ollama"], returncode=0, stdout="usage", stderr=""),
+        )
+        for help_result in unsupported_options:
+            with (
+                self.subTest(help_result=help_result.returncode, stdout=help_result.stdout),
+                patch("src.app_ia.pipeline.publishing.shutil.which", return_value="/usr/bin/ollama"),
+                patch(
+                    "src.app_ia.pipeline.publishing.subprocess.run",
+                    side_effect=[available, help_result],
+                ),
+            ):
+                with self.assertRaisesRegex(RuntimeError, "opção --experimental"):
+                    ensure_ollama_available()
+
+        supported = subprocess.CompletedProcess(
+            args=["ollama"], returncode=0, stdout="--experimental", stderr=""
+        )
+        with (
+            patch("src.app_ia.pipeline.publishing.shutil.which", return_value="/usr/bin/ollama"),
+            patch(
+                "src.app_ia.pipeline.publishing.subprocess.run",
+                side_effect=[available, supported],
+            ) as run,
+        ):
+            ensure_ollama_available(timeout=5)
+
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args.kwargs["timeout"], 5)
+
+    def test_publish_trained_adapter_validates_metadata_and_precision(self) -> None:
+        for metadata in (
+            {},
+            {"adapter_dir": "/tmp/adapter"},
+            {"adapter_dir": "/tmp/adapter", "base_model": "local/model"},
+        ):
+            with self.subTest(metadata=metadata), self.assertRaisesRegex(ValueError, "incompletos"):
+                publish_trained_adapter_to_ollama(metadata, "model:dt1", "model")
+
+        torch = SimpleNamespace(
+            float32="fp32-dtype",
+            float16="fp16-dtype",
+            bfloat16="bf16-dtype",
+            cuda=SimpleNamespace(is_available=Mock(return_value=False)),
+        )
+        transformers = SimpleNamespace(AutoModelForCausalLM=None, AutoTokenizer=None)
+        peft = SimpleNamespace(PeftModel=None)
+        with (
+            patch.dict("sys.modules", {"torch": torch, "transformers": transformers, "peft": peft}),
+            self.assertRaisesRegex(ValueError, "Precisão não suportada"),
+        ):
+            publish_trained_adapter_to_ollama(
+                {"adapter_dir": "/tmp/adapter", "base_model": "local/model", "precision": "int8"},
+                "model:dt1",
+                "model",
+            )
+
+    def test_publish_trained_adapter_surfaces_ollama_failures(self) -> None:
+        torch = SimpleNamespace(
+            float32="fp32-dtype",
+            float16="fp16-dtype",
+            bfloat16="bf16-dtype",
+            cuda=SimpleNamespace(is_available=Mock(return_value=True)),
+        )
+        base_model = Mock()
+        adapted_model = Mock()
+        merged_model = Mock()
+        adapted_model.merge_and_unload.return_value = merged_model
+        transformers = SimpleNamespace(
+            AutoModelForCausalLM=SimpleNamespace(from_pretrained=Mock(return_value=base_model)),
+            AutoTokenizer=SimpleNamespace(from_pretrained=Mock(return_value=Mock())),
+        )
+        peft = SimpleNamespace(PeftModel=SimpleNamespace(from_pretrained=Mock(return_value=adapted_model)))
+        adapter = {"adapter_dir": "/tmp/adapter", "base_model": "local/model", "precision": "bf16"}
+
+        with (
+            patch.dict("sys.modules", {"torch": torch, "transformers": transformers, "peft": peft}),
+            patch(
+                "src.app_ia.pipeline.publishing.subprocess.run",
+                side_effect=subprocess.TimeoutExpired("ollama create", 1),
+            ),
+        ):
+            with self.assertRaisesRegex(TimeoutError, "Tempo limite"):
+                publish_trained_adapter_to_ollama(adapter, "model:dt1", "model", timeout=1)
+
+        failed = subprocess.CompletedProcess(
+            args=["ollama", "create"], returncode=1, stdout="", stderr="create failed"
+        )
+        with (
+            patch.dict("sys.modules", {"torch": torch, "transformers": transformers, "peft": peft}),
+            patch("src.app_ia.pipeline.publishing.subprocess.run", return_value=failed),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "create failed"):
+                publish_trained_adapter_to_ollama(adapter, "model:dt1", "model")
+
+        transformers.AutoModelForCausalLM.from_pretrained.assert_called_with(
+            "local/model",
+            torch_dtype="bf16-dtype",
+            device_map="auto",
+        )
+
+    def test_copy_ollama_model_reports_timeout_and_failure(self) -> None:
+        with patch(
+            "src.app_ia.pipeline.publishing.subprocess.run",
+            side_effect=subprocess.TimeoutExpired("ollama cp", 1),
+        ):
+            with self.assertRaisesRegex(TimeoutError, "Tempo limite"):
+                copy_ollama_model("source:tag", "target:tag", timeout=1)
+
+        failed = subprocess.CompletedProcess(
+            args=["ollama", "cp"], returncode=1, stdout="", stderr="copy failed"
+        )
+        with patch("src.app_ia.pipeline.publishing.subprocess.run", return_value=failed):
+            with self.assertRaisesRegex(RuntimeError, "copy failed"):
+                copy_ollama_model("source:tag", "target:tag")
+
+        succeeded = subprocess.CompletedProcess(
+            args=["ollama", "cp"], returncode=0, stdout="", stderr=""
+        )
+        with patch("src.app_ia.pipeline.publishing.subprocess.run", return_value=succeeded):
+            self.assertEqual(copy_ollama_model("source:tag", "target:tag"), "target:tag")
 
     def test_parse_args(self) -> None:
         with patch("sys.argv", ["script.py", "--model-name", "custom-swpc", "--rounds", "dt1", "dt2"]):
