@@ -5,6 +5,13 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.13.0] - 2026-11-07
+
+### Modificado
+
+- Reduz de cinco para três snapshots intermediários (`dt1`, `dt2` e `dt3`), com lotes de 25, 50 e 100 arquivos; as releases são geradas em seguida e `FINAL` permanece como artefato final
+- Após as frases comparativas, analisa `assets/test/Chinese_test_22082026_v03.pdf` com cada modelo e salva as respostas em `outputs/final_test/`
+
 ## [0.12.1] - 2026-11-03
 
 ### Modificado

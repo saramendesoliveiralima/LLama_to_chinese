@@ -21,8 +21,6 @@ ROUND_SIZES = OrderedDict(
         ("dt1", 25),
         ("dt2", 50),
         ("dt3", 100),
-        ("dt4", 200),
-        ("dt5", 400),
     ]
 )
 DEFAULT_OLLAMA_MODEL = "llama3:8b"

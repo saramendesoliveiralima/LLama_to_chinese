@@ -11,6 +11,12 @@ from src.app_ia.pipeline.cli import main, parse_args
 
 
 class PipelineCliTest(unittest.TestCase):
+    def test_parse_args_defaults_to_three_training_rounds(self) -> None:
+        with patch("sys.argv", ["pipeline"]):
+            args = parse_args()
+
+        self.assertEqual(args.rounds, ["dt1", "dt2", "dt3"])
+
     def test_main_rejects_publication_without_training(self) -> None:
         with (
             patch.object(sys, "argv", ["pipeline", "--publish-ollama"]),

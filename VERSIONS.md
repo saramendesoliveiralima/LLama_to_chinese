@@ -1,3 +1,5 @@
+Versão 0.13.0 (2026-11-07): reduz para três snapshots intermediários (`dt1`, `dt2` e `dt3`), seguidos pelas releases e pela versão final `FINAL`.
+
 Versão 0.12.1 (2026-11-03): ajusta os tamanhos dos lotes de treinamento para `dt1` a `dt5`, com 25, 50, 100, 200 e 400 arquivos, respectivamente.
 
 Versão 0.12.0 (2026-10-31): adiciona a opção `--publish-ollama` para registrar modelos treinados de snapshots, releases e versão FINAL no Ollama, e permite simular modelos já registrados sem recriá-los. Reorganiza as rodadas de treinamento em `dt1` a `dt5`, com lotes de 50, 100, 200, 400 e 800 arquivos.

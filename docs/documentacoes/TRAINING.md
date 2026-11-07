@@ -9,8 +9,8 @@ A origem dos dados corresponde a conteúdo de portais de jornais e notícias da 
 
 Observação importante: não foram adicionados todos os arquivos do dataset original. O organizador seleciona os arquivos recursivamente, em ordem determinística, e os distribui em lotes não sobrepostos.
 
-O conjunto é organizado em lotes ZIP (`dt1` com 25 arquivos, `dt2` com 50,
-`dt3` com 100, `dt4` com 200 e `dt5` com 400) e processado pelo pipeline Llama 3 documentado em
+O conjunto é organizado em lotes ZIP (`dt1` com 25 arquivos, `dt2` com 50 e
+`dt3` com 100) e processado pelo pipeline Llama 3 documentado em
 `TRAINING_MODEL.md`.
 
 ## Arquivos de configuração

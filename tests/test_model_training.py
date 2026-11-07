@@ -95,7 +95,7 @@ class ModelTrainingTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            self.assertEqual(_find_previous_adapter(root, "dt4"), adapter_dir)
+            self.assertEqual(_find_previous_adapter(root, "dt3"), adapter_dir)
             self.assertIsNone(_find_previous_adapter(root, "dt1"))
             self.assertIsNone(_find_previous_adapter(root, "unknown"))
 
@@ -596,7 +596,7 @@ class ModelTrainingTest(unittest.TestCase):
             base = Path(temp_dir)
             source_dir = base / "data_training"
             source_dir.mkdir()
-            round_names = ("dt1", "dt2", "dt3", "dt4", "dt5")
+            round_names = ("dt1", "dt2", "dt3")
             for round_name in round_names:
                 (source_dir / f"{round_name}.zip").touch()
             parquet_dir = base / "parquet"
@@ -662,7 +662,7 @@ class ModelTrainingTest(unittest.TestCase):
                 [snapshot["round"] for snapshot in result["snapshots"]],
                 [*round_names, "parquet_01", "parquet_02"],
             )
-            self.assertEqual(publish_snapshot.call_count, 7)
+            self.assertEqual(publish_snapshot.call_count, 5)
             self.assertEqual(
                 [call.args[1] for call in copy_model.call_args_list],
                 [
@@ -678,8 +678,6 @@ class ModelTrainingTest(unittest.TestCase):
                     "dt1_snapshot",
                     "dt2_snapshot",
                     "dt3_snapshot",
-                    "dt4_snapshot",
-                    "dt5_snapshot",
                     "RELEASE_1",
                     "parquet_01_snapshot",
                     "RELEASE_2",
@@ -693,7 +691,7 @@ class ModelTrainingTest(unittest.TestCase):
                 json.loads((release_1 / "RELEASE_1_manifest.json").read_text(encoding="utf-8"))["rounds"],
                 list(round_names),
             )
-            self.assertIn("FROM pipeline-test-model:dt5", (release_1 / "Modelfile.RELEASE_1").read_text())
+            self.assertIn("FROM pipeline-test-model:dt3", (release_1 / "Modelfile.RELEASE_1").read_text())
             final_manifest = training_model_dir / "final" / "FINAL" / "FINAL_manifest.json"
             self.assertEqual(
                 json.loads(final_manifest.read_text(encoding="utf-8"))["ollama_model"],

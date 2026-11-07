@@ -5,20 +5,29 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 
-from src.output_directories import OUTPUTS_DIR_NAME, SIMULATIONS_DIR_NAME, TRAINING_MODEL_DIR_NAME
+from src.output_directories import (
+    FINAL_TEST_DIR_NAME,
+    OUTPUTS_DIR_NAME,
+    SIMULATIONS_DIR_NAME,
+    TRAINING_MODEL_DIR_NAME,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL_ROOT = ROOT / OUTPUTS_DIR_NAME / TRAINING_MODEL_DIR_NAME
 DEFAULT_OUTPUT = ROOT / OUTPUTS_DIR_NAME / SIMULATIONS_DIR_NAME
+DEFAULT_FINAL_TEST_PDF = ROOT / "assets" / "test" / "Chinese_test_22082026_v03.pdf"
+DEFAULT_FINAL_TEST_OUTPUT = ROOT / OUTPUTS_DIR_NAME / FINAL_TEST_DIR_NAME
 PHRASES_FILE = Path(__file__).with_name("phrases.json")
 CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
 MODEL_CATALOG_NAME = "ia_llama_models.txt"
+SIMULATION_SNAPSHOT_ROUNDS = frozenset({"dt1", "dt2", "dt3"})
 
 
 def _resolve_trained_model(model_root: Path, manifest_path: Path) -> dict[str, str] | None:
@@ -77,6 +86,44 @@ def load_phrases(path: Path = PHRASES_FILE, count: int = 100) -> list[str]:
     return phrases[:count]
 
 
+def extract_pdf_text(pdf_path: Path, timeout: int = 300) -> str:
+    if not pdf_path.is_file():
+        raise FileNotFoundError(f"Documento do teste final não encontrado: {pdf_path}")
+    pdftotext = shutil.which("pdftotext")
+    if pdftotext is None:
+        raise FileNotFoundError(
+            "O executável 'pdftotext' não foi encontrado no PATH. "
+            "Instale o Poppler para extrair texto do PDF."
+        )
+
+    try:
+        result = subprocess.run(
+            [pdftotext, "-layout", str(pdf_path), "-"],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise TimeoutError(f"Tempo limite ao extrair texto de {pdf_path}.") from exc
+    if result.returncode != 0:
+        raise RuntimeError(f"Falha ao extrair texto de {pdf_path}: {result.stderr.strip()}")
+    document_text = result.stdout.strip()
+    if not document_text:
+        raise ValueError(f"Nenhum texto extraível encontrado em {pdf_path}")
+    return document_text
+
+
+def build_final_test_prompt(document_text: str) -> str:
+    return (
+        "请分析以下汉字构形学测试文档，并逐题给出有依据的回答。"
+        "解释汉字结构时，请区分共时构形与历时字源；遇到资料不足的题目，"
+        "请明确指出缺少的信息，不要猜测。PDF中的图片未必包含在以下提取文本中，"
+        "若题目依赖图片，请说明无法仅凭文本确认。请用中文作答，并按题号组织答案。\n\n"
+        f"文档内容：\n{document_text}"
+    )
+
+
 def discover_models(model_root: Path) -> list[dict[str, Any]]:
     catalog_path = model_root / MODEL_CATALOG_NAME
     if catalog_path.exists():
@@ -95,8 +142,10 @@ def discover_models(model_root: Path) -> list[dict[str, Any]]:
                 modelfile = model_root / "releases" / name / f"Modelfile.{name}"
                 manifest_path = model_root / "releases" / name / f"{name}_manifest.json"
             elif re.fullmatch(r"[A-Za-z0-9_-]+_snapshot", name):
-                kind = "snapshot"
                 round_name = name.removesuffix("_snapshot")
+                if round_name not in SIMULATION_SNAPSHOT_ROUNDS:
+                    continue
+                kind = "snapshot"
                 modelfile = model_root / "snapshots" / name / f"Modelfile.{round_name}.snapshot"
                 manifest_path = model_root / "snapshots" / name / f"{round_name}_snapshot_manifest.json"
             else:
@@ -122,6 +171,8 @@ def discover_models(model_root: Path) -> list[dict[str, Any]]:
     snapshots = model_root / "snapshots"
     for modelfile in sorted(snapshots.glob("*/Modelfile.*.snapshot")):
         round_name = modelfile.parent.name.removesuffix("_snapshot")
+        if round_name not in SIMULATION_SNAPSHOT_ROUNDS:
+            continue
         manifest_path = modelfile.parent / f"{round_name}_snapshot_manifest.json"
         model = {"name": modelfile.parent.name, "kind": "snapshot", "modelfile": str(modelfile)}
         ollama_model = _resolve_ollama_model_tag(manifest_path)
@@ -192,6 +243,26 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
         "Responda somente com a analise, sem explicar esta instrucao.\n\n"
         f"Frase: {phrase}"
     )
+    result = run_ollama_prompt(tag, prompt, timeout)
+    response = result["response"]
+    score = score_character_overlap(phrase, response)
+    input_characters = set(CHINESE_RE.findall(phrase))
+    response_characters = set(CHINESE_RE.findall(response))
+    recognized_characters = input_characters.intersection(response_characters)
+    precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
+    recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+    return {
+        **result,
+        "phrase": phrase,
+        "score": round(score, 4),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(score, 4),
+        "recognized_characters": sorted(recognized_characters),
+    }
+
+
+def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
     started = datetime.now(timezone.utc)
     completed = subprocess.run(
         ["ollama", "run", tag, prompt],
@@ -200,26 +271,13 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
         timeout=timeout,
         check=False,
     )
-    response = completed.stdout.strip()
-    score = score_character_overlap(phrase, response)
-    input_characters = set(CHINESE_RE.findall(phrase))
-    response_characters = set(CHINESE_RE.findall(response))
-    recognized_characters = input_characters.intersection(response_characters)
-    precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
-    recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
     return {
-        "phrase": phrase,
-        "response": response,
+        "response": completed.stdout.strip(),
         "stderr": completed.stderr.strip(),
         "return_code": completed.returncode,
         "started_at": started.isoformat(),
         "completed_at": datetime.now(timezone.utc).isoformat(),
         "ok": completed.returncode == 0,
-        "score": round(score, 4),
-        "precision": round(precision, 4),
-        "recall": round(recall, 4),
-        "f1": round(score, 4),
-        "recognized_characters": sorted(recognized_characters),
     }
 
 
@@ -305,6 +363,39 @@ class TransformersAdapterRunner:
                 tokenize=False,
                 add_generation_prompt=True,
             )
+        result = self._generate(prompt, max_new_tokens=256)
+        response = result["response"]
+        score = score_character_overlap(phrase, response)
+        input_characters = set(CHINESE_RE.findall(phrase))
+        response_characters = set(CHINESE_RE.findall(response))
+        recognized_characters = input_characters.intersection(response_characters)
+        precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
+        recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+        return {
+            **result,
+            "phrase": phrase,
+            "score": round(score, 4),
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(score, 4),
+            "recognized_characters": sorted(recognized_characters),
+        }
+
+    def run_document(self, document_text: str) -> dict[str, Any]:
+        prompt = build_final_test_prompt(document_text)
+        if getattr(self.tokenizer, "chat_template", None):
+            prompt = self.tokenizer.apply_chat_template(
+                [{"role": "user", "content": prompt}],
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+        return self._generate(prompt, max_new_tokens=1024)
+
+    def _generate(
+        self,
+        prompt: str,
+        max_new_tokens: int,
+    ) -> dict[str, Any]:
         inputs = self.tokenizer(prompt, return_tensors="pt")
         device = getattr(self.model, "device", None)
         if device is not None:
@@ -316,31 +407,19 @@ class TransformersAdapterRunner:
         with torch.inference_mode():
             generated = self.model.generate(
                 **inputs,
-                max_new_tokens=256,
+                max_new_tokens=max_new_tokens,
                 do_sample=False,
                 pad_token_id=self.tokenizer.pad_token_id,
             )
         prompt_length = inputs["input_ids"].shape[-1]
         response = self.tokenizer.decode(generated[0][prompt_length:], skip_special_tokens=True).strip()
-        score = score_character_overlap(phrase, response)
-        input_characters = set(CHINESE_RE.findall(phrase))
-        response_characters = set(CHINESE_RE.findall(response))
-        recognized_characters = input_characters.intersection(response_characters)
-        precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
-        recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
         return {
-            "phrase": phrase,
             "response": response,
             "stderr": "",
             "return_code": 0,
             "started_at": started.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),
             "ok": True,
-            "score": round(score, 4),
-            "precision": round(precision, 4),
-            "recall": round(recall, 4),
-            "f1": round(score, 4),
-            "recognized_characters": sorted(recognized_characters),
         }
 
 
@@ -391,29 +470,38 @@ def simulate(
     count: int = 100,
     timeout: int = 300,
     threshold: float = 0.5,
+    final_test_pdf: Path = DEFAULT_FINAL_TEST_PDF,
+    final_test_output_dir: Path = DEFAULT_FINAL_TEST_OUTPUT,
 ) -> dict[str, Any]:
     models = discover_models(model_root)
     if not models:
         raise FileNotFoundError(f"Nenhum snapshot/release encontrado em {model_root}")
     phrases = load_phrases(phrases_path, count)
+    document_text = extract_pdf_text(final_test_pdf, timeout)
+    document_prompt = build_final_test_prompt(document_text)
     execution_timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = output_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
+    final_test_run_dir = final_test_output_dir / run_id
+    final_test_run_dir.mkdir(parents=True, exist_ok=False)
     model_results: list[dict[str, Any]] = []
     detailed_model_results: list[dict[str, Any]] = []
+    final_test_results: list[dict[str, Any]] = []
 
     for model in models:
         if model["backend"] == "transformers_peft":
             runner = TransformersAdapterRunner(model["trained_model"])
             try:
                 results = [runner.run(phrase) for phrase in phrases]
+                final_test_result = runner.run_document(document_text)
             finally:
                 del runner
             model_execution = {"backend": model["backend"]}
         elif model.get("ollama_model"):
             tag = model["ollama_model"]
             results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+            final_test_result = run_ollama_prompt(tag, document_prompt, timeout)
             model_execution = {"backend": model["backend"], "ollama_tag": tag}
         else:
             tag = ollama_tag(model["name"], run_id)
@@ -427,12 +515,34 @@ def simulate(
             if created.returncode != 0:
                 raise RuntimeError(f"Falha ao criar {model['name']}: {created.stderr.strip()}")
             results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+            final_test_result = run_ollama_prompt(tag, document_prompt, timeout)
             model_execution = {"backend": model["backend"], "ollama_tag": tag}
+        final_test_model_result = {
+            "name": model["name"],
+            "kind": model["kind"],
+            "backend": model["backend"],
+            "ollama_tag": model_execution.get("ollama_tag"),
+            "input_pdf": str(final_test_pdf),
+            "input_characters": len(document_text),
+            **final_test_result,
+        }
+        (final_test_run_dir / f"{model['name']}.json").write_text(
+            json.dumps(final_test_model_result, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        (final_test_run_dir / f"{model['name']}.md").write_text(
+            f"# {model['name']}\n\n"
+            f"Documento: `{final_test_pdf}`\n\n"
+            f"{final_test_result['response']}\n",
+            encoding="utf-8",
+        )
+        final_test_results.append(final_test_model_result)
         model_result = {
             **model,
             **model_execution,
             "results": results,
             "summary": summarize_model(results, threshold),
+            "final_test": final_test_model_result,
         }
         (run_dir / f"{model['name']}.json").write_text(
             json.dumps(model_result, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -464,6 +574,31 @@ def simulate(
     summary_text = format_summary(manifest)
     (run_dir / "summary.txt").write_text(summary_text, encoding="utf-8")
     (output_dir / "comparison_summary.txt").write_text(summary_text, encoding="utf-8")
+    final_test_manifest = {
+        "run_id": run_id,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "input_pdf": str(final_test_pdf),
+        "input_characters": len(document_text),
+        "model_count": len(final_test_results),
+        "models": [
+            {
+                "name": result["name"],
+                "kind": result["kind"],
+                "backend": result["backend"],
+                "response_file": f"{result['name']}.md",
+                "ok": result["ok"],
+            }
+            for result in final_test_results
+        ],
+    }
+    (final_test_run_dir / "manifest.json").write_text(
+        json.dumps(final_test_manifest, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    (final_test_output_dir / "latest.json").write_text(
+        json.dumps(final_test_manifest, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
     result_file = output_dir / f"{execution_timestamp}.json"
     complete_result = {
         **manifest,
@@ -473,7 +608,12 @@ def simulate(
         "models": detailed_model_results,
     }
     result_file.write_text(json.dumps(complete_result, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"run_dir": str(run_dir), "result_file": str(result_file), **manifest}
+    return {
+        "run_dir": str(run_dir),
+        "result_file": str(result_file),
+        "final_test_dir": str(final_test_run_dir),
+        **manifest,
+    }
 
 
 def main() -> None:
@@ -485,6 +625,8 @@ def main() -> None:
     parser.add_argument("--phrases", type=Path, default=PHRASES_FILE)
     parser.add_argument("--count", type=int, default=100)
     parser.add_argument("--timeout", type=int, default=300)
+    parser.add_argument("--final-test-pdf", type=Path, default=DEFAULT_FINAL_TEST_PDF)
+    parser.add_argument("--final-test-output-dir", type=Path, default=DEFAULT_FINAL_TEST_OUTPUT)
     parser.add_argument(
         "--threshold",
         type=float,
@@ -494,7 +636,16 @@ def main() -> None:
     args = parser.parse_args()
     if not 0 <= args.threshold <= 1:
         parser.error("--threshold deve estar entre 0 e 1")
-    result = simulate(args.training_model_dir, args.output_dir, args.phrases, args.count, args.timeout, args.threshold)
+    result = simulate(
+        args.training_model_dir,
+        args.output_dir,
+        args.phrases,
+        args.count,
+        args.timeout,
+        args.threshold,
+        args.final_test_pdf,
+        args.final_test_output_dir,
+    )
     print_summary(result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

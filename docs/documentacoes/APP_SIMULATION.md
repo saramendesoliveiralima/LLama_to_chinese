@@ -2,8 +2,10 @@
 
 A aplicação `src/app_simulation` executa um conjunto fixo de frases nos modelos
 publicados pelo treinamento. Ela permite comparar a evolução entre os snapshots
-intermediários (`dt1`, `dt2`, `dt3`, `dt4`, `dt5`), as releases e
+intermediários (`dt1`, `dt2`, `dt3`), as releases e
 `FINAL`.
+Snapshots de rodadas antigas ou criados por fontes incrementais, como Parquet,
+não são incluídos na comparação.
 
 ## Objetivo
 
@@ -19,6 +21,13 @@ A aplicação não treina modelos. Ela apenas:
 4. executa as frases em cada modelo;
 5. calcula uma pontuação simples para cada resposta;
 6. salva as respostas e o resumo comparativo.
+
+Após avaliar as frases de cada modelo, a aplicação envia o texto extraído de
+`assets/test/Chinese_test_22082026_v03.pdf` ao mesmo modelo e salva a análise em
+`outputs/final_test/<execução>/`. A extração depende do executável `pdftotext`
+(Poppler) no `PATH`. Figuras do PDF não são interpretadas; quando uma questão
+depender de uma figura ausente no texto extraído, o prompt orienta o modelo a
+explicitar essa limitação.
 
 ## Arquivos
 
@@ -67,6 +76,7 @@ por exemplo:
 ```text
 dt1_snapshot
 dt2_snapshot
+dt3_snapshot
 RELEASE_1
 FINAL
 ```
@@ -100,6 +110,14 @@ usa a descoberta de arquivos legada. Para cada modelo listado, ela executa as
     Tempo máximo de cada operação do Ollama.
     Padrão: 300
 
+--final-test-pdf CAMINHO
+    PDF usado no teste final após as frases.
+    Padrão: assets/test/Chinese_test_22082026_v03.pdf
+
+--final-test-output-dir CAMINHO
+    Diretório das respostas do teste final.
+    Padrão: outputs/final_test
+
 --threshold VALOR
     Pontuação mínima para classificar uma resposta como acima do limiar.
     Intervalo: 0 a 1. Padrão: 0.5
@@ -119,6 +137,20 @@ Exemplo usando outro diretório de treinamento:
 python3 -m src.app_simulation.simulation \
   --training-model-dir /dados/treinamento \
   --output-dir /dados/simulacoes
+```
+
+As respostas do teste final são gravadas em Markdown e JSON, uma por modelo,
+junto com um manifesto da execução:
+
+```text
+outputs/final_test/<run_id>/
+├── dt1_snapshot.md
+├── dt1_snapshot.json
+├── RELEASE_1.md
+├── RELEASE_1.json
+├── FINAL.md
+├── FINAL.json
+└── manifest.json
 ```
 
 ## Pontuação
@@ -170,8 +202,6 @@ outputs/simulations/20261009T120000Z/
 ├── dt1_snapshot.json
 ├── dt2_snapshot.json
 ├── dt3_snapshot.json
-├── dt4_snapshot.json
-├── dt5_snapshot.json
 ├── RELEASE_1.json
 ├── RELEASE_2.json
 ├── FINAL.json
@@ -252,11 +282,13 @@ primeiro modelo encontrado na ordenação da execução é mantido.
 4. Consulte `outputs/simulations/<data_hora>.json` para todas as respostas e métricas em um arquivo.
 5. Consulte `outputs/simulations/<timestamp>/` para os relatórios detalhados separados.
 6. Consulte `outputs/simulations/comparison_summary.txt` para a tabela mais recente.
-6. Compare execuções diferentes usando as pastas com timestamp.
+7. Consulte `outputs/final_test/latest.json` para localizar as respostas da análise do PDF.
+8. Compare execuções diferentes usando as pastas com timestamp.
 
 ## Limitações
 
 - A simulação depende do comando `ollama` e de um servidor Ollama funcional.
+- A extração de texto do documento de teste depende do comando `pdftotext` (Poppler).
 - Cada resposta pode variar se o modelo usar parâmetros de amostragem diferentes.
 - A pontuação por caracteres não substitui uma avaliação humana ou uma métrica
   específica de SWPC.

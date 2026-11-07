@@ -40,7 +40,7 @@ def parse_args() -> argparse.Namespace:
         "--source-dir",
         type=Path,
         default=DEFAULT_DATA_TRAINING_DIR,
-        help="Diretório contendo os ZIPs dt1.zip, dt2.zip, ... dt5.zip.",
+        help="Diretório contendo os ZIPs dt1.zip, dt2.zip e dt3.zip.",
     )
     parser.add_argument(
         "--training-model-dir",
@@ -65,7 +65,7 @@ def parse_args() -> argparse.Namespace:
         nargs="*",
         choices=list(ROUND_SIZES.keys()),
         default=list(ROUND_SIZES.keys()),
-        help="Rodadas a executar: dt1 dt2 dt3 dt4 dt5.",
+        help="Rodadas a executar: dt1 dt2 dt3.",
     )
     parser.add_argument(
         "--train-model",

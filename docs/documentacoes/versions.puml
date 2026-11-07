@@ -34,6 +34,7 @@ package "Outubro 2026" #FDEBD0 {
 
 package "Novembro 2026" #E8DAEF {
   rectangle "v0.12.1\n03 Nov" as V0121
+  rectangle "v0.13.0\n07 Nov" as V0130
 }
 
 V000 --> V010
@@ -53,6 +54,7 @@ V0101 --> V0102
 V0102 --> V0110
 V0110 --> V0120
 V0120 --> V0121
+V0121 --> V0130
 
 note bottom of V000 #D6EAF8
 Registra as primeiras ideias e protótipos
@@ -170,6 +172,11 @@ note bottom of V0121 #E8DAEF
 Ajusta os tamanhos dos lotes de treinamento
 para 25, 50, 100, 200 e 400 arquivos nas
 rodadas dt1 a dt5, respectivamente.
+end note
+
+note bottom of V0130 #E8DAEF
+Reduz para três snapshots intermediários:
+dt1, dt2 e dt3, antes das releases e do FINAL.
 end note
 
 @enduml

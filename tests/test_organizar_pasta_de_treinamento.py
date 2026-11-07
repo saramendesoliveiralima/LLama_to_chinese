@@ -24,7 +24,7 @@ class OrganizarPastaDeTreinamentoTest(unittest.TestCase):
     def test_dataset_sizes_match_snapshot_rounds(self) -> None:
         self.assertEqual(
             DATASET_SIZES,
-            {"dt1": 25, "dt2": 50, "dt3": 100, "dt4": 200, "dt5": 400},
+            {"dt1": 25, "dt2": 50, "dt3": 100},
         )
         self.assertEqual(DATASET_SIZES, dict(ROUND_SIZES))
 

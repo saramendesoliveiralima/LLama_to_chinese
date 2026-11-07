@@ -14,9 +14,13 @@ from unittest.mock import Mock, patch
 from pathlib import Path
 
 from src.app_simulation.simulation import (
+    DEFAULT_FINAL_TEST_OUTPUT,
+    DEFAULT_FINAL_TEST_PDF,
     TransformersAdapterRunner,
+    build_final_test_prompt,
     _resolve_trained_model,
     discover_models,
+    extract_pdf_text,
     load_phrases,
     main,
     run_ollama,
@@ -26,9 +30,65 @@ from src.app_simulation.simulation import (
 
 
 class DiscoverModelsTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.pdf_text_patch = patch(
+            "src.app_simulation.simulation.extract_pdf_text",
+            return_value="测试文档",
+        )
+        self.pdf_text_patch.start()
+        self.addCleanup(self.pdf_text_patch.stop)
+
     def test_character_overlap_score_is_f1_not_recall_only(self) -> None:
         self.assertAlmostEqual(score_character_overlap("你好", "你好吗"), 0.8)
         self.assertEqual(score_character_overlap("你好", "abc"), 0.0)
+
+    def test_extract_pdf_text_uses_pdftotext_and_returns_document(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            pdf_path = Path(temp_dir) / "document.pdf"
+            pdf_path.write_bytes(b"%PDF")
+            completed = subprocess.CompletedProcess(
+                args=["pdftotext"],
+                returncode=0,
+                stdout="测试内容\n",
+                stderr="",
+            )
+            with (
+                patch("src.app_simulation.simulation.shutil.which", return_value="/usr/bin/pdftotext"),
+                patch("src.app_simulation.simulation.subprocess.run", return_value=completed) as run,
+            ):
+                self.assertEqual(extract_pdf_text(pdf_path), "测试内容")
+
+            self.assertEqual(run.call_args.args[0], ["/usr/bin/pdftotext", "-layout", str(pdf_path), "-"])
+
+    def test_extract_pdf_text_reports_missing_tool_and_empty_content(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            pdf_path = Path(temp_dir) / "document.pdf"
+            pdf_path.write_bytes(b"%PDF")
+            with (
+                patch("src.app_simulation.simulation.shutil.which", return_value=None),
+                self.assertRaisesRegex(FileNotFoundError, "pdftotext"),
+            ):
+                extract_pdf_text(pdf_path)
+
+            with (
+                patch("src.app_simulation.simulation.shutil.which", return_value="/usr/bin/pdftotext"),
+                patch(
+                    "src.app_simulation.simulation.subprocess.run",
+                    return_value=subprocess.CompletedProcess(
+                        args=["pdftotext"], returncode=0, stdout="", stderr=""
+                    ),
+                ),
+                self.assertRaisesRegex(ValueError, "Nenhum texto extraível"),
+            ):
+                extract_pdf_text(pdf_path)
+
+    def test_final_test_prompt_requests_grounded_answers_and_discloses_missing_images(self) -> None:
+        prompt = build_final_test_prompt("题目内容")
+
+        self.assertIn("逐题", prompt)
+        self.assertIn("图片", prompt)
+        self.assertIn("不要猜测", prompt)
+        self.assertIn("题目内容", prompt)
 
     def test_load_phrases_limits_results_and_rejects_short_files(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -263,14 +323,38 @@ class DiscoverModelsTests(unittest.TestCase):
                 "src.app_simulation.simulation.subprocess.run",
                 side_effect=[created, generated],
             ) as run:
-                result = simulate(
-                    model_root=model_root,
-                    output_dir=output_dir,
-                    phrases_path=phrases_path,
-                    count=1,
-                )
+                with patch(
+                    "src.app_simulation.simulation.run_ollama_prompt",
+                    side_effect=[
+                        {
+                            "response": "你好",
+                            "stderr": "",
+                            "return_code": 0,
+                            "started_at": "2026-11-07T12:00:00+00:00",
+                            "completed_at": "2026-11-07T12:00:01+00:00",
+                            "ok": True,
+                        },
+                        {
+                            "response": "文档分析",
+                            "stderr": "",
+                            "return_code": 0,
+                            "started_at": "2026-11-07T12:00:00+00:00",
+                            "completed_at": "2026-11-07T12:00:01+00:00",
+                            "ok": True,
+                        },
+                    ],
+                ) as final_run:
+                    result = simulate(
+                        model_root=model_root,
+                        output_dir=output_dir,
+                        phrases_path=phrases_path,
+                        count=1,
+                        final_test_output_dir=root / "final_test",
+                    )
 
-            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(final_run.call_count, 2)
+            self.assertIn("测试文档", final_run.call_args_list[-1].args[1])
             self.assertEqual(result["best_model"], "FINAL")
             self.assertEqual(result["models"][0]["average_score"], 1.0)
             self.assertTrue(Path(result["run_dir"], "manifest.json").is_file())
@@ -278,6 +362,13 @@ class DiscoverModelsTests(unittest.TestCase):
             self.assertTrue((output_dir / "latest.json").is_file())
             self.assertTrue((output_dir / "comparison_summary.txt").is_file())
             self.assertEqual(len(list(output_dir.glob("20*.json"))), 1)
+            final_test_dir = Path(result["final_test_dir"])
+            self.assertEqual(
+                json.loads((final_test_dir / "FINAL.json").read_text(encoding="utf-8"))["response"],
+                "文档分析",
+            )
+            self.assertIn("文档分析", (final_test_dir / "FINAL.md").read_text(encoding="utf-8"))
+            self.assertTrue((final_test_dir / "manifest.json").is_file())
 
     def test_simulate_runs_trained_adapter_backend(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -315,6 +406,14 @@ class DiscoverModelsTests(unittest.TestCase):
                 "ok": True,
                 "recognized_characters": ["你", "好"],
             }
+            runner.run_document.return_value = {
+                "response": "文档分析",
+                "stderr": "",
+                "return_code": 0,
+                "started_at": "2026-11-07T12:00:00+00:00",
+                "completed_at": "2026-11-07T12:00:01+00:00",
+                "ok": True,
+            }
 
             with patch(
                 "src.app_simulation.simulation.TransformersAdapterRunner",
@@ -325,10 +424,12 @@ class DiscoverModelsTests(unittest.TestCase):
                     output_dir=root / "simulations",
                     phrases_path=phrases_path,
                     count=1,
+                    final_test_output_dir=root / "final_test",
                 )
 
             load_runner.assert_called_once()
             runner.run.assert_called_once_with("你好")
+            runner.run_document.assert_called_once_with("测试文档")
             self.assertEqual(result["models"][0]["backend"], "transformers_peft")
 
     def test_transformers_adapter_runner_runs_qlora_without_chat_template(self) -> None:
@@ -526,6 +627,17 @@ class DiscoverModelsTests(unittest.TestCase):
                         "recall": 1.0,
                     },
                 ) as run_ollama,
+                patch(
+                    "src.app_simulation.simulation.run_ollama_prompt",
+                    return_value={
+                        "response": "文档分析",
+                        "stderr": "",
+                        "return_code": 0,
+                        "started_at": "2026-11-07T12:00:00+00:00",
+                        "completed_at": "2026-11-07T12:00:01+00:00",
+                        "ok": True,
+                    },
+                ) as final_run,
                 patch("src.app_simulation.simulation.subprocess.run") as ollama_create,
             ):
                 result = simulate(
@@ -533,10 +645,12 @@ class DiscoverModelsTests(unittest.TestCase):
                     output_dir=output_dir,
                     phrases_path=phrases_path,
                     count=1,
+                    final_test_output_dir=root / "final_test",
                 )
 
             run_ollama.assert_called_once()
             self.assertEqual(run_ollama.call_args.args[0], "model:final")
+            final_run.assert_called_once()
             ollama_create.assert_not_called()
             self.assertEqual(result["models"][0]["backend"], "ollama")
 
@@ -716,7 +830,14 @@ class DiscoverModelsTests(unittest.TestCase):
             main()
 
         run.assert_called_once_with(
-            Path("models"), Path("results"), Path("phrases.json"), 5, 20, 0.75
+            Path("models"),
+            Path("results"),
+            Path("phrases.json"),
+            5,
+            20,
+            0.75,
+            DEFAULT_FINAL_TEST_PDF,
+            DEFAULT_FINAL_TEST_OUTPUT,
         )
         print_summary.assert_called_once_with(result)
         self.assertIn('"best_model": "FINAL"', stdout.getvalue())
@@ -761,6 +882,46 @@ class DiscoverModelsTests(unittest.TestCase):
                 "Modelfile.RELEASE_1",
             ])
 
+    def test_catalog_discovery_limits_snapshots_to_dt1_through_dt3(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir)
+            catalog_names = [
+                "dt1_snapshot",
+                "dt2_snapshot",
+                "dt3_snapshot",
+                "dt4_snapshot",
+                "dt5_snapshot",
+                "parquet_01_snapshot",
+                "RELEASE_1",
+                "FINAL",
+            ]
+            for name in catalog_names:
+                if name == "FINAL":
+                    modelfile = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+                elif name.startswith("RELEASE_"):
+                    modelfile = model_root / "releases" / name / f"Modelfile.{name}"
+                else:
+                    round_name = name.removesuffix("_snapshot")
+                    modelfile = (
+                        model_root
+                        / "snapshots"
+                        / name
+                        / f"Modelfile.{round_name}.snapshot"
+                    )
+                modelfile.parent.mkdir(parents=True, exist_ok=True)
+                modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+            (model_root / "ia_llama_models.txt").write_text(
+                "\n".join(catalog_names),
+                encoding="utf-8",
+            )
+
+            models = discover_models(model_root)
+
+            self.assertEqual(
+                [model["name"] for model in models],
+                ["dt1_snapshot", "dt2_snapshot", "dt3_snapshot", "RELEASE_1", "FINAL"],
+            )
+
     def test_empty_catalog_does_not_discover_stale_artifacts(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             model_root = Path(temp_dir)
@@ -785,6 +946,26 @@ class DiscoverModelsTests(unittest.TestCase):
             models = discover_models(model_root)
 
             self.assertEqual([model["name"] for model in models], ["dt1_snapshot", "release"])
+
+    def test_legacy_discovery_limits_snapshots_to_dt1_through_dt3(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            model_root = Path(temp_dir)
+            for round_name in ("dt1", "dt2", "dt3", "dt4", "dt5", "parquet_01"):
+                modelfile = (
+                    model_root
+                    / "snapshots"
+                    / f"{round_name}_snapshot"
+                    / f"Modelfile.{round_name}.snapshot"
+                )
+                modelfile.parent.mkdir(parents=True, exist_ok=True)
+                modelfile.write_text("FROM llama3:8b\n", encoding="utf-8")
+
+            models = discover_models(model_root)
+
+            self.assertEqual(
+                [model["name"] for model in models],
+                ["dt1_snapshot", "dt2_snapshot", "dt3_snapshot"],
+            )
 
     def test_raises_when_catalog_references_missing_modelfile(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -903,6 +1084,14 @@ class DiscoverModelsTests(unittest.TestCase):
                 "recall": 1.0,
                 "recognized_characters": ["你", "好"],
             }
+            fake_runner.run_document.return_value = {
+                "response": "文档分析",
+                "stderr": "",
+                "return_code": 0,
+                "started_at": "2026-11-07T12:00:00+00:00",
+                "completed_at": "2026-11-07T12:00:01+00:00",
+                "ok": True,
+            }
 
             with (
                 patch("src.app_simulation.simulation.TransformersAdapterRunner", return_value=fake_runner) as runner,
@@ -913,6 +1102,7 @@ class DiscoverModelsTests(unittest.TestCase):
                     output_dir=base_dir / "simulations",
                     phrases_path=phrases_path,
                     count=1,
+                    final_test_output_dir=base_dir / "final_test",
                 )
 
             runner.assert_called_once_with(
@@ -958,6 +1148,17 @@ class DiscoverModelsTests(unittest.TestCase):
             with (
                 patch("src.app_simulation.simulation.subprocess.run", return_value=ollama_result),
                 patch("src.app_simulation.simulation.run_ollama", return_value=phrase_result),
+                patch(
+                    "src.app_simulation.simulation.run_ollama_prompt",
+                    return_value={
+                        "response": "文档分析",
+                        "stderr": "",
+                        "return_code": 0,
+                        "started_at": "2026-11-07T12:00:00+00:00",
+                        "completed_at": "2026-11-07T12:00:01+00:00",
+                        "ok": True,
+                    },
+                ),
             ):
                 result = simulate(
                     model_root=model_root,
@@ -966,6 +1167,7 @@ class DiscoverModelsTests(unittest.TestCase):
                     count=2,
                     timeout=30,
                     threshold=0.7,
+                    final_test_output_dir=base_dir / "final_test",
                 )
 
             result_path = Path(result["result_file"])

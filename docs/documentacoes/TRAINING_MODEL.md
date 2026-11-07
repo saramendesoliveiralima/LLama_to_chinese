@@ -11,16 +11,12 @@ As rodadas executadas são:
 - `dt1`
 - `dt2`
 - `dt3`
-- `dt4`
-- `dt5`
 
 Cada rodada representa um conjunto de arquivos de treino com a quantidade correspondente:
 
 - `dt1` -> 25 arquivos
 - `dt2` -> 50 arquivos
 - `dt3` -> 100 arquivos
-- `dt4` -> 200 arquivos
-- `dt5` -> 400 arquivos
 
 O pipeline preserva a origem dos dados e publica snapshots e releases. Sem
 `--train-model`, somente prepara e publica artefatos; não altera pesos de
@@ -36,9 +32,7 @@ A pasta de entrada contém os ZIPs por rodada:
 assets/data_training/
 ├── dt1.zip
 ├── dt2.zip
-├── dt3.zip
-├── dt4.zip
-└── dt5.zip
+└── dt3.zip
 ```
 
 ### Diretório de saída do treinamento
@@ -52,8 +46,6 @@ outputs/training_model/
 │   ├── dt1/
 │   ├── dt2/
 │   ├── dt3/
-│   ├── dt4/
-│   ├── dt5/
 │   ├── dt1_dataset.jsonl
 │   ├── dt2_dataset.jsonl
 │   ├── ...
@@ -62,9 +54,7 @@ outputs/training_model/
 ├── snapshots/
 │   ├── dt1_snapshot/
 │   ├── dt2_snapshot/
-│   ├── dt3_snapshot/
-│   ├── dt4_snapshot/
-│   └── dt5_snapshot/
+│   └── dt3_snapshot/
 ├── releases/
 │   ├── RELEASE_1/
 │   ├── RELEASE_2/
@@ -270,7 +260,7 @@ python3 -m src.app_ia.pipeline
 ### Executar somente determinadas rodadas
 
 ```bash
-python3 -m src.app_ia.pipeline --rounds dt1 dt3 dt5
+python3 -m src.app_ia.pipeline --rounds dt1 dt3
 ```
 
 ## Uso dos modelos na simulação e no Ollama
@@ -302,6 +292,7 @@ simulação, sem recriar o modelo a cada execução:
 ```text
 swpc-reinforcement-model:dt1
 swpc-reinforcement-model:dt2
+swpc-reinforcement-model:dt3
 ...
 swpc-reinforcement-model:release_1
 swpc-reinforcement-model:parquet_01
@@ -327,7 +318,7 @@ Para testar um snapshot intermediário, use o Modelfile do snapshot
 correspondente:
 
 ```bash
-ollama create swpc-reinforcement-model:dt5 -f outputs/training_model/snapshots/dt5_snapshot/Modelfile.dt5.snapshot
+ollama create swpc-reinforcement-model:dt3 -f outputs/training_model/snapshots/dt3_snapshot/Modelfile.dt3.snapshot
 ```
 
 As releases ficam em `releases/`; snapshots ficam em `snapshots/`. Uma release
@@ -345,7 +336,7 @@ ollama run swpc-reinforcement-model:release
 Ou, para uma rodada específica:
 
 ```bash
-ollama run swpc-reinforcement-model:dt5
+ollama run swpc-reinforcement-model:dt3
 ```
 
 ## Comparação entre snapshots e release

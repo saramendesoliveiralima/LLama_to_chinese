@@ -50,7 +50,7 @@ test-cov-html: $(VENV_DIR)/bin/activate
 	$(PYTHON_ENV) $(PYTHON) -m coverage html
 	@echo "Relatório HTML gerado em: htmlcov/index.html"
 
-# Executa as 100 frases nos snapshots e na release via Ollama.
+# Executa as 100 frases e o teste PDF nos modelos publicados via Ollama.
 simulation: $(VENV_DIR)/bin/activate
 	$(PYTHON_ENV) $(PYTHON) -m src.app_simulation.simulation
 
