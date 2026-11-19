@@ -1,7 +1,5 @@
 __pycache__
 .venv/
-output/
-outputs/
 packages/
 /training_model/
 .DS_Store
