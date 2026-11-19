@@ -1,3 +1,5 @@
+Versão 0.14.0 (2026-11-18): atualiza e consolida a base morfológica SWPC/SWWC (v2.2) no banco SQLite, corrigindo a ordenação sequencial de componentes em mais de 2.000 caracteres, restaurando 39 caracteres ausentes (totalizando 3.869 Hanzi únicos), integrando arquivos-fonte brutos em `assets/data/raw/` e introduzindo script automatizado de ingestão e migração.
+
 Versão 0.13.0 (2026-11-07): reduz para três snapshots intermediários (`dt1`, `dt2` e `dt3`), seguidos pelas releases e pela versão final `FINAL`.
 
 Versão 0.12.1 (2026-11-03): ajusta os tamanhos dos lotes de treinamento para `dt1` a `dt5`, com 25, 50, 100, 200 e 400 arquivos, respectivamente.

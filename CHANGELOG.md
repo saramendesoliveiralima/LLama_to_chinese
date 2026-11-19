@@ -5,6 +5,26 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.14.0] - 2026-11-18
+
+### Adicionado
+
+- Versões brutas das planilhas morfológicas SWPC/SWWC v2.2 preservadas em `assets/data/raw/` nos formatos `.xlsx` e `.csv` (`swpc_hanzi_v2.2`, `swwc_words_v2.2` e `swpc_macros_v2.2`)
+- Script automatizado de ingestão e atualização do banco SQLite `scripts/update_swpc_db_from_xlsx.py`, com parser de expressões BNF recursivo para JSON
+- Backup de segurança da versão prévia do banco em `assets/data/swpc_bnf_db.sqlite.backup_v0.13.0`
+- 39 novos caracteres e radicais chineses adicionados à base (como `虇`, `冐`, `⺌`, `碓`, `尔`, `妦`, `呿`, `冄`, `绮`, `抆`, `㡀`, `飠`), totalizando 3.869 caracteres únicos
+
+### Corrigido
+
+- Ordenação sequencial visual de componentes e radicais corrigida em mais de 2.000 caracteres Hanzi na tabela `hanzi_swpc` (ex: `球` padronizado para `王 + 求` e `班` para `王 + 〢 + 王`)
+- Resolução de mais de 300 inconsistências morfológicas reportadas e incorporação das revisões SWPC com novas macros
+- Classificação e identificação correta de primitivos de nível L1 (ex: `犬` e `戉`)
+- Re-vinculação integral de todas as 5.315 ocorrências em `swwc_word_components` aos identificadores atualizados de `hanzi`
+
+### Verificado
+
+- Suíte completa de testes aprovada com 187 testes bem-sucedidos
+
 ## [0.13.0] - 2026-11-07
 
 ### Modificado
