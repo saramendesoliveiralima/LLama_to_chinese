@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 import subprocess
+import requests
 from datetime import datetime, timezone
 from importlib import import_module
 from pathlib import Path
@@ -20,6 +21,9 @@ from src.output_directories import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
+BASE_MODEL_OLLAMA = "llama3.1:8b"
+BASE_MODEL_NAME = "BASELINE_LLAMA3_1_8B"
+OLLAMA_URL = "http://localhost:11434"
 DEFAULT_MODEL_ROOT = ROOT / OUTPUTS_DIR_NAME / TRAINING_MODEL_DIR_NAME
 DEFAULT_OUTPUT = ROOT / OUTPUTS_DIR_NAME / SIMULATIONS_DIR_NAME
 DEFAULT_FINAL_TEST_PDF = ROOT / "assets" / "test" / "Chinese_test_22082026_v03.pdf"
@@ -28,6 +32,7 @@ PHRASES_FILE = Path(__file__).with_name("phrases.json")
 CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
 MODEL_CATALOG_NAME = "ia_llama_models.txt"
 SIMULATION_SNAPSHOT_ROUNDS = frozenset({"dt1", "dt2", "dt3"})
+
 
 
 def _resolve_trained_model(model_root: Path, manifest_path: Path) -> dict[str, str] | None:
@@ -263,22 +268,80 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
 
 
 def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
+
     started = datetime.now(timezone.utc)
-    completed = subprocess.run(
-        ["ollama", "run", tag, prompt],
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
-    return {
-        "response": completed.stdout.strip(),
-        "stderr": completed.stderr.strip(),
-        "return_code": completed.returncode,
-        "started_at": started.isoformat(),
-        "completed_at": datetime.now(timezone.utc).isoformat(),
-        "ok": completed.returncode == 0,
-    }
+
+    try:
+        completed = requests.post(
+            f"{OLLAMA_URL}/api/generate",
+            json={
+                "model": tag,
+                "prompt": prompt,
+                "stream": False,
+            },
+            timeout=timeout,
+        )
+
+        completed.raise_for_status()
+
+        response_data = completed.json()
+
+        return {
+            "response": response_data.get("response", "").strip(),
+            "stderr": "",
+            "return_code": 0,
+            "started_at": started.isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+            "ok": True,
+        }
+
+    except requests.RequestException as exc:
+
+        return {
+            "response": "",
+            "stderr": str(exc),
+            "return_code": 1,
+            "started_at": started.isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+            "ok": False,
+        }
+
+def validate_ollama_model(model_name: str) -> None:
+    """
+    Verifica se o modelo está disponível no servidor Ollama.
+    Interrompe a execução caso não esteja instalado.
+    """
+
+    try:
+        response = requests.get(
+            f"{OLLAMA_URL}/api/tags",
+            timeout=10
+        )
+
+        response.raise_for_status()
+
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            "Não foi possível acessar o servidor Ollama. "
+            "Verifique se o serviço está em execução. "
+            f"Detalhes: {exc}"
+        ) from exc
+
+    installed_models = [
+        model["name"]
+        for model in response.json().get("models", [])
+    ]
+
+    if not any(
+        name == model_name or name.startswith(f"{model_name}:")
+        for name in installed_models
+    ):
+        raise FileNotFoundError(
+            f"O modelo '{model_name}' não está instalado no Ollama.\n"
+            f"Execute: ollama pull {model_name}"
+        )
+
+    print(f"Modelo Ollama disponível: {model_name}")
 
 
 def score_character_overlap(reference: str, response: str) -> float:
@@ -462,7 +525,6 @@ def format_summary(result: dict[str, Any]) -> str:
 def print_summary(result: dict[str, Any]) -> None:
     print("\n" + format_summary(result), end="")
 
-
 def simulate(
     model_root: Path = DEFAULT_MODEL_ROOT,
     output_dir: Path = DEFAULT_OUTPUT,
@@ -473,9 +535,36 @@ def simulate(
     final_test_pdf: Path = DEFAULT_FINAL_TEST_PDF,
     final_test_output_dir: Path = DEFAULT_FINAL_TEST_OUTPUT,
 ) -> dict[str, Any]:
+
+    # 1. Verifica se o modelo puro está instalado.
+    validate_ollama_model(BASE_MODEL_OLLAMA)
+
+    # 2. Descobre os modelos treinados.
     models = discover_models(model_root)
+
     if not models:
         raise FileNotFoundError(f"Nenhum snapshot/release encontrado em {model_root}")
+
+    # Adiciona o modelo puro antes dos modelos treinados.
+    # Ele será utilizado como baseline da avaliação.
+
+    baseline_model = {
+        "name": BASE_MODEL_NAME,
+        "kind": "baseline",
+        "backend": "ollama",
+        "ollama_model": BASE_MODEL_OLLAMA,
+    }
+
+    # Evita duplicidade caso o modelo já esteja no catálogo.
+    models = [
+        model for model in models
+        if model.get("ollama_model") != BASE_MODEL_OLLAMA
+        and model["name"] != BASE_MODEL_NAME
+    ]
+
+    # O modelo puro será sempre o primeiro a ser avaliado.
+    models.insert(0, baseline_model)
+
     phrases = load_phrases(phrases_path, count)
     document_text = extract_pdf_text(final_test_pdf, timeout)
     document_prompt = build_final_test_prompt(document_text)
