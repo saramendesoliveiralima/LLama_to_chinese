@@ -9,7 +9,7 @@ if ! command -v pdftotext &>/dev/null; then
 fi
 
 echo "=== [2/5] Instalando requirements Python ==="
-pip install -q -r requirements.txt
+pip install -q -r ../requirements.txt
 
 echo "=== [3/5] Verificando servidor Ollama ==="
 if ! command -v ollama &>/dev/null; then
