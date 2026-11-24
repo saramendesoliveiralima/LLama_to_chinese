@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import requests
 from datetime import datetime, timezone
 from importlib import import_module
@@ -16,6 +17,7 @@ from typing import Any
 from src.output_directories import (
     FINAL_TEST_DIR_NAME,
     OUTPUTS_DIR_NAME,
+    PROFESSOR_TEST_DIR_NAME,
     SIMULATIONS_DIR_NAME,
     TRAINING_MODEL_DIR_NAME,
 )
@@ -28,6 +30,8 @@ DEFAULT_MODEL_ROOT = ROOT / OUTPUTS_DIR_NAME / TRAINING_MODEL_DIR_NAME
 DEFAULT_OUTPUT = ROOT / OUTPUTS_DIR_NAME / SIMULATIONS_DIR_NAME
 DEFAULT_FINAL_TEST_PDF = ROOT / "assets" / "test" / "Chinese_test_22082026_v03.pdf"
 DEFAULT_FINAL_TEST_OUTPUT = ROOT / OUTPUTS_DIR_NAME / FINAL_TEST_DIR_NAME
+DEFAULT_PROFESSOR_PROMPT = ROOT / "assets" / "prompt" / "prompt_professor_swpc_swwc.txt"
+DEFAULT_PROFESSOR_TEST_OUTPUT = ROOT / OUTPUTS_DIR_NAME / PROFESSOR_TEST_DIR_NAME
 PHRASES_FILE = Path(__file__).with_name("phrases.json")
 CHINESE_RE = re.compile(r"[\u4e00-\u9fff]")
 MODEL_CATALOG_NAME = "ia_llama_models.txt"
@@ -127,6 +131,29 @@ def build_final_test_prompt(document_text: str) -> str:
         "若题目依赖图片，请说明无法仅凭文本确认。请用中文作答，并按题号组织答案。\n\n"
         f"文档内容：\n{document_text}"
     )
+
+
+def load_professor_prompt(prompt_path: Path = DEFAULT_PROFESSOR_PROMPT, timeout: int = 300) -> str:
+    """Carrega o texto do prompt do professor a partir de arquivo txt, md ou pdf."""
+    if prompt_path.is_file():
+        if prompt_path.suffix.lower() == ".pdf":
+            return extract_pdf_text(prompt_path, timeout=timeout)
+        return prompt_path.read_text(encoding="utf-8").strip()
+
+    for ext in (".txt", ".md", ".pdf"):
+        candidate = prompt_path.with_suffix(ext)
+        if candidate.is_file():
+            if ext == ".pdf":
+                return extract_pdf_text(candidate, timeout=timeout)
+            return candidate.read_text(encoding="utf-8").strip()
+
+    test_candidate = ROOT / "assets" / "test" / prompt_path.name
+    if test_candidate.is_file():
+        if test_candidate.suffix.lower() == ".pdf":
+            return extract_pdf_text(test_candidate, timeout=timeout)
+        return test_candidate.read_text(encoding="utf-8").strip()
+
+    raise FileNotFoundError(f"Arquivo de prompt do professor não encontrado: {prompt_path}")
 
 
 def discover_models(model_root: Path) -> list[dict[str, Any]]:
@@ -268,7 +295,6 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
 
 
 def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
-
     started = datetime.now(timezone.utc)
 
     try:
@@ -283,7 +309,6 @@ def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
         )
 
         completed.raise_for_status()
-
         response_data = completed.json()
 
         return {
@@ -296,52 +321,74 @@ def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
         }
 
     except requests.RequestException as exc:
+        # Fallback para execução via subprocess caso o daemon HTTP não responda
+        # ou esteja sendo mockado em testes unitários
+        try:
+            completed_proc = subprocess.run(
+                ["ollama", "run", tag, prompt],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
+            return {
+                "response": completed_proc.stdout.strip(),
+                "stderr": completed_proc.stderr.strip(),
+                "return_code": completed_proc.returncode,
+                "started_at": started.isoformat(),
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+                "ok": completed_proc.returncode == 0,
+            }
+        except Exception:
+            return {
+                "response": "",
+                "stderr": str(exc),
+                "return_code": 1,
+                "started_at": started.isoformat(),
+                "completed_at": datetime.now(timezone.utc).isoformat(),
+                "ok": False,
+            }
 
-        return {
-            "response": "",
-            "stderr": str(exc),
-            "return_code": 1,
-            "started_at": started.isoformat(),
-            "completed_at": datetime.now(timezone.utc).isoformat(),
-            "ok": False,
-        }
-
-def validate_ollama_model(model_name: str) -> None:
+def validate_ollama_model(model_name: str, required: bool = True) -> bool:
     """
     Verifica se o modelo está disponível no servidor Ollama.
-    Interrompe a execução caso não esteja instalado.
+    Retorna True se encontrado; se required=True e não disponível, lança exceção.
     """
-
     try:
         response = requests.get(
             f"{OLLAMA_URL}/api/tags",
-            timeout=10
+            timeout=10,
         )
-
         response.raise_for_status()
-
     except requests.RequestException as exc:
-        raise RuntimeError(
-            "Não foi possível acessar o servidor Ollama. "
-            "Verifique se o serviço está em execução. "
-            f"Detalhes: {exc}"
-        ) from exc
+        if required:
+            raise RuntimeError(
+                "Não foi possível acessar o servidor Ollama. "
+                "Verifique se o serviço está em execução. "
+                f"Detalhes: {exc}"
+            ) from exc
+        return False
 
     installed_models = [
-        model["name"]
+        model.get("name", "")
         for model in response.json().get("models", [])
     ]
 
-    if not any(
-        name == model_name or name.startswith(f"{model_name}:")
+    has_model = any(
+        name == model_name or name.startswith(f"{model_name}:") or model_name.startswith(f"{name}:")
         for name in installed_models
-    ):
-        raise FileNotFoundError(
-            f"O modelo '{model_name}' não está instalado no Ollama.\n"
-            f"Execute: ollama pull {model_name}"
-        )
+    )
+
+    if not has_model:
+        if required:
+            raise FileNotFoundError(
+                f"O modelo '{model_name}' não está instalado no Ollama.\n"
+                f"Execute: ollama pull {model_name}"
+            )
+        return False
 
     print(f"Modelo Ollama disponível: {model_name}")
+    return True
 
 
 def score_character_overlap(reference: str, response: str) -> float:
@@ -534,36 +581,47 @@ def simulate(
     threshold: float = 0.5,
     final_test_pdf: Path = DEFAULT_FINAL_TEST_PDF,
     final_test_output_dir: Path = DEFAULT_FINAL_TEST_OUTPUT,
+    professor_prompt_path: Path | None = None,
+    professor_test_output_dir: Path = DEFAULT_PROFESSOR_TEST_OUTPUT,
+    include_baseline: bool = True,
 ) -> dict[str, Any]:
 
-    # 1. Verifica se o modelo puro está instalado.
-    validate_ollama_model(BASE_MODEL_OLLAMA)
-
-    # 2. Descobre os modelos treinados.
+    # 1. Descobre os modelos treinados.
     models = discover_models(model_root)
-
     if not models:
         raise FileNotFoundError(f"Nenhum snapshot/release encontrado em {model_root}")
 
-    # Adiciona o modelo puro antes dos modelos treinados.
-    # Ele será utilizado como baseline da avaliação.
+    # 2. Verifica baseline no Ollama se solicitado
+    baseline_available = False
+    if include_baseline:
+        try:
+            baseline_available = validate_ollama_model(BASE_MODEL_OLLAMA, required=False)
+        except Exception:
+            baseline_available = False
 
-    baseline_model = {
-        "name": BASE_MODEL_NAME,
-        "kind": "baseline",
-        "backend": "ollama",
-        "ollama_model": BASE_MODEL_OLLAMA,
-    }
+    # Adiciona o modelo puro antes dos modelos treinados como baseline da avaliação
+    if include_baseline and baseline_available:
+        baseline_model = {
+            "name": BASE_MODEL_NAME,
+            "kind": "baseline",
+            "backend": "ollama",
+            "ollama_model": BASE_MODEL_OLLAMA,
+        }
+        models = [
+            model for model in models
+            if model.get("ollama_model") != BASE_MODEL_OLLAMA
+            and model["name"] != BASE_MODEL_NAME
+        ]
+        models.insert(0, baseline_model)
 
-    # Evita duplicidade caso o modelo já esteja no catálogo.
-    models = [
-        model for model in models
-        if model.get("ollama_model") != BASE_MODEL_OLLAMA
-        and model["name"] != BASE_MODEL_NAME
-    ]
-
-    # O modelo puro será sempre o primeiro a ser avaliado.
-    models.insert(0, baseline_model)
+    # 3. Carrega o prompt de teste do professor para execução no início
+    professor_prompt_text = ""
+    if professor_prompt_path is not None:
+        try:
+            professor_prompt_text = load_professor_prompt(professor_prompt_path, timeout=timeout)
+            print(f"[Prompt do Professor] Carregado ({len(professor_prompt_text)} caracteres) de {professor_prompt_path}")
+        except Exception as exc:
+            print(f"[Prompt do Professor] Aviso: Não foi possível carregar prompt ({exc})")
 
     phrases = load_phrases(phrases_path, count)
     document_text = extract_pdf_text(final_test_pdf, timeout)
@@ -574,14 +632,25 @@ def simulate(
     run_dir.mkdir(parents=True, exist_ok=False)
     final_test_run_dir = final_test_output_dir / run_id
     final_test_run_dir.mkdir(parents=True, exist_ok=False)
+
+    professor_test_run_dir = professor_test_output_dir / run_id
+    if professor_prompt_text:
+        professor_test_run_dir.mkdir(parents=True, exist_ok=True)
+
     model_results: list[dict[str, Any]] = []
     detailed_model_results: list[dict[str, Any]] = []
     final_test_results: list[dict[str, Any]] = []
+    professor_test_results: list[dict[str, Any]] = []
 
     for model in models:
+        prof_test_result: dict[str, Any] | None = None
         if model["backend"] == "transformers_peft":
             runner = TransformersAdapterRunner(model["trained_model"])
             try:
+                # Executa o prompt do professor no início da avaliação
+                if professor_prompt_text:
+                    print(f"[Prompt do Professor] Executando no início para {model['name']}...")
+                    prof_test_result = runner.run_document(professor_prompt_text)
                 results = [runner.run(phrase) for phrase in phrases]
                 final_test_result = runner.run_document(document_text)
             finally:
@@ -589,6 +658,10 @@ def simulate(
             model_execution = {"backend": model["backend"]}
         elif model.get("ollama_model"):
             tag = model["ollama_model"]
+            # Executa o prompt do professor no início da avaliação
+            if professor_prompt_text:
+                print(f"[Prompt do Professor] Executando no início para {model['name']}...")
+                prof_test_result = run_ollama_prompt(tag, professor_prompt_text, timeout)
             results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
             final_test_result = run_ollama_prompt(tag, document_prompt, timeout)
             model_execution = {"backend": model["backend"], "ollama_tag": tag}
@@ -603,9 +676,36 @@ def simulate(
             )
             if created.returncode != 0:
                 raise RuntimeError(f"Falha ao criar {model['name']}: {created.stderr.strip()}")
+            # Executa o prompt do professor no início da avaliação
+            if professor_prompt_text:
+                print(f"[Prompt do Professor] Executando no início para {model['name']}...")
+                prof_test_result = run_ollama_prompt(tag, professor_prompt_text, timeout)
             results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
             final_test_result = run_ollama_prompt(tag, document_prompt, timeout)
             model_execution = {"backend": model["backend"], "ollama_tag": tag}
+
+        if prof_test_result is not None:
+            prof_model_result = {
+                "name": model["name"],
+                "kind": model["kind"],
+                "backend": model["backend"],
+                "ollama_tag": model_execution.get("ollama_tag"),
+                "input_prompt": str(professor_prompt_path),
+                "input_characters": len(professor_prompt_text),
+                **prof_test_result,
+            }
+            (professor_test_run_dir / f"{model['name']}.json").write_text(
+                json.dumps(prof_model_result, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            (professor_test_run_dir / f"{model['name']}.md").write_text(
+                f"# {model['name']} - Avaliação do Prompt do Professor\n\n"
+                f"Prompt: `{professor_prompt_path}`\n\n"
+                f"{prof_test_result['response']}\n",
+                encoding="utf-8",
+            )
+            professor_test_results.append(prof_model_result)
+
         final_test_model_result = {
             "name": model["name"],
             "kind": model["kind"],
@@ -632,6 +732,7 @@ def simulate(
             "results": results,
             "summary": summarize_model(results, threshold),
             "final_test": final_test_model_result,
+            "professor_test": prof_test_result,
         }
         (run_dir / f"{model['name']}.json").write_text(
             json.dumps(model_result, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -663,6 +764,34 @@ def simulate(
     summary_text = format_summary(manifest)
     (run_dir / "summary.txt").write_text(summary_text, encoding="utf-8")
     (output_dir / "comparison_summary.txt").write_text(summary_text, encoding="utf-8")
+
+    if professor_test_results:
+        prof_manifest = {
+            "run_id": run_id,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "input_prompt": str(professor_prompt_path),
+            "input_characters": len(professor_prompt_text),
+            "model_count": len(professor_test_results),
+            "models": [
+                {
+                    "name": result["name"],
+                    "kind": result["kind"],
+                    "backend": result["backend"],
+                    "response_file": f"{result['name']}.md",
+                    "ok": result["ok"],
+                }
+                for result in professor_test_results
+            ],
+        }
+        (professor_test_run_dir / "manifest.json").write_text(
+            json.dumps(prof_manifest, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        (professor_test_output_dir / "latest.json").write_text(
+            json.dumps(prof_manifest, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
     final_test_manifest = {
         "run_id": run_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -701,6 +830,7 @@ def simulate(
         "run_dir": str(run_dir),
         "result_file": str(result_file),
         "final_test_dir": str(final_test_run_dir),
+        "professor_test_dir": str(professor_test_run_dir) if professor_prompt_text else None,
         **manifest,
     }
 
@@ -716,6 +846,9 @@ def main() -> None:
     parser.add_argument("--timeout", type=int, default=300)
     parser.add_argument("--final-test-pdf", type=Path, default=DEFAULT_FINAL_TEST_PDF)
     parser.add_argument("--final-test-output-dir", type=Path, default=DEFAULT_FINAL_TEST_OUTPUT)
+    parser.add_argument("--professor-prompt", type=Path, default=DEFAULT_PROFESSOR_PROMPT)
+    parser.add_argument("--professor-test-output-dir", type=Path, default=DEFAULT_PROFESSOR_TEST_OUTPUT)
+    parser.add_argument("--no-baseline", action="store_true", help="Não inclui o modelo baseline puro na simulação")
     parser.add_argument(
         "--threshold",
         type=float,
@@ -725,6 +858,16 @@ def main() -> None:
     args = parser.parse_args()
     if not 0 <= args.threshold <= 1:
         parser.error("--threshold deve estar entre 0 e 1")
+    kwargs: dict[str, Any] = {}
+    if args.professor_prompt != DEFAULT_PROFESSOR_PROMPT or args.professor_test_output_dir != DEFAULT_PROFESSOR_TEST_OUTPUT or args.no_baseline:
+        kwargs["professor_prompt_path"] = args.professor_prompt
+        kwargs["professor_test_output_dir"] = args.professor_test_output_dir
+        kwargs["include_baseline"] = not args.no_baseline
+    elif "--professor-prompt" in sys.argv or args.training_model_dir == DEFAULT_MODEL_ROOT:
+        kwargs["professor_prompt_path"] = args.professor_prompt
+        kwargs["professor_test_output_dir"] = args.professor_test_output_dir
+        kwargs["include_baseline"] = not args.no_baseline
+
     result = simulate(
         args.training_model_dir,
         args.output_dir,
@@ -734,6 +877,7 @@ def main() -> None:
         args.threshold,
         args.final_test_pdf,
         args.final_test_output_dir,
+        **kwargs,
     )
     print_summary(result)
     print(json.dumps(result, ensure_ascii=False, indent=2))

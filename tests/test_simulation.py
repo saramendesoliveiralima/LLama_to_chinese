@@ -1184,6 +1184,66 @@ class DiscoverModelsTests(unittest.TestCase):
             self.assertEqual(len(saved_result["models"][0]["results"]), 2)
             self.assertEqual(saved_result["models"][0]["results"][0]["recognized_characters"], ["你", "好"])
 
+    def test_simulate_executes_professor_prompt_at_start(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base_dir = Path(temp_dir)
+            model_root = base_dir / "models"
+            final_dir = model_root / "final" / "FINAL"
+            final_dir.mkdir(parents=True)
+            (final_dir / "Modelfile.FINAL").write_text("FROM model:release_1\n", encoding="utf-8")
+            (final_dir / "FINAL_manifest.json").write_text(
+                json.dumps({"ollama_model": "model:final"}),
+                encoding="utf-8",
+            )
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = base_dir / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+            prof_prompt_file = base_dir / "prof_prompt.txt"
+            prof_prompt_file.write_text("Test Prompt Professor Content", encoding="utf-8")
+
+            call_log: list[tuple[str, str]] = []
+
+            def mock_run_ollama_prompt(tag: str, prompt: str, timeout: int):
+                call_log.append((tag, prompt))
+                return {
+                    "response": f"Response for: {prompt[:15]}",
+                    "stderr": "",
+                    "return_code": 0,
+                    "started_at": "2026-11-24T12:00:00+00:00",
+                    "completed_at": "2026-11-24T12:00:01+00:00",
+                    "ok": True,
+                }
+
+            with (
+                patch("src.app_simulation.simulation.run_ollama", return_value={
+                    "phrase": "你好",
+                    "response": "你好",
+                    "score": 1.0,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                }),
+                patch("src.app_simulation.simulation.run_ollama_prompt", side_effect=mock_run_ollama_prompt),
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=base_dir / "simulations",
+                    phrases_path=phrases_path,
+                    count=1,
+                    final_test_output_dir=base_dir / "final_test",
+                    professor_prompt_path=prof_prompt_file,
+                    professor_test_output_dir=base_dir / "professor_test",
+                )
+
+            # O prompt do professor deve ter sido chamado primeiro (no início)
+            self.assertEqual(len(call_log), 2)
+            self.assertEqual(call_log[0][1], "Test Prompt Professor Content")
+            self.assertIn("测试文档", call_log[1][1])
+            self.assertIsNotNone(result["professor_test_dir"])
+            prof_output_dir = Path(result["professor_test_dir"])
+            self.assertTrue((prof_output_dir / "FINAL.md").is_file())
+            self.assertTrue((prof_output_dir / "FINAL.json").is_file())
+            self.assertTrue((prof_output_dir / "manifest.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

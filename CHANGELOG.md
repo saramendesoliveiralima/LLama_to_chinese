@@ -9,6 +9,9 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Arquivos do prompt de teste de transferência estrutural do professor (SWPC/SWWC-BNF) em `assets/prompt/` e `assets/test/` nos formatos `.txt`, `.md` e `.pdf`
+- Execução automática do prompt do professor no início da avaliação de cada modelo em `src/app_simulation/simulation.py`, gerando relatórios em `outputs/professor_test/`
+- Notebook de execução para Google Colab com aceleração por GPU em `notebooks/simulation_colab.ipynb` e script auxiliar `run/run_colab_simulation.sh`
 - Modelo baseline `llama3.1:8b` integrado às simulações como `BASELINE_LLAMA3_1_8B`, passando a ser avaliado antes dos modelos treinados
 - Validação automática da disponibilidade dos modelos no servidor Ollama por meio da API HTTP local, com mensagens claras para modelos ausentes ou serviço indisponível
 - Dependência `requests` para comunicação com a API REST do Ollama
