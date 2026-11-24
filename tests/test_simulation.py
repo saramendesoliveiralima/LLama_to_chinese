@@ -1244,6 +1244,61 @@ class DiscoverModelsTests(unittest.TestCase):
             self.assertTrue((prof_output_dir / "FINAL.json").is_file())
             self.assertTrue((prof_output_dir / "manifest.json").is_file())
 
+    def test_simulate_only_professor_prompt_skips_phrases_and_pdf_for_target_model(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base_dir = Path(temp_dir)
+            model_root = base_dir / "models"
+            for rel, tag in (
+                ("snapshots/dt1_snapshot/Modelfile.dt1.snapshot", "model:dt1"),
+                ("final/FINAL/Modelfile.FINAL", "model:final"),
+            ):
+                mf = model_root / rel
+                mf.parent.mkdir(parents=True, exist_ok=True)
+                mf.write_text("FROM llama3:8b\n", encoding="utf-8")
+                manifest_name = "dt1_snapshot_manifest.json" if "dt1" in rel else "FINAL_manifest.json"
+                (mf.parent / manifest_name).write_text(json.dumps({"ollama_model": tag}), encoding="utf-8")
+            (model_root / "ia_llama_models.txt").write_text("dt1_snapshot\nFINAL\n", encoding="utf-8")
+            prof_prompt_file = base_dir / "prof_prompt.txt"
+            prof_prompt_file.write_text("SWWC-BNF test prompt", encoding="utf-8")
+
+            with (
+                patch("src.app_simulation.simulation.run_ollama") as run_phrase,
+                patch("src.app_simulation.simulation.extract_pdf_text") as extract_pdf,
+                patch(
+                    "src.app_simulation.simulation.run_ollama_prompt",
+                    return_value={
+                        "response": "TRY/<找, 不>",
+                        "stderr": "",
+                        "return_code": 0,
+                        "started_at": "2026-11-24T12:00:00+00:00",
+                        "completed_at": "2026-11-24T12:00:01+00:00",
+                        "ok": True,
+                    },
+                ) as run_prompt,
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=base_dir / "simulations",
+                    phrases_path=base_dir / "missing_phrases.json",
+                    final_test_pdf=base_dir / "missing.pdf",
+                    final_test_output_dir=base_dir / "final_test",
+                    professor_prompt_path=prof_prompt_file,
+                    professor_test_output_dir=base_dir / "professor_test",
+                    include_baseline=False,
+                    target_model="FINAL",
+                    only_professor_prompt=True,
+                )
+
+            run_phrase.assert_not_called()
+            extract_pdf.assert_not_called()
+            run_prompt.assert_called_once_with("model:final", "SWWC-BNF test prompt", 300)
+            self.assertEqual(result["model_count"], 1)
+            self.assertEqual(result["phrase_count"], 0)
+            self.assertIsNone(result["final_test_dir"])
+            prof_output_dir = Path(result["professor_test_dir"])
+            self.assertTrue((prof_output_dir / "FINAL.md").is_file())
+            self.assertFalse((prof_output_dir / "dt1_snapshot.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

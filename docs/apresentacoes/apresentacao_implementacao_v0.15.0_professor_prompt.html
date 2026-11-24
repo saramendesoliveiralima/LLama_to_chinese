@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LLaMA to Chinese — v0.15.0 | Prompt do Professor</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #e3b341;
+    --accent4: #f85149;
+    --accent5: #bc8cff;
+    --text: #c9d1d9;
+    --text-muted: #8b949e;
+    --text-bright: #f0f6fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── SLIDE CONTAINER ── */
+  .deck { width: 100%; height: 100vh; position: relative; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 48px 64px;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* ── HEADER ── */
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .slide-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .slide-num { font-size: 12px; color: var(--text-muted); }
+
+  /* ── TITLE SLIDE ── */
+  .slide-title {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: radial-gradient(ellipse at center, #1a2332 0%, var(--bg) 70%);
+  }
+  .title-badge {
+    display: inline-block;
+    background: var(--bg3);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .title-main {
+    font-size: 44px;
+    font-weight: 800;
+    color: var(--text-bright);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .title-sub {
+    font-size: 22px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .title-desc {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 640px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+  }
+  .authors {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+  .author-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .version-pill {
+    background: var(--accent2);
+    color: #000;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-left: 8px;
+  }
+
+  /* ── CONTENT LAYOUTS ── */
+  .content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .content-row { flex: 1; display: flex; gap: 24px; overflow: hidden; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 16px; overflow: hidden; }
+
+  .slide-h1 {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text-bright);
+    margin-bottom: 6px;
+  }
+  .slide-h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .card-accent { border-left: 3px solid var(--accent); }
+  .card-green  { border-left: 3px solid var(--accent2); }
+  .card-yellow { border-left: 3px solid var(--accent3); }
+  .card-red    { border-left: 3px solid var(--accent4); }
+  .card-purple { border-left: 3px solid var(--accent5); }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow: auto;
+    white-space: pre;
+  }
+  .code-block .c { color: var(--text-muted); font-style: italic; }
+  .code-block .k { color: #ff7b72; }
+  .code-block .s { color: #a5d6ff; }
+  .code-block .f { color: #d2a8ff; }
+  .code-block .v { color: var(--accent2); }
+  .code-block .n { color: var(--accent3); }
+  .code-block .cmd { color: var(--accent2); }
+  .code-block .flag { color: var(--accent3); }
+  .code-block .arg { color: var(--accent); }
+
+  /* ── LISTS ── */
+  ul.feat { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  ul.feat li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  ul.feat li .ic {
+    min-width: 22px;
+    min-height: 22px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .ic-blue { background: rgba(88,166,255,.15); color: var(--accent); }
+  .ic-green { background: rgba(63,185,80,.15); color: var(--accent2); }
+  .ic-yellow { background: rgba(227,179,65,.15); color: var(--accent3); }
+  .ic-red { background: rgba(248,81,73,.15); color: var(--accent4); }
+  .ic-purple { background: rgba(188,140,255,.15); color: var(--accent5); }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    background: var(--bg3);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(255,255,255,.03); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: rgba(63,185,80,.15); color: var(--accent2); border: 1px solid rgba(63,185,80,.3); }
+  .badge-yellow { background: rgba(227,179,65,.15); color: var(--accent3); border: 1px solid rgba(227,179,65,.3); }
+  .badge-red { background: rgba(248,81,73,.15); color: var(--accent4); border: 1px solid rgba(248,81,73,.3); }
+  .badge-blue { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+  .badge-purple { background: rgba(188,140,255,.15); color: var(--accent5); border: 1px solid rgba(188,140,255,.3); }
+  .badge-gray { background: var(--bg3); color: var(--text-muted); border: 1px solid var(--border); }
+
+  /* ── STAT BOXES ── */
+  .stats-row { display: flex; gap: 16px; }
+  .stat-box {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .stat-num { font-size: 32px; font-weight: 800; color: var(--text-bright); line-height: 1; margin-bottom: 4px; }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── OPERATOR BOXES ── */
+  .op-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .op-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .op-name {
+    font-family: monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent5);
+    margin-bottom: 6px;
+  }
+  .op-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+  .op-example { font-family: monospace; font-size: 11px; color: var(--accent3); margin-top: 6px; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow { display: flex; align-items: center; gap: 0; flex-wrap: nowrap; overflow: hidden; }
+  .flow-step {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    min-width: 110px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .flow-step .fs-icon { font-size: 20px; margin-bottom: 6px; }
+  .flow-step .fs-label { color: var(--text); font-weight: 600; font-size: 12px; }
+  .flow-step .fs-sub { color: var(--text-muted); font-size: 10px; margin-top: 2px; }
+  .flow-arrow {
+    font-size: 18px;
+    color: var(--text-muted);
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .flow-step.hl-green { border-color: var(--accent2); }
+  .flow-step.hl-blue  { border-color: var(--accent); }
+  .flow-step.hl-purple{ border-color: var(--accent5); }
+  .flow-step.hl-yellow{ border-color: var(--accent3); }
+
+  /* ── RESPONSE BOX ── */
+  .response-box {
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #c9d1d9;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: pre-wrap;
+    overflow: auto;
+    max-height: 230px;
+  }
+  .response-box .kw { color: var(--accent5); font-weight: 700; }
+  .response-box .val { color: var(--accent3); }
+  .response-box .zh { color: var(--accent2); }
+
+  /* ── NAVIGATION ── */
+  .nav {
+    position: fixed;
+    bottom: 28px; right: 36px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+  .nav button {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav button:hover { background: var(--bg3); border-color: var(--accent); color: var(--accent); }
+  .nav button:disabled { opacity: 0.3; cursor: default; }
+
+  .progress-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+    z-index: 100;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent5));
+    transition: width .3s ease;
+  }
+
+  .export-btn {
+    position: fixed;
+    bottom: 28px; left: 36px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all .15s;
+  }
+  .export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .slide-counter {
+    position: fixed;
+    bottom: 36px; left: 50%; transform: translateX(-50%);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  /* ── COLAB ── */
+  .colab-steps { display: flex; flex-direction: column; gap: 10px; }
+  .colab-step {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 18px;
+  }
+  .step-num {
+    min-width: 28px; min-height: 28px;
+    border-radius: 8px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-size: 13px; font-weight: 600; color: var(--text-bright); margin-bottom: 3px; }
+  .step-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 2px; background: var(--border);
+  }
+  .tl-item { position: relative; margin-bottom: 16px; }
+  .tl-dot {
+    position: absolute; left: -20px; top: 4px;
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+  .tl-title { font-size: 13px; font-weight: 600; color: var(--text-bright); }
+  .tl-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+  /* ── NEXT STEPS ── */
+  .next-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; flex: 1; }
+  .next-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .next-icon { font-size: 24px; }
+  .next-title { font-size: 15px; font-weight: 700; color: var(--text-bright); }
+  .next-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  .next-tag { align-self: flex-start; }
+
+  .text-green { color: var(--accent2); }
+  .text-blue  { color: var(--accent); }
+  .text-yellow{ color: var(--accent3); }
+  .text-purple{ color: var(--accent5); }
+  .text-muted { color: var(--text-muted); }
+
+  @media print {
+    body { overflow: visible; height: auto; }
+    .deck { height: auto; }
+    .slide { position: relative; display: flex !important; page-break-after: always; height: 100vh; }
+    .nav, .export-btn, .slide-counter, .progress-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 1 — CAPA
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide slide-title active" id="s1">
+    <div class="title-badge">PPGI • UFRN / UFERSA — Sprint v0.15.0</div>
+    <div class="title-main">LLaMA to Chinese</div>
+    <div class="title-sub">Integração do Prompt do Professor &amp; Pipeline Colab</div>
+    <div class="title-desc">
+      Implementação do módulo de avaliação SWPC/SWWC-BNF integrado ao início da simulação,
+      modo <code style="color:var(--accent3);font-size:13px">--only-professor-prompt</code> para testes rápidos
+      e suporte a GPU no Google Colab.
+    </div>
+    <div class="authors">
+      <div class="author">
+        <div class="author-avatar" style="background:rgba(88,166,255,.2);color:var(--accent)">G</div>
+        Gabriel Gomes
+      </div>
+      <div class="author">
+        <div class="author-avatar" style="background:rgba(63,185,80,.2);color:var(--accent2)">K</div>
+        Kássio Medeiros
+      </div>
+      <div class="author">
+        <div class="author-avatar" style="background:rgba(227,179,65,.2);color:var(--accent3)">L</div>
+        Luan Alves
+      </div>
+      <div class="author">
+        <div class="author-avatar" style="background:rgba(188,140,255,.2);color:var(--accent5)">S</div>
+        Sara Lima
+      </div>
+    </div>
+    <div style="margin-top:28px;font-size:12px;color:var(--text-muted)">
+      24 de Novembro de 2026 &nbsp;•&nbsp;
+      <span class="version-pill">v0.15.0</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 2 — CONTEXTO
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Contexto</div>
+        <div class="slide-h1">O que havia antes desta sprint?</div>
+        <div class="slide-h2">Situação do projeto ao entrar na v0.15.0</div>
+      </div>
+      <div class="slide-num">02 / 08</div>
+    </div>
+    <div class="content">
+      <div class="content-row">
+        <div class="col">
+          <div class="card card-accent">
+            <div class="card-title">✅ Já implementado</div>
+            <ul class="feat" style="margin-top:4px">
+              <li><span class="ic ic-green">✓</span><span>Pipeline LoRA incremental: <strong>dt1 → dt2 → dt3 → RELEASE_1/2/3 → FINAL</strong></span></li>
+              <li><span class="ic ic-green">✓</span><span>Avaliação de frases com F1-score por reconhecimento de caracteres</span></li>
+              <li><span class="ic ic-green">✓</span><span>Teste de PDF oficial (<code>Chinese_test_22082026_v03.pdf</code>)</span></li>
+              <li><span class="ic ic-green">✓</span><span>188 testes automatizados passando em CI</span></li>
+              <li><span class="ic ic-green">✓</span><span>Relatórios Markdown por modelo e run_id</span></li>
+            </ul>
+          </div>
+          <div class="card card-red">
+            <div class="card-title">⚠️ O problema</div>
+            <ul class="feat" style="margin-top:4px">
+              <li><span class="ic ic-red">!</span><span>A simulação completa levava <strong>horas por modelo</strong> só nas 100 frases</span></li>
+              <li><span class="ic ic-red">!</span><span><strong>Nenhum teste isolado</strong> do prompt gramatical do professor era executado</span></li>
+              <li><span class="ic ic-red">!</span><span>Sem suporte a GPU do Google Colab — rodava apenas em CPU local</span></li>
+              <li><span class="ic ic-red">!</span><span>Novos arquivos SWPC/SWWC-BNF do professor <strong>não estavam integrados</strong></span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card card-green">
+            <div class="card-title">🚀 O que esta sprint entrega</div>
+            <ul class="feat" style="margin-top:4px">
+              <li><span class="ic ic-blue">1</span><span>Prompt do professor executado <strong>no início da simulação</strong>, para cada modelo</span></li>
+              <li><span class="ic ic-blue">2</span><span>Flag <code style="color:var(--accent3)">--only-professor-prompt</code>: testa <em>só</em> o prompt, em segundos</span></li>
+              <li><span class="ic ic-blue">3</span><span>Script independente <code style="color:var(--accent3)">scripts/test_professor_prompt.py</code></span></li>
+              <li><span class="ic ic-blue">4</span><span>Notebook <code>simulation_colab.ipynb</code> para GPU no Colab</span></li>
+              <li><span class="ic ic-blue">5</span><span>Arquivos XLS e DOCX do professor salvos em <code>assets/</code></span></li>
+            </ul>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-num text-blue">188</div>
+              <div class="stat-label">Testes passando</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num text-green">9</div>
+              <div class="stat-label">Modelos avaliados</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num text-yellow">0.15.0</div>
+              <div class="stat-label">Versão</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 3 — O PROMPT DO PROFESSOR
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Gramática</div>
+        <div class="slide-h1">O Prompt de Avaliação do Professor</div>
+        <div class="slide-h2">SWPC-BNF + SWWC-BNF — caderno de provas oficial</div>
+      </div>
+      <div class="slide-num">03 / 08</div>
+    </div>
+    <div class="content">
+      <div class="content-row">
+        <div class="col" style="flex:1.1">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-title">📄 Arquivo integrado</div>
+            <div style="font-family:monospace;font-size:12px;color:var(--accent3);margin-bottom:10px">assets/prompt/prompt_professor_swpc_swwc.txt</div>
+            <div style="display:flex;gap:12px">
+              <div style="flex:1;background:var(--bg3);border-radius:8px;padding:12px 14px">
+                <div style="font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;margin-bottom:6px">PARTE 1 — SWPC-BNF</div>
+                <div style="font-size:12px;color:var(--text-muted);line-height:1.5">
+                  Transferência estrutural de <strong>caracteres</strong> chineses.<br>
+                  8 questões sobre composição morfológica e operadores de formação de palavras.
+                </div>
+              </div>
+              <div style="flex:1;background:var(--bg3);border-radius:8px;padding:12px 14px">
+                <div style="font-size:11px;font-weight:700;color:var(--accent5);letter-spacing:1px;margin-bottom:6px">PARTE 2 — SWWC-BNF</div>
+                <div style="font-size:12px;color:var(--text-muted);line-height:1.5">
+                  Operadores gramaticais de <strong>palavras</strong> chinesas.<br>
+                  8 questões de preenchimento de lacunas com expressões BNF.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card card-purple">
+            <div class="card-title">📐 Exemplo — Resposta esperada do modelo (Questão 8.1)</div>
+            <div class="response-box" style="max-height:160px"><span class="kw">问题 8.1:</span> Primitive word: A = <span class="zh">找</span> (find)
+Sentence: 在房间"<span class="zh">______</span>"手机，只要"<span class="zh">__________</span>"，自然会找到的
+
+<span class="kw">Resposta esperada:</span>
+  <span class="val">TRY/&lt;A, P&gt;</span>:  A = <span class="zh">找</span> (find),  P = 不 (negation)
+  <span class="val">REP2/&lt;X, Y, P, Q&gt;</span>: X = <span class="zh">手机</span>, Y = <span class="zh">房间</span>, P = 来, Q = 去</div>
+          </div>
+        </div>
+        <div class="col" style="flex:0.9">
+          <div class="card card-purple">
+            <div class="card-title">⚙️ Operadores SWWC-BNF</div>
+          </div>
+          <div class="op-grid" style="margin-top:-8px">
+            <div class="op-card">
+              <div class="op-name">TRY/&lt;A,P&gt;</div>
+              <div class="op-desc">Tentativa repetida de ação com negação</div>
+              <div class="op-example">找不到 → TRY/&lt;找, 不&gt;</div>
+            </div>
+            <div class="op-card">
+              <div class="op-name">REP2/&lt;X,Y,P,Q&gt;</div>
+              <div class="op-desc">Repetição alternada entre dois objetos</div>
+              <div class="op-example">来来去去 → REP2</div>
+            </div>
+            <div class="op-card">
+              <div class="op-name">LR/&lt;Px,Px&gt;</div>
+              <div class="op-desc">Primitiva esquerda-direita (duplicação)</div>
+              <div class="op-example">人人 → LR/&lt;人,人&gt;</div>
+            </div>
+            <div class="op-card">
+              <div class="op-name">INT/&lt;A,B,C&gt;</div>
+              <div class="op-desc">Intercalação entre três primitivos</div>
+              <div class="op-example">你来我往 → INT</div>
+            </div>
+            <div class="op-card">
+              <div class="op-name">SEQ/&lt;A,B&gt;</div>
+              <div class="op-desc">Sequência ordenada de primitivos</div>
+              <div class="op-example">走走停停 → SEQ</div>
+            </div>
+            <div class="op-card">
+              <div class="op-name">OPT/&lt;A,P&gt;</div>
+              <div class="op-desc">Ação opcional com complemento</div>
+              <div class="op-example">吃不吃? → OPT</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 4 — INTEGRAÇÃO NO SIMULATION.PY
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Implementação</div>
+        <div class="slide-h1">Integração no simulation.py</div>
+        <div class="slide-h2">O que mudou no código principal da simulação</div>
+      </div>
+      <div class="slide-num">04 / 08</div>
+    </div>
+    <div class="content">
+      <div class="content-row">
+        <div class="col">
+          <div class="card card-blue">
+            <div class="card-title">🔧 Novas funções e parâmetros</div>
+            <ul class="feat" style="margin-top:6px">
+              <li><span class="ic ic-blue">fn</span><span><code style="color:var(--accent5)">load_professor_prompt(path)</code> — carrega o .txt do prompt</span></li>
+              <li><span class="ic ic-blue">fn</span><span><code style="color:var(--accent5)">simulate()</code> agora aceita <code style="color:var(--accent3)">professor_prompt_path</code>, <code style="color:var(--accent3)">only_professor_prompt</code>, <code style="color:var(--accent3)">target_model</code></span></li>
+              <li><span class="ic ic-blue">fn</span><span><code style="color:var(--accent5)">validate_ollama_model(required=True)</code> — agora retorna bool</span></li>
+              <li><span class="ic ic-blue">fn</span><span><code style="color:var(--accent5)">run_ollama_prompt()</code> — HTTP + fallback subprocess</span></li>
+            </ul>
+          </div>
+          <div class="card card-yellow">
+            <div class="card-title">🗂️ Novos arquivos criados</div>
+            <ul class="feat" style="margin-top:6px">
+              <li><span class="ic ic-yellow">📄</span><span><code>assets/prompt/prompt_professor_swpc_swwc.txt</code></span></li>
+              <li><span class="ic ic-yellow">📄</span><span><code>assets/prompt/prompt_professor_swpc_swwc.md</code></span></li>
+              <li><span class="ic ic-yellow">🐍</span><span><code>scripts/test_professor_prompt.py</code></span></li>
+              <li><span class="ic ic-yellow">📓</span><span><code>notebooks/simulation_colab.ipynb</code></span></li>
+              <li><span class="ic ic-yellow">📁</span><span><code>outputs/professor_test/&lt;run_id&gt;/&lt;modelo&gt;.md</code></span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card" style="padding-bottom:12px">
+            <div class="card-title">📋 Fluxo de execução (cada modelo)</div>
+          </div>
+          <div class="flow" style="flex-wrap:wrap;gap:8px;margin-top:4px">
+            <div class="flow-step hl-purple">
+              <div class="fs-icon">📐</div>
+              <div class="fs-label">Prompt Professor</div>
+              <div class="fs-sub">SWPC/SWWC-BNF</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-blue">
+              <div class="fs-icon">💬</div>
+              <div class="fs-label">100 Frases</div>
+              <div class="fs-sub">F1-score</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-yellow">
+              <div class="fs-icon">📄</div>
+              <div class="fs-label">Teste PDF</div>
+              <div class="fs-sub">Caderno Oficial</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-green">
+              <div class="fs-icon">📊</div>
+              <div class="fs-label">Relatório</div>
+              <div class="fs-sub">.md + .json</div>
+            </div>
+          </div>
+          <div class="code-block" style="margin-top:14px;font-size:11.5px"><span class="c"># CLI: simular apenas prompt do professor</span>
+<span class="cmd">python3</span> <span class="arg">-m src.app_simulation.simulation</span> \
+  <span class="flag">--only-professor-prompt</span> \
+  <span class="flag">--model</span> <span class="arg">FINAL</span> \
+  <span class="flag">--timeout</span> <span class="arg">600</span>
+
+<span class="c"># Script dedicado (mais rápido)</span>
+<span class="cmd">python3</span> <span class="arg">scripts/test_professor_prompt.py</span> \
+  <span class="flag">--model</span> <span class="arg">FINAL</span> \
+  <span class="flag">--timeout</span> <span class="arg">600</span>
+
+<span class="c"># Testar em todos os modelos</span>
+<span class="cmd">python3</span> <span class="arg">scripts/test_professor_prompt.py</span> \
+  <span class="flag">--model</span> <span class="arg">all</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 5 — RESULTADO BASELINE
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Resultados Parciais</div>
+        <div class="slide-h1">Resultados em Tempo Real</div>
+        <div class="slide-h2">Run ID: 20261124T193920340889Z — execução em andamento</div>
+      </div>
+      <div class="slide-num">05 / 08</div>
+    </div>
+    <div class="content">
+      <div class="content-row">
+        <div class="col" style="flex:1.2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Modelo</th>
+                <th>F1-Score</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>Prompt Prof.</th>
+                <th>PDF Teste</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code style="color:var(--accent)">BASELINE_LLAMA3_1_8B</code></td>
+                <td><strong class="text-green">92.85%</strong></td>
+                <td class="text-green">100%</td>
+                <td class="text-yellow">87.5%</td>
+                <td><span class="badge badge-green">✓ OK</span></td>
+                <td><span class="badge badge-green">✓ OK</span></td>
+              </tr>
+              <tr>
+                <td><code style="color:var(--accent3)">dt1_snapshot</code></td>
+                <td><strong class="text-yellow">50%</strong></td>
+                <td class="text-yellow">50%</td>
+                <td class="text-yellow">50%</td>
+                <td><span class="badge badge-green">✓ OK</span></td>
+                <td><span class="badge badge-green">✓ OK</span></td>
+              </tr>
+              <tr>
+                <td><code style="color:var(--accent4)">dt2_snapshot</code></td>
+                <td><strong class="text-red">0% timeout</strong></td>
+                <td class="text-muted">—</td>
+                <td class="text-muted">—</td>
+                <td><span class="badge badge-yellow">⚠️ 35KB resp.</span></td>
+                <td><span class="badge badge-green">✓ 8/8 resp.</span></td>
+              </tr>
+              <tr>
+                <td><code style="color:var(--text-muted)">dt3_snapshot</code></td>
+                <td><span class="badge badge-blue">⏳ rodando</span></td>
+                <td>—</td><td>—</td><td>—</td><td>—</td>
+              </tr>
+              <tr>
+                <td><code style="color:var(--text-muted)">RELEASE_1/2/3</code></td>
+                <td colspan="5" style="color:var(--text-muted)">aguardando...</td>
+              </tr>
+              <tr>
+                <td><code style="color:var(--text-muted)">FINAL</code></td>
+                <td colspan="5" style="color:var(--text-muted)">aguardando...</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="card card-yellow" style="margin-top:14px;padding:12px 16px">
+            <div style="font-size:12px;color:var(--text-muted)">
+              ⚠️ <strong>Timeout nas frases (dt2+):</strong> Modelos customizados via Modelfile demoram até 20 min/frase em CPU. 
+              O prompt do professor e o PDF continuam funcionando. Solução: GPU no Colab (próx. slide).
+            </div>
+          </div>
+        </div>
+        <div class="col" style="flex:0.9">
+          <div class="card card-green">
+            <div class="card-title">🤖 Resposta Real — BASELINE (F1=92.85%)</div>
+            <div class="response-box" style="max-height:220px;font-size:11px"><span class="kw">问题 8.1:</span>
+<span class="val">TRY/&lt;A, P&gt;</span>：A = <span class="zh">找</span> (find), P = 不 (no)
+<span class="val">REP2/&lt;X, Y, P, Q&gt;</span>：X = <span class="zh">手机</span>, Y = <span class="zh">房间</span>
+                              P = 来, Q = 去
+
+解释：模型应该用 SWWC-BNF 表达式来表示"<span class="zh">找到</span>"的过程，
+分别使用 TRY 和 REP2 算符。
+
+<span class="kw">问题 8.2:</span>
+<span class="val">TRY/&lt;A, P&gt;</span>：A = <span class="zh">画</span> (draw/plan), P = 不 (no)
+<span class="val">REP2/&lt;X, Y, P, Q&gt;</span>：X = <span class="zh">流程</span>, Y = <span class="zh">方案</span>
+                              P = 来, Q = 去
+
+<span class="kw">问题 8.3:</span>
+<span class="val">TRY/&lt;A, P&gt;</span>：A = <span class="zh">去</span> (go), P = 不 (no)
+<span class="val">REP2/&lt;X, Y, P, Q&gt;</span>：X = <span class="zh">你</span>, Y = <span class="zh">我</span>
+                              P = 来, Q = 去</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <div class="stat-box" style="border-color:var(--accent2)">
+              <div class="stat-num text-green" style="font-size:24px">12s</div>
+              <div class="stat-label">tempo/frase baseline</div>
+            </div>
+            <div class="stat-box" style="border-color:var(--accent4)">
+              <div class="stat-num text-red" style="font-size:24px">600s+</div>
+              <div class="stat-label">tempo/frase LoRA (CPU)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 6 — GOOGLE COLAB
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Infraestrutura</div>
+        <div class="slide-h1">Suporte ao Google Colab (GPU)</div>
+        <div class="slide-h2">notebooks/simulation_colab.ipynb — execução acelerada por GPU</div>
+      </div>
+      <div class="slide-num">06 / 08</div>
+    </div>
+    <div class="content">
+      <div class="content-row">
+        <div class="col">
+          <div class="colab-steps">
+            <div class="colab-step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <div class="step-title">Clonar Repositório</div>
+                <div class="step-desc">
+                  <code style="color:var(--accent3)">!git clone https://github.com/saramendesoliveiralima/LLama_to_chinese.git</code><br>
+                  Acessa sempre a versão mais recente do <code>main</code>.
+                </div>
+              </div>
+            </div>
+            <div class="colab-step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <div class="step-title">Instalar Dependências</div>
+                <div class="step-desc">Poppler (<code>pdftotext</code>) via apt-get + pacotes Python via pip no ambiente Colab.</div>
+              </div>
+            </div>
+            <div class="colab-step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <div class="step-title">Instalar Ollama com GPU</div>
+                <div class="step-desc">
+                  Script de instalação oficial + detecção automática de CUDA.<br>
+                  Baixa o modelo <code>llama3.1:8b</code> já com aceleração T4/A100.
+                </div>
+              </div>
+            </div>
+            <div class="colab-step">
+              <div class="step-num">4</div>
+              <div class="step-body">
+                <div class="step-title">Executar Pipeline de Treinamento</div>
+                <div class="step-desc">Gera todos os snapshots: <code>dt1 → dt2 → dt3 → RELEASE_1/2/3 → FINAL</code></div>
+              </div>
+            </div>
+            <div class="colab-step">
+              <div class="step-num">5</div>
+              <div class="step-body">
+                <div class="step-title">Simulação Completa</div>
+                <div class="step-desc">Prompt do professor + 100 frases + PDF — com GPU &gt;10× mais rápido que CPU local.</div>
+              </div>
+            </div>
+            <div class="colab-step">
+              <div class="step-num">6</div>
+              <div class="step-body">
+                <div class="step-title">Download dos Resultados</div>
+                <div class="step-desc">Compacta <code>outputs/</code> em <code>.zip</code> e oferece download direto no Colab.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card card-green">
+            <div class="card-title">🏎️ Ganho estimado com GPU</div>
+            <table class="data-table" style="margin-top:8px">
+              <thead><tr><th>Etapa</th><th>CPU (local)</th><th>GPU T4 (Colab)</th></tr></thead>
+              <tbody>
+                <tr><td>Frase (baseline)</td><td class="text-yellow">~12s</td><td class="text-green">~1.5s</td></tr>
+                <tr><td>Frase (LoRA snapshot)</td><td class="text-red">&gt;600s (timeout)</td><td class="text-green">~30-60s</td></tr>
+                <tr><td>Prompt professor</td><td class="text-yellow">~45s</td><td class="text-green">~5s</td></tr>
+                <tr><td>PDF teste completo</td><td class="text-yellow">~3min</td><td class="text-green">~20s</td></tr>
+                <tr><td><strong>Simulação total</strong></td><td class="text-red">&gt;24h</td><td class="text-green">~2-3h</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="code-block" style="margin-top:14px;font-size:11.5px"><span class="c"># run/run_colab_simulation.sh</span>
+<span class="cmd">#!/bin/bash</span>
+<span class="c"># Executa toda a simulação no Colab</span>
+
+<span class="k">export</span> <span class="v">OLLAMA_MODELS</span>=<span class="s">"/content/ollama_models"</span>
+<span class="k">export</span> <span class="v">PYTHONPATH</span>=<span class="s">"/content/LLama_to_chinese"</span>
+
+<span class="cmd">python3</span> <span class="arg">-m src.app_simulation.simulation</span> \
+  <span class="flag">--count</span>   <span class="arg">100</span>  \
+  <span class="flag">--timeout</span> <span class="arg">120</span>  \
+  <span class="flag">--verbose</span></div>
+          <div class="card" style="margin-top:14px;padding:12px 16px;border-color:var(--accent3)">
+            <div style="font-size:12px;color:var(--text-muted)">
+              💡 <strong>Dica:</strong> Conecte ao runtime <strong>T4 GPU</strong> antes de rodar.
+              Se não houver T4 disponível, peça o <strong>A100</strong> ou aguarde na fila.
+              O notebook detecta automaticamente se há GPU disponível.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 7 — ARQUITETURA
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Arquitetura</div>
+        <div class="slide-h1">Fluxo de Dados Atualizado</div>
+        <div class="slide-h2">Pipeline completo — do treinamento à avaliação</div>
+      </div>
+      <div class="slide-num">07 / 08</div>
+    </div>
+    <div class="content">
+      <div style="flex:1;display:flex;flex-direction:column;gap:20px;overflow:hidden">
+        <!-- TRAINING PIPELINE -->
+        <div class="card" style="padding:16px 20px">
+          <div class="card-title" style="margin-bottom:12px">📦 Pipeline de Treinamento (src/app_ia/pipeline.py)</div>
+          <div class="flow" style="justify-content:space-between">
+            <div class="flow-step" style="border-color:var(--border)">
+              <div class="fs-icon">📊</div>
+              <div class="fs-label">XLS High-Freq</div>
+              <div class="fs-sub">FN_SWWC-BNF_3000</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-blue">
+              <div class="fs-icon">🔁</div>
+              <div class="fs-label">dt1/dt2/dt3</div>
+              <div class="fs-sub">LoRA snapshots</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-yellow">
+              <div class="fs-icon">📋</div>
+              <div class="fs-label">parquet 1/2</div>
+              <div class="fs-sub">dataset extra</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-green">
+              <div class="fs-icon">🏆</div>
+              <div class="fs-label">RELEASE 1/2/3</div>
+              <div class="fs-sub">+ FINAL</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" style="border-color:var(--border)">
+              <div class="fs-icon">🦙</div>
+              <div class="fs-label">Modelfile</div>
+              <div class="fs-sub">Ollama tag</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULATION PIPELINE -->
+        <div class="card card-purple" style="padding:16px 20px">
+          <div class="card-title" style="margin-bottom:12px">🧪 Pipeline de Simulação — Para Cada Modelo (NOVO)</div>
+          <div class="flow" style="justify-content:space-between">
+            <div class="flow-step hl-purple">
+              <div class="fs-icon">📐</div>
+              <div class="fs-label">1. Prompt Professor</div>
+              <div class="fs-sub">SWPC/SWWC-BNF<br><strong style="color:var(--accent5)">★ NOVO</strong></div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-blue">
+              <div class="fs-icon">💬</div>
+              <div class="fs-label">2. 100 Frases</div>
+              <div class="fs-sub">F1 / Precision / Recall</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-yellow">
+              <div class="fs-icon">📄</div>
+              <div class="fs-label">3. PDF Oficial</div>
+              <div class="fs-sub">Chinese_test_v03</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step hl-green">
+              <div class="fs-icon">📊</div>
+              <div class="fs-label">4. Relatório</div>
+              <div class="fs-sub">outputs/simulations/</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OUTPUT STRUCTURE -->
+        <div class="content-row" style="flex:0;gap:16px">
+          <div class="card" style="flex:1;padding:12px 16px">
+            <div class="card-title">📁 Saídas geradas</div>
+            <div class="code-block" style="font-size:11px;padding:10px 14px">outputs/
+  professor_test/<span class="v">&lt;run_id&gt;</span>/
+    BASELINE_LLAMA3_1_8B.md   <span class="c">★ novo</span>
+    dt1_snapshot.md           <span class="c">★ novo</span>
+    FINAL.md                  <span class="c">★ novo</span>
+  simulations/<span class="v">&lt;run_id&gt;</span>/
+    BASELINE_LLAMA3_1_8B.json
+  final_test/<span class="v">&lt;run_id&gt;</span>/
+    Chinese_test_v03.md</div>
+          </div>
+          <div class="card" style="flex:1;padding:12px 16px">
+            <div class="card-title">🛠️ Modo rápido (--only-professor-prompt)</div>
+            <div style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-top:6px">
+              Pula etapas 2 e 3.<br>
+              Ideal para validar rapidamente se um modelo novo entende a gramática BNF antes de rodar a simulação completa.<br>
+              <strong style="color:var(--accent2)">⚡ &lt;1 minuto por modelo</strong> vs. horas no modo completo.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SLIDE 8 — PRÓXIMOS PASSOS
+  ═══════════════════════════════════════════════════════ -->
+  <div class="slide" id="s8">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Roadmap</div>
+        <div class="slide-h1">Próximos Passos</div>
+        <div class="slide-h2">O que vem depois da v0.15.0</div>
+      </div>
+      <div class="slide-num">08 / 08</div>
+    </div>
+    <div class="content">
+      <div class="next-grid">
+        <div class="next-card" style="border-color:var(--accent2)">
+          <div class="next-icon">🏁</div>
+          <div class="next-title">Concluir a Simulação</div>
+          <div class="next-desc">
+            Aguardar ou rodar no Colab (GPU) para obter os resultados completos de
+            <code>dt3</code>, <code>RELEASE_1/2/3</code> e <code>FINAL</code>.
+            Comparar F1-score da evolução do treinamento incremental.
+          </div>
+          <span class="badge badge-yellow next-tag">Em andamento</span>
+        </div>
+        <div class="next-card" style="border-color:var(--accent)">
+          <div class="next-icon">🏷️</div>
+          <div class="next-title">Versionar v0.16.0</div>
+          <div class="next-desc">
+            Após resultados completos, criar tag <code>v0.16.0</code> com
+            o relatório consolidado de todos os modelos e métricas F1 da evolução LoRA.
+            Incluir changelog com as melhorias desta sprint.
+          </div>
+          <span class="badge badge-blue next-tag">Próximo</span>
+        </div>
+        <div class="next-card" style="border-color:var(--accent5)">
+          <div class="next-icon">🤗</div>
+          <div class="next-title">Publicar no HuggingFace</div>
+          <div class="next-desc">
+            Publicar o dataset SWPC/SWWC-BNF com as 3.000 frases de alta frequência
+            e os pesos LoRA do modelo FINAL no HuggingFace Hub para reprodutibilidade.
+          </div>
+          <span class="badge badge-purple next-tag">Planejado</span>
+        </div>
+        <div class="next-card" style="border-color:var(--accent3)">
+          <div class="next-icon">📝</div>
+          <div class="next-title">Artigo Acadêmico</div>
+          <div class="next-desc">
+            Redigir o artigo com os resultados da avaliação automática (F1) e qualitativa
+            (prompt SWPC/SWWC-BNF), comparando BASELINE × FINAL.
+            Submeter ao BRACIS 2027 ou congresso afim.
+          </div>
+          <span class="badge badge-gray next-tag">Futuro</span>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px;padding:16px 20px;border-color:var(--accent2)">
+        <div style="display:flex;align-items:center;gap:16px">
+          <div style="font-size:28px">🎯</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--text-bright);margin-bottom:4px">Objetivo de Pesquisa</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.5">
+              Demonstrar que LLaMA 3 8B, treinado incrementalmente com LoRA sobre exemplos da gramática SWPC/SWWC-BNF,
+              desenvolve capacidade de raciocinar sobre a morfologia e sintaxe do mandarim —
+              superando o baseline em F1-score e em qualidade de resposta ao caderno do professor.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── CONTROLES ── -->
+<nav class="nav">
+  <button id="btn-prev" onclick="go(-1)" disabled title="Slide anterior (←)">‹</button>
+  <button id="btn-next" onclick="go(1)" title="Próximo slide (→)">›</button>
+</nav>
+<div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+<div class="slide-counter" id="counter">1 / 8</div>
+<button class="export-btn" onclick="window.print()">⬇ Exportar PDF</button>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+
+  function go(d) {
+    slides[cur].classList.remove('active');
+    cur = Math.max(0, Math.min(total - 1, cur + d));
+    slides[cur].classList.add('active');
+    document.getElementById('btn-prev').disabled = cur === 0;
+    document.getElementById('btn-next').disabled = cur === total - 1;
+    document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('prog').style.width = ((cur + 1) / total * 100) + '%';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     go(-1);
+    if (e.key === 'Home') go(-cur);
+    if (e.key === 'End')  go(total - 1 - cur);
+  });
+
+  // init progress
+  document.getElementById('prog').style.width = (1 / total * 100) + '%';
+</script>
+</body>
+</html>
