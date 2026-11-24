@@ -1,3 +1,5 @@
+Versão 0.15.0 (2026-11-24): integra o modelo puro `llama3.1:8b` como baseline das simulações, valida modelos disponíveis no Ollama pela API HTTP, substitui a execução por processo pela API REST de geração, adiciona a documentação e o esquema SQL do banco SWPC/SWWC e publica dez exemplos tokenizados com índice em `outputs/tokenized/`.
+
 Versão 0.14.0 (2026-11-18): atualiza e consolida a base morfológica SWPC/SWWC (v2.2) no banco SQLite, corrigindo a ordenação sequencial de componentes em mais de 2.000 caracteres, restaurando 39 caracteres ausentes (totalizando 3.869 Hanzi únicos), integrando arquivos-fonte brutos em `assets/data/raw/` e introduzindo script automatizado de ingestão e migração.
 
 Versão 0.13.0 (2026-11-07): reduz para três snapshots intermediários (`dt1`, `dt2` e `dt3`), seguidos pelas releases e pela versão final `FINAL`.

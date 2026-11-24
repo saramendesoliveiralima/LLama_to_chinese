@@ -36,6 +36,7 @@ package "Novembro 2026" #E8DAEF {
   rectangle "v0.12.1\n03 Nov" as V0121
   rectangle "v0.13.0\n07 Nov" as V0130
   rectangle "v0.14.0\n18 Nov" as V0140
+  rectangle "v0.15.0\n24 Nov" as V0150
 }
 
 V000 --> V010
@@ -57,6 +58,7 @@ V0110 --> V0120
 V0120 --> V0121
 V0121 --> V0130
 V0130 --> V0140
+V0140 --> V0150
 
 note bottom of V000 #D6EAF8
 Registra as primeiras ideias e protótipos
@@ -186,6 +188,13 @@ Atualiza a base morfológica SWPC/SWWC v2.2 no SQLite:
 corrige ordenação de radicais em 2.000+ Hanzi,
 restaura 39 caracteres ausentes (3.869 únicos) e
 adiciona arquivos brutos e script de ingestão.
+end note
+
+note bottom of V0150 #E8DAEF
+Integra o modelo llama3.1:8b como baseline das
+simulações, valida modelos no Ollama pela API HTTP
+e usa POST /api/generate para os prompts. Documenta
+o banco SWPC/SWWC e adiciona exemplos tokenizados.
 end note
 
 @enduml

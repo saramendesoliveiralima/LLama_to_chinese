@@ -5,6 +5,21 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.15.0] - 2026-11-24
+
+### Adicionado
+
+- Modelo baseline `llama3.1:8b` integrado às simulações como `BASELINE_LLAMA3_1_8B`, passando a ser avaliado antes dos modelos treinados
+- Validação automática da disponibilidade dos modelos no servidor Ollama por meio da API HTTP local, com mensagens claras para modelos ausentes ou serviço indisponível
+- Dependência `requests` para comunicação com a API REST do Ollama
+- Documentação da estrutura do banco SWPC/SWWC em `assets/data/README.md` e definição das tabelas em `assets/data/estrutura.sql`
+- Dez arquivos JSON de exemplos tokenizados em `outputs/tokenized/`, acompanhados do índice `outputs/tokenized/index.json`
+
+### Modificado
+
+- Execução de prompts pelo Ollama passou a usar `POST /api/generate` em vez do comando `ollama run`, preservando os metadados de início, término e resultado da geração
+- Diretórios `outputs/` e `output/` passam a ser rastreáveis pelo Git, removendo-os das regras de exclusão do `.gitignore`
+
 ## [0.14.0] - 2026-11-18
 
 ### Adicionado
