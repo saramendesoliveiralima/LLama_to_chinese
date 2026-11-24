@@ -3,9 +3,10 @@
 set -euo pipefail
 
 echo "=== [1/5] Verificando dependências de sistema ==="
-if ! command -v pdftotext &>/dev/null; then
-  echo "Instalando poppler-utils..."
-  apt-get update -qq && apt-get install -y -qq poppler-utils
+if ! command -v pdftotext &>/dev/null || ! command -v zstd &>/dev/null; then
+  echo "Instalando dependências do sistema..."
+  apt-get update -qq
+  apt-get install -y -qq poppler-utils zstd
 fi
 
 echo "=== [2/5] Instalando requirements Python ==="
