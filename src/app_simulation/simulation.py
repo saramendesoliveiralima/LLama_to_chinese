@@ -296,6 +296,7 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
 
 def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
     started = datetime.now(timezone.utc)
+    max_tokens = 256 if len(prompt) < 500 else 1536
 
     try:
         completed = requests.post(
@@ -304,6 +305,10 @@ def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
                 "model": tag,
                 "prompt": prompt,
                 "stream": False,
+                "options": {
+                    "num_predict": max_tokens,
+                    "stop": ["<|eot_id|>", "<|im_end|>", "|<|im_end|>"],
+                },
             },
             timeout=timeout,
         )
@@ -320,6 +325,15 @@ def run_ollama_prompt(tag: str, prompt: str, timeout: int) -> dict[str, Any]:
             "ok": True,
         }
 
+    except requests.ReadTimeout as exc:
+        return {
+            "response": "",
+            "stderr": str(exc),
+            "return_code": 1,
+            "started_at": started.isoformat(),
+            "completed_at": datetime.now(timezone.utc).isoformat(),
+            "ok": False,
+        }
     except requests.RequestException as exc:
         # Fallback para execução via subprocess caso o daemon HTTP não responda
         # ou esteja sendo mockado em testes unitários
@@ -586,11 +600,15 @@ def simulate(
     include_baseline: bool = True,
     target_model: str | None = None,
     only_professor_prompt: bool = False,
+    only_phrases: bool = False,
 ) -> dict[str, Any]:
+
+    if only_professor_prompt and only_phrases:
+        raise ValueError("Não é possível usar only_professor_prompt e only_phrases simultaneamente.")
 
     # 1. Descobre os modelos treinados.
     models = discover_models(model_root) if model_root.exists() else []
-    if not models and not only_professor_prompt and target_model is None:
+    if not models and not only_professor_prompt and not only_phrases and target_model is None:
         raise FileNotFoundError(f"Nenhum snapshot/release encontrado em {model_root}")
 
     # 2. Verifica baseline no Ollama se solicitado
@@ -630,12 +648,14 @@ def simulate(
             raise ValueError(f"Modelo '{target_model}' não encontrado. Modelos disponíveis: {available_names}")
         models = filtered
 
+    skip_final_pdf = only_professor_prompt or only_phrases
+
     # 3. Carrega o prompt de teste do professor para execução no início
     if only_professor_prompt and professor_prompt_path is None:
         professor_prompt_path = DEFAULT_PROFESSOR_PROMPT
 
     professor_prompt_text = ""
-    if professor_prompt_path is not None:
+    if professor_prompt_path is not None and not only_phrases:
         try:
             professor_prompt_text = load_professor_prompt(professor_prompt_path, timeout=timeout)
             print(f"[Prompt do Professor] Carregado ({len(professor_prompt_text)} caracteres) de {professor_prompt_path}")
@@ -645,14 +665,14 @@ def simulate(
             print(f"[Prompt do Professor] Aviso: Não foi possível carregar prompt ({exc})")
 
     phrases = [] if only_professor_prompt else load_phrases(phrases_path, count)
-    document_text = "" if only_professor_prompt else extract_pdf_text(final_test_pdf, timeout)
-    document_prompt = "" if only_professor_prompt else build_final_test_prompt(document_text)
+    document_text = "" if skip_final_pdf else extract_pdf_text(final_test_pdf, timeout)
+    document_prompt = "" if skip_final_pdf else build_final_test_prompt(document_text)
     execution_timestamp = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run_dir = output_dir / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     final_test_run_dir = final_test_output_dir / run_id
-    if not only_professor_prompt:
+    if not skip_final_pdf:
         final_test_run_dir.mkdir(parents=True, exist_ok=False)
 
     professor_test_run_dir = professor_test_output_dir / run_id
@@ -664,7 +684,8 @@ def simulate(
     final_test_results: list[dict[str, Any]] = []
     professor_test_results: list[dict[str, Any]] = []
 
-    for model in models:
+    for idx, model in enumerate(models, start=1):
+        print(f"\n[{idx}/{len(models)}] === Avaliando modelo: {model['name']} ===", flush=True)
         prof_test_result: dict[str, Any] | None = None
         results: list[dict[str, Any]] = []
         final_test_result: dict[str, Any] | None = None
@@ -674,10 +695,13 @@ def simulate(
             try:
                 # Executa o prompt do professor no início da avaliação
                 if professor_prompt_text:
-                    print(f"[Prompt do Professor] Executando no início para {model['name']}...")
+                    print(f"  -> [1/3] Executando Prompt do Professor para {model['name']}...", flush=True)
                     prof_test_result = runner.run_document(professor_prompt_text)
                 if not only_professor_prompt:
+                    print(f"  -> [2/3] Avaliando {len(phrases)} frase(s) para {model['name']}...", flush=True)
                     results = [runner.run(phrase) for phrase in phrases]
+                if not skip_final_pdf:
+                    print(f"  -> [3/3] Executando PDF de teste oficial para {model['name']}...", flush=True)
                     final_test_result = runner.run_document(document_text)
             finally:
                 del runner
@@ -686,10 +710,13 @@ def simulate(
             tag = model["ollama_model"]
             # Executa o prompt do professor no início da avaliação
             if professor_prompt_text:
-                print(f"[Prompt do Professor] Executando no início para {model['name']}...")
+                print(f"  -> [1/3] Executando Prompt do Professor para {model['name']}...", flush=True)
                 prof_test_result = run_ollama_prompt(tag, professor_prompt_text, timeout)
             if not only_professor_prompt:
+                print(f"  -> [2/3] Avaliando {len(phrases)} frase(s) para {model['name']}...", flush=True)
                 results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+            if not skip_final_pdf:
+                print(f"  -> [3/3] Executando PDF de teste oficial para {model['name']}...", flush=True)
                 final_test_result = run_ollama_prompt(tag, document_prompt, timeout)
             model_execution = {"backend": model["backend"], "ollama_tag": tag}
         else:
@@ -705,10 +732,13 @@ def simulate(
                 raise RuntimeError(f"Falha ao criar {model['name']}: {created.stderr.strip()}")
             # Executa o prompt do professor no início da avaliação
             if professor_prompt_text:
-                print(f"[Prompt do Professor] Executando no início para {model['name']}...")
+                print(f"  -> [1/3] Executando Prompt do Professor para {model['name']}...", flush=True)
                 prof_test_result = run_ollama_prompt(tag, professor_prompt_text, timeout)
             if not only_professor_prompt:
+                print(f"  -> [2/3] Avaliando {len(phrases)} frase(s) para {model['name']}...", flush=True)
                 results = [run_ollama(tag, phrase, timeout) for phrase in phrases]
+            if not skip_final_pdf:
+                print(f"  -> [3/3] Executando PDF de teste oficial para {model['name']}...", flush=True)
                 final_test_result = run_ollama_prompt(tag, document_prompt, timeout)
             model_execution = {"backend": model["backend"], "ollama_tag": tag}
 
@@ -823,7 +853,7 @@ def simulate(
             encoding="utf-8",
         )
 
-    if not only_professor_prompt:
+    if not skip_final_pdf:
         final_test_manifest = {
             "run_id": run_id,
             "created_at": datetime.now(timezone.utc).isoformat(),
@@ -861,7 +891,7 @@ def simulate(
     return {
         "run_dir": str(run_dir),
         "result_file": str(result_file),
-        "final_test_dir": None if only_professor_prompt else str(final_test_run_dir),
+        "final_test_dir": None if skip_final_pdf else str(final_test_run_dir),
         "professor_test_dir": str(professor_test_run_dir) if professor_prompt_text else None,
         **manifest,
     }
@@ -885,6 +915,11 @@ def main() -> None:
         "--only-professor-prompt",
         action="store_true",
         help="Executa APENAS o prompt do professor (ignora avaliação de frases e PDF acadêmico).",
+    )
+    parser.add_argument(
+        "--only-phrases",
+        action="store_true",
+        help="Executa APENAS a tradução/análise de frases (ignora prompt do professor e PDF acadêmico).",
     )
     parser.add_argument(
         "--model",
@@ -913,6 +948,8 @@ def main() -> None:
 
     if args.only_professor_prompt:
         kwargs["only_professor_prompt"] = True
+    if args.only_phrases:
+        kwargs["only_phrases"] = True
     if args.model:
         kwargs["target_model"] = args.model
 

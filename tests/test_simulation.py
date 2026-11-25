@@ -1299,6 +1299,59 @@ class DiscoverModelsTests(unittest.TestCase):
             self.assertTrue((prof_output_dir / "FINAL.md").is_file())
             self.assertFalse((prof_output_dir / "dt1_snapshot.md").exists())
 
+    def test_simulate_only_phrases_skips_professor_prompt_and_pdf(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base_dir = Path(temp_dir)
+            model_root = base_dir / "models"
+            mf = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+            mf.parent.mkdir(parents=True, exist_ok=True)
+            mf.write_text("FROM llama3:8b\n", encoding="utf-8")
+            (mf.parent / "FINAL_manifest.json").write_text(
+                json.dumps({"ollama_model": "model:final"}), encoding="utf-8"
+            )
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = base_dir / "phrases.json"
+            phrases_path.write_text(json.dumps(["中国人民追求幸福", "中国人民建设社会"]), encoding="utf-8")
+
+            with (
+                patch(
+                    "src.app_simulation.simulation.run_ollama",
+                    return_value={
+                        "phrase": "中国人民追求幸福",
+                        "response": "O povo chinês busca a felicidade (中国人民追求幸福)",
+                        "stderr": "",
+                        "return_code": 0,
+                        "started_at": "2026-11-24T12:00:00+00:00",
+                        "completed_at": "2026-11-24T12:00:01+00:00",
+                        "ok": True,
+                        "score": 1.0,
+                        "precision": 1.0,
+                        "recall": 1.0,
+                        "recognized_characters": list("中国人民追求幸福"),
+                    },
+                ) as run_phrase,
+                patch("src.app_simulation.simulation.run_ollama_prompt") as run_prompt,
+                patch("src.app_simulation.simulation.extract_pdf_text") as extract_pdf,
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=base_dir / "simulations",
+                    phrases_path=phrases_path,
+                    count=2,
+                    final_test_pdf=base_dir / "missing.pdf",
+                    professor_prompt_path=base_dir / "missing_prof.txt",
+                    include_baseline=False,
+                    target_model="FINAL",
+                    only_phrases=True,
+                )
+
+            self.assertEqual(run_phrase.call_count, 2)
+            run_prompt.assert_not_called()
+            extract_pdf.assert_not_called()
+            self.assertEqual(result["phrase_count"], 2)
+            self.assertIsNone(result["final_test_dir"])
+            self.assertIsNone(result["professor_test_dir"])
+
 
 if __name__ == "__main__":
     unittest.main()
