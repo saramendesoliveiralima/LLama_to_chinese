@@ -28,6 +28,7 @@ echo "=== [4/5] Garantindo download do modelo BASELINE ==="
 ollama pull llama3.1:8b || ollama pull llama3:8b
 
 echo "=== [5/5] Executando simulação completa com Prompt do Professor ==="
-python3 -m ../src/app_simulation/simulation.py --count 5 --timeout 600 "$@"
+cd ..
+python3 -m src.app_simulation.simulation --count 5 --timeout 600 "$@"
 
 echo "=== Simulação concluída com sucesso! Verifique outputs/ ==="
