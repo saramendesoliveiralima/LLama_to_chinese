@@ -1352,6 +1352,66 @@ class DiscoverModelsTests(unittest.TestCase):
             self.assertIsNone(result["final_test_dir"])
             self.assertIsNone(result["professor_test_dir"])
 
+    def test_score_strips_verbatim_sentence_echo_without_database_lookup(self) -> None:
+        phrase = "中国人民追求幸福"
+        only_echo = 'A frase "中国人民追求幸福" pode ser traduzida como "O povo chinês busca a felicidade".'
+        partial_decomposition = 'A frase "中国人民追求幸福" destaca a palavra "发展"? Não, destaca "幸福" e "人民".'
+        full_decomposition = (
+            'A frase "中国人民追求幸福" divide-se em "中国" (China), "人民" (povo), '
+            '"追求" (buscar) e "幸福" (felicidade).'
+        )
+
+        self.assertEqual(score_character_overlap(phrase, only_echo), 0.0)
+        self.assertEqual(score_character_overlap(phrase, full_decomposition), 1.0)
+        self.assertGreater(score_character_overlap(phrase, partial_decomposition), 0.0)
+        self.assertLess(score_character_overlap(phrase, partial_decomposition), 1.0)
+
+    def test_best_model_tiebreaker_prefers_final_over_baseline_on_equal_score(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            base_dir = Path(temp_dir)
+            model_root = base_dir / "models"
+            mf = model_root / "final" / "FINAL" / "Modelfile.FINAL"
+            mf.parent.mkdir(parents=True, exist_ok=True)
+            mf.write_text("FROM llama3:8b\n", encoding="utf-8")
+            (mf.parent / "FINAL_manifest.json").write_text(
+                json.dumps({"ollama_model": "model:final"}), encoding="utf-8"
+            )
+            (model_root / "ia_llama_models.txt").write_text("FINAL\n", encoding="utf-8")
+            phrases_path = base_dir / "phrases.json"
+            phrases_path.write_text(json.dumps(["你好"]), encoding="utf-8")
+
+            with (
+                patch("src.app_simulation.simulation.validate_ollama_model", return_value=True),
+                patch(
+                    "src.app_simulation.simulation.run_ollama",
+                    return_value={
+                        "phrase": "你好",
+                        "response": "你好",
+                        "stderr": "",
+                        "return_code": 0,
+                        "started_at": "2026-11-25T12:00:00+00:00",
+                        "completed_at": "2026-11-25T12:00:01+00:00",
+                        "ok": True,
+                        "score": 1.0,
+                        "precision": 1.0,
+                        "recall": 1.0,
+                        "f1": 1.0,
+                        "recognized_characters": ["你", "好"],
+                    },
+                ),
+            ):
+                result = simulate(
+                    model_root=model_root,
+                    output_dir=base_dir / "simulations",
+                    phrases_path=phrases_path,
+                    count=1,
+                    include_baseline=True,
+                    only_phrases=True,
+                )
+
+            self.assertEqual([m["name"] for m in result["models"]], ["BASELINE_LLAMA3_1_8B", "FINAL"])
+            self.assertEqual(result["best_model"], "FINAL")
+
 
 if __name__ == "__main__":
     unittest.main()

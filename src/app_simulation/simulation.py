@@ -269,6 +269,41 @@ def ollama_tag(name: str, run_id: str) -> str:
     return f"swpc-sim-{safe}-{run_id}"
 
 
+def _strip_verbatim_phrase_echo(reference: str, response: str) -> str:
+    """Remove repetições literais da frase completa (4+ Hanzi) para não premiar mero eco do enunciado."""
+    clean_ref = reference.strip()
+    ref_chars = set(CHINESE_RE.findall(clean_ref))
+    if len(ref_chars) >= 4 and clean_ref:
+        return response.replace(clean_ref, " ")
+    return response
+
+
+def _score_phrase_metrics(phrase: str, response: str) -> dict[str, Any]:
+    """Calcula F1, precisão, recall e caracteres reconhecidos sem usar o banco como referência."""
+    filtered_response = _strip_verbatim_phrase_echo(phrase, response)
+    input_characters = set(CHINESE_RE.findall(phrase))
+    response_characters = set(CHINESE_RE.findall(filtered_response))
+    if not input_characters or not response_characters:
+        return {
+            "score": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "recognized_characters": [],
+        }
+    recognized_characters = input_characters.intersection(response_characters)
+    precision = len(recognized_characters) / len(response_characters)
+    recall = len(recognized_characters) / len(input_characters)
+    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+    return {
+        "score": round(f1, 4),
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "recognized_characters": sorted(recognized_characters),
+    }
+
+
 def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
     prompt = (
         "Analise a frase chinesa abaixo conforme o conhecimento do modelo. "
@@ -276,21 +311,11 @@ def run_ollama(tag: str, phrase: str, timeout: int) -> dict[str, Any]:
         f"Frase: {phrase}"
     )
     result = run_ollama_prompt(tag, prompt, timeout)
-    response = result["response"]
-    score = score_character_overlap(phrase, response)
-    input_characters = set(CHINESE_RE.findall(phrase))
-    response_characters = set(CHINESE_RE.findall(response))
-    recognized_characters = input_characters.intersection(response_characters)
-    precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
-    recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+    metrics = _score_phrase_metrics(phrase, result["response"])
     return {
         **result,
         "phrase": phrase,
-        "score": round(score, 4),
-        "precision": round(precision, 4),
-        "recall": round(recall, 4),
-        "f1": round(score, 4),
-        "recognized_characters": sorted(recognized_characters),
+        **metrics,
     }
 
 
@@ -406,9 +431,10 @@ def validate_ollama_model(model_name: str, required: bool = True) -> bool:
 
 
 def score_character_overlap(reference: str, response: str) -> float:
-    """Calcula F1 do conjunto de caracteres chineses entre entrada e resposta."""
+    """Calcula F1 do conjunto de caracteres chineses entre entrada e análise (sem eco literal da frase)."""
+    filtered_response = _strip_verbatim_phrase_echo(reference, response)
     reference_characters = set(CHINESE_RE.findall(reference))
-    response_characters = set(CHINESE_RE.findall(response))
+    response_characters = set(CHINESE_RE.findall(filtered_response))
     if not reference_characters or not response_characters:
         return 0.0
     overlap = reference_characters.intersection(response_characters)
@@ -488,21 +514,11 @@ class TransformersAdapterRunner:
                 add_generation_prompt=True,
             )
         result = self._generate(prompt, max_new_tokens=256)
-        response = result["response"]
-        score = score_character_overlap(phrase, response)
-        input_characters = set(CHINESE_RE.findall(phrase))
-        response_characters = set(CHINESE_RE.findall(response))
-        recognized_characters = input_characters.intersection(response_characters)
-        precision = len(recognized_characters) / len(response_characters) if response_characters else 0.0
-        recall = len(recognized_characters) / len(input_characters) if input_characters else 0.0
+        metrics = _score_phrase_metrics(phrase, result["response"])
         return {
             **result,
             "phrase": phrase,
-            "score": round(score, 4),
-            "precision": round(precision, 4),
-            "recall": round(recall, 4),
-            "f1": round(score, 4),
-            "recognized_characters": sorted(recognized_characters),
+            **metrics,
         }
 
     def run_document(self, document_text: str) -> dict[str, Any]:
@@ -806,7 +822,16 @@ def simulate(
             **model_result["summary"],
         })
 
-    best_model = max(model_results, key=lambda item: item["average_score"])
+    kind_priority = {"baseline": 0, "snapshot": 1, "release": 2, "final": 3}
+    best_idx = max(
+        range(len(model_results)),
+        key=lambda idx: (
+            model_results[idx]["average_score"],
+            kind_priority.get(model_results[idx].get("kind", ""), 0),
+            idx,
+        ),
+    )
+    best_model = model_results[best_idx]
 
     manifest = {
         "run_id": run_id,
@@ -814,8 +839,8 @@ def simulate(
         "phrase_count": len(phrases),
         "model_count": len(model_results),
         "score_rule": (
-            "F1 da sobreposicao de caracteres chineses unicos da frase com a resposta; "
-            "proxy lexical, nao mede correção semântica/SWPC"
+            "F1 da sobreposicao de caracteres chineses unicos da frase com a analise "
+            "(descontando eco literal da frase completa, sem consultar o banco)"
         ),
         "best_model": best_model["name"],
         "models": model_results,
