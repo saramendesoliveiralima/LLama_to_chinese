@@ -12,7 +12,7 @@ PACKAGE_FILE = packages/IA_LLAMA_$(VERSION).zip
 PYTHONPYCACHEPREFIX ?= $(HOME)/.cache/ia-python
 PYTHON_ENV = PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=$(PYTHONPYCACHEPREFIX)
 
-.PHONY: install activate permissoes test test-pytest test-cov test-cov-html simulation simulation-small simulation-summary package clean pycache
+.PHONY: install activate permissoes test test-pytest test-cov test-cov-html experimento experimento-small experimento-summary package clean pycache
 
 # Criação do ambiente virtual
 $(VENV_DIR)/bin/activate: 
@@ -50,18 +50,18 @@ test-cov-html: $(VENV_DIR)/bin/activate
 	$(PYTHON_ENV) $(PYTHON) -m coverage html
 	@echo "Relatório HTML gerado em: htmlcov/index.html"
 
-# Executa as 100 frases e o teste PDF nos modelos publicados via Ollama.
-simulation: $(VENV_DIR)/bin/activate
-	$(PYTHON_ENV) $(PYTHON) -m src.app_simulation.simulation
+# Executa as frases e referências configuradas nos modelos publicados.
+experimento: $(VENV_DIR)/bin/activate
+	$(PYTHON_ENV) $(PYTHON) -m src.app_experimento.experimento
 
-# Executa uma amostra curta para validar a configuração da simulação.
-simulation-small: $(VENV_DIR)/bin/activate
-	$(PYTHON_ENV) $(PYTHON) -m src.app_simulation.simulation --count 10
+# Executa uma amostra curta do fluxo legado.
+experimento-small: $(VENV_DIR)/bin/activate
+	$(PYTHON_ENV) $(PYTHON) -m src.app_experimento.experimento --legacy --count 10
 
-# Exibe o resumo da última simulação salva.
-simulation-summary:
-	@test -f outputs/simulations/comparison_summary.txt || (echo "Nenhum resumo de simulação encontrado." && exit 1)
-	@cat outputs/simulations/comparison_summary.txt
+# Exibe o resumo mais recente do fluxo legado.
+experimento-summary:
+	@test -f outputs/experimento/legacy/comparison_summary.txt || (echo "Nenhum resumo do experimento legado encontrado." && exit 1)
+	@cat outputs/experimento/legacy/comparison_summary.txt
 
 # Compacta o projeto sem dados de entrada, saídas geradas ou ambiente virtual.
 package:

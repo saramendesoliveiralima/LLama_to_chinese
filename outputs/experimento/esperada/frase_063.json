@@ -1,0 +1,2538 @@
+{
+  "numero": 63,
+  "origem": "src/app_experimento/phrases.json",
+  "frase": "创新实践改变生活",
+  "tokens": [
+    "创",
+    "新",
+    "实践",
+    "改变",
+    "生活"
+  ],
+  "decodificacao": {
+    "text": "创新实践改变生活",
+    "words": [
+      {
+        "word": "创",
+        "decoded": true,
+        "swc_expression": null,
+        "word_structure": null,
+        "characters": [
+          {
+            "char": "创",
+            "depth": 0,
+            "swpc_components": [
+              "仓",
+              "刂"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "‡",
+              "l": {
+                "v": {
+                  "code": "Wo",
+                  "char": "仓"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Je",
+                  "char": "刂"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "‡",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "Wo",
+                    "char": "仓"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Je",
+                    "char": "刂"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "仓",
+                "depth": 1,
+                "swpc_components": [
+                  "仓"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Wo",
+                    "char": "仓"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Wo",
+                  "char": "仓"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "刂",
+                "depth": 1,
+                "swpc_components": [
+                  "刂"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Je",
+                    "char": "刂"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Je",
+                  "char": "刂"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "仓",
+          "刂"
+        ],
+        "has_word_mapping": false
+      },
+      {
+        "word": "新",
+        "decoded": true,
+        "swc_expression": "{\"v\": \"新\", \"op\": \"Char\"}",
+        "word_structure": {
+          "v": "新",
+          "op": "Char"
+        },
+        "characters": [
+          {
+            "char": "新",
+            "depth": 0,
+            "swpc_components": [
+              "立",
+              "木",
+              "斤"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "‡",
+              "l": {
+                "op": "TB",
+                "delim": "/",
+                "t": {
+                  "v": {
+                    "code": "Uu",
+                    "char": "立"
+                  }
+                },
+                "b": {
+                  "v": {
+                    "code": "Ss",
+                    "char": "木"
+                  }
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Sr",
+                  "char": "斤"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "‡",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "operation",
+                    "operator": "TB",
+                    "delimiter": "/",
+                    "children": [
+                      {
+                        "position": "b",
+                        "node": {
+                          "type": "component",
+                          "code": "Ss",
+                          "char": "木"
+                        }
+                      },
+                      {
+                        "position": "t",
+                        "node": {
+                          "type": "component",
+                          "code": "Uu",
+                          "char": "立"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Sr",
+                    "char": "斤"
+                  }
+                }
+              ]
+            },
+            "component_count": 3,
+            "decoded": true,
+            "children": [
+              {
+                "char": "立",
+                "depth": 1,
+                "swpc_components": [
+                  "立"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Uu",
+                    "char": "立"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Uu",
+                  "char": "立"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "木",
+                "depth": 1,
+                "swpc_components": [
+                  "木"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ss",
+                    "char": "木"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ss",
+                  "char": "木"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "斤",
+                "depth": 1,
+                "swpc_components": [
+                  "斤"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Sr",
+                    "char": "斤"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Sr",
+                  "char": "斤"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "立",
+          "木",
+          "斤"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "实践",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"实\"}, \"r\": {\"v\": \"践\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "实"
+          },
+          "r": {
+            "v": "践"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "实",
+            "depth": 0,
+            "swpc_components": [
+              "宀",
+              "头"
+            ],
+            "swpc_structure": {
+              "op": "TB",
+              "delim": "/",
+              "t": {
+                "v": {
+                  "code": "Pf",
+                  "char": "宀"
+                }
+              },
+              "b": {
+                "v": {
+                  "code": "Ud",
+                  "char": "头"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "TB",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "b",
+                  "node": {
+                    "type": "component",
+                    "code": "Ud",
+                    "char": "头"
+                  }
+                },
+                {
+                  "position": "t",
+                  "node": {
+                    "type": "component",
+                    "code": "Pf",
+                    "char": "宀"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "宀",
+                "depth": 1,
+                "swpc_components": [
+                  "宀"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Pf",
+                    "char": "宀"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Pf",
+                  "char": "宀"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "头",
+                "depth": 1,
+                "swpc_components": [
+                  "头"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ud",
+                    "char": "头"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ud",
+                  "char": "头"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "践",
+            "depth": 0,
+            "swpc_components": [
+              "𧾷",
+              "戋"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "/",
+              "l": {
+                "v": {
+                  "code": "Kl",
+                  "char": "𧾷"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Ay",
+                  "char": "戋"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "Kl",
+                    "char": "𧾷"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Ay",
+                    "char": "戋"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "𧾷",
+                "depth": 1,
+                "swpc_components": [
+                  "𧾷"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Kl",
+                    "char": "𧾷"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Kl",
+                  "char": "𧾷"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "戋",
+                "depth": 1,
+                "swpc_components": [
+                  "戋"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ay",
+                    "char": "戋"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ay",
+                  "char": "戋"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "宀",
+          "头",
+          "𧾷",
+          "戋"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "改变",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"改\"}, \"r\": {\"v\": \"变\"}, \"op\": \"RC\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "改"
+          },
+          "r": {
+            "v": "变"
+          },
+          "op": "RC",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "改",
+            "depth": 0,
+            "swpc_components": [
+              "己",
+              "攵"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "‡",
+              "l": {
+                "v": {
+                  "code": "Fa",
+                  "char": "己"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "To",
+                  "char": "攵"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "‡",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "Fa",
+                    "char": "己"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "To",
+                    "char": "攵"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "己",
+                "depth": 1,
+                "swpc_components": [
+                  "己"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Fa",
+                    "char": "己"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Fa",
+                  "char": "己"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "攵",
+                "depth": 1,
+                "swpc_components": [
+                  "攵"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "To",
+                    "char": "攵"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "To",
+                  "char": "攵"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "变",
+            "depth": 0,
+            "swpc_components": [
+              "亦",
+              "又"
+            ],
+            "swpc_structure": {
+              "op": "TB",
+              "delim": "/",
+              "t": {
+                "v": {
+                  "code": "Yu",
+                  "char": "亦"
+                }
+              },
+              "b": {
+                "v": {
+                  "code": "Cc",
+                  "char": "又"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "TB",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "b",
+                  "node": {
+                    "type": "component",
+                    "code": "Cc",
+                    "char": "又"
+                  }
+                },
+                {
+                  "position": "t",
+                  "node": {
+                    "type": "component",
+                    "code": "Yu",
+                    "char": "亦"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "亦",
+                "depth": 1,
+                "swpc_components": [
+                  "亦"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Yu",
+                    "char": "亦"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Yu",
+                  "char": "亦"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "又",
+                "depth": 1,
+                "swpc_components": [
+                  "又"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Cc",
+                    "char": "又"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Cc",
+                  "char": "又"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "己",
+          "攵",
+          "亦",
+          "又"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "生活",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"生\"}, \"r\": {\"v\": \"活\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "生"
+          },
+          "r": {
+            "v": "活"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "生",
+            "depth": 0,
+            "swpc_components": [
+              "生"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Tg",
+                "char": "生"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Tg",
+              "char": "生"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "活",
+            "depth": 0,
+            "swpc_components": [
+              "氵",
+              "舌"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "/",
+              "l": {
+                "v": {
+                  "code": "If",
+                  "char": "氵"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Th",
+                  "char": "舌"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "If",
+                    "char": "氵"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Th",
+                    "char": "舌"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "氵",
+                "depth": 1,
+                "swpc_components": [
+                  "氵"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "If",
+                    "char": "氵"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "If",
+                  "char": "氵"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "舌",
+                "depth": 1,
+                "swpc_components": [
+                  "舌"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Th",
+                    "char": "舌"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Th",
+                  "char": "舌"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "生",
+          "氵",
+          "舌"
+        ],
+        "has_word_mapping": true
+      }
+    ],
+    "word_level": [
+      {
+        "word": "创",
+        "decoded": true,
+        "swc_expression": null,
+        "word_structure": null,
+        "characters": [
+          {
+            "char": "创",
+            "depth": 0,
+            "swpc_components": [
+              "仓",
+              "刂"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "‡",
+              "l": {
+                "v": {
+                  "code": "Wo",
+                  "char": "仓"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Je",
+                  "char": "刂"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "‡",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "Wo",
+                    "char": "仓"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Je",
+                    "char": "刂"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "仓",
+                "depth": 1,
+                "swpc_components": [
+                  "仓"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Wo",
+                    "char": "仓"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Wo",
+                  "char": "仓"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "刂",
+                "depth": 1,
+                "swpc_components": [
+                  "刂"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Je",
+                    "char": "刂"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Je",
+                  "char": "刂"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "仓",
+          "刂"
+        ],
+        "has_word_mapping": false
+      },
+      {
+        "word": "新",
+        "decoded": true,
+        "swc_expression": "{\"v\": \"新\", \"op\": \"Char\"}",
+        "word_structure": {
+          "v": "新",
+          "op": "Char"
+        },
+        "characters": [
+          {
+            "char": "新",
+            "depth": 0,
+            "swpc_components": [
+              "立",
+              "木",
+              "斤"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "‡",
+              "l": {
+                "op": "TB",
+                "delim": "/",
+                "t": {
+                  "v": {
+                    "code": "Uu",
+                    "char": "立"
+                  }
+                },
+                "b": {
+                  "v": {
+                    "code": "Ss",
+                    "char": "木"
+                  }
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Sr",
+                  "char": "斤"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "‡",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "operation",
+                    "operator": "TB",
+                    "delimiter": "/",
+                    "children": [
+                      {
+                        "position": "b",
+                        "node": {
+                          "type": "component",
+                          "code": "Ss",
+                          "char": "木"
+                        }
+                      },
+                      {
+                        "position": "t",
+                        "node": {
+                          "type": "component",
+                          "code": "Uu",
+                          "char": "立"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Sr",
+                    "char": "斤"
+                  }
+                }
+              ]
+            },
+            "component_count": 3,
+            "decoded": true,
+            "children": [
+              {
+                "char": "立",
+                "depth": 1,
+                "swpc_components": [
+                  "立"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Uu",
+                    "char": "立"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Uu",
+                  "char": "立"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "木",
+                "depth": 1,
+                "swpc_components": [
+                  "木"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ss",
+                    "char": "木"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ss",
+                  "char": "木"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "斤",
+                "depth": 1,
+                "swpc_components": [
+                  "斤"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Sr",
+                    "char": "斤"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Sr",
+                  "char": "斤"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "立",
+          "木",
+          "斤"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "实践",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"实\"}, \"r\": {\"v\": \"践\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "实"
+          },
+          "r": {
+            "v": "践"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "实",
+            "depth": 0,
+            "swpc_components": [
+              "宀",
+              "头"
+            ],
+            "swpc_structure": {
+              "op": "TB",
+              "delim": "/",
+              "t": {
+                "v": {
+                  "code": "Pf",
+                  "char": "宀"
+                }
+              },
+              "b": {
+                "v": {
+                  "code": "Ud",
+                  "char": "头"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "TB",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "b",
+                  "node": {
+                    "type": "component",
+                    "code": "Ud",
+                    "char": "头"
+                  }
+                },
+                {
+                  "position": "t",
+                  "node": {
+                    "type": "component",
+                    "code": "Pf",
+                    "char": "宀"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "宀",
+                "depth": 1,
+                "swpc_components": [
+                  "宀"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Pf",
+                    "char": "宀"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Pf",
+                  "char": "宀"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "头",
+                "depth": 1,
+                "swpc_components": [
+                  "头"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ud",
+                    "char": "头"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ud",
+                  "char": "头"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "践",
+            "depth": 0,
+            "swpc_components": [
+              "𧾷",
+              "戋"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "/",
+              "l": {
+                "v": {
+                  "code": "Kl",
+                  "char": "𧾷"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Ay",
+                  "char": "戋"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "Kl",
+                    "char": "𧾷"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Ay",
+                    "char": "戋"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "𧾷",
+                "depth": 1,
+                "swpc_components": [
+                  "𧾷"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Kl",
+                    "char": "𧾷"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Kl",
+                  "char": "𧾷"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "戋",
+                "depth": 1,
+                "swpc_components": [
+                  "戋"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ay",
+                    "char": "戋"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ay",
+                  "char": "戋"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "宀",
+          "头",
+          "𧾷",
+          "戋"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "改变",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"改\"}, \"r\": {\"v\": \"变\"}, \"op\": \"RC\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "改"
+          },
+          "r": {
+            "v": "变"
+          },
+          "op": "RC",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "改",
+            "depth": 0,
+            "swpc_components": [
+              "己",
+              "攵"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "‡",
+              "l": {
+                "v": {
+                  "code": "Fa",
+                  "char": "己"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "To",
+                  "char": "攵"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "‡",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "Fa",
+                    "char": "己"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "To",
+                    "char": "攵"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "己",
+                "depth": 1,
+                "swpc_components": [
+                  "己"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Fa",
+                    "char": "己"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Fa",
+                  "char": "己"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "攵",
+                "depth": 1,
+                "swpc_components": [
+                  "攵"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "To",
+                    "char": "攵"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "To",
+                  "char": "攵"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "变",
+            "depth": 0,
+            "swpc_components": [
+              "亦",
+              "又"
+            ],
+            "swpc_structure": {
+              "op": "TB",
+              "delim": "/",
+              "t": {
+                "v": {
+                  "code": "Yu",
+                  "char": "亦"
+                }
+              },
+              "b": {
+                "v": {
+                  "code": "Cc",
+                  "char": "又"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "TB",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "b",
+                  "node": {
+                    "type": "component",
+                    "code": "Cc",
+                    "char": "又"
+                  }
+                },
+                {
+                  "position": "t",
+                  "node": {
+                    "type": "component",
+                    "code": "Yu",
+                    "char": "亦"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "亦",
+                "depth": 1,
+                "swpc_components": [
+                  "亦"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Yu",
+                    "char": "亦"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Yu",
+                  "char": "亦"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "又",
+                "depth": 1,
+                "swpc_components": [
+                  "又"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Cc",
+                    "char": "又"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Cc",
+                  "char": "又"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "己",
+          "攵",
+          "亦",
+          "又"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "生活",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"生\"}, \"r\": {\"v\": \"活\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "生"
+          },
+          "r": {
+            "v": "活"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "生",
+            "depth": 0,
+            "swpc_components": [
+              "生"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Tg",
+                "char": "生"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Tg",
+              "char": "生"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "活",
+            "depth": 0,
+            "swpc_components": [
+              "氵",
+              "舌"
+            ],
+            "swpc_structure": {
+              "op": "LR",
+              "delim": "/",
+              "l": {
+                "v": {
+                  "code": "If",
+                  "char": "氵"
+                }
+              },
+              "r": {
+                "v": {
+                  "code": "Th",
+                  "char": "舌"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "LR",
+              "delimiter": "/",
+              "children": [
+                {
+                  "position": "l",
+                  "node": {
+                    "type": "component",
+                    "code": "If",
+                    "char": "氵"
+                  }
+                },
+                {
+                  "position": "r",
+                  "node": {
+                    "type": "component",
+                    "code": "Th",
+                    "char": "舌"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "氵",
+                "depth": 1,
+                "swpc_components": [
+                  "氵"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "If",
+                    "char": "氵"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "If",
+                  "char": "氵"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "舌",
+                "depth": 1,
+                "swpc_components": [
+                  "舌"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Th",
+                    "char": "舌"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Th",
+                  "char": "舌"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "生",
+          "氵",
+          "舌"
+        ],
+        "has_word_mapping": true
+      }
+    ],
+    "character_level": [
+      {
+        "position": 0,
+        "char": "创",
+        "depth": 0,
+        "swpc_components": [
+          "仓",
+          "刂"
+        ],
+        "swpc_structure": {
+          "op": "LR",
+          "delim": "‡",
+          "l": {
+            "v": {
+              "code": "Wo",
+              "char": "仓"
+            }
+          },
+          "r": {
+            "v": {
+              "code": "Je",
+              "char": "刂"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "LR",
+          "delimiter": "‡",
+          "children": [
+            {
+              "position": "l",
+              "node": {
+                "type": "component",
+                "code": "Wo",
+                "char": "仓"
+              }
+            },
+            {
+              "position": "r",
+              "node": {
+                "type": "component",
+                "code": "Je",
+                "char": "刂"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "仓",
+            "depth": 1,
+            "swpc_components": [
+              "仓"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Wo",
+                "char": "仓"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Wo",
+              "char": "仓"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "刂",
+            "depth": 1,
+            "swpc_components": [
+              "刂"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Je",
+                "char": "刂"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Je",
+              "char": "刂"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 1,
+        "char": "新",
+        "depth": 0,
+        "swpc_components": [
+          "立",
+          "木",
+          "斤"
+        ],
+        "swpc_structure": {
+          "op": "LR",
+          "delim": "‡",
+          "l": {
+            "op": "TB",
+            "delim": "/",
+            "t": {
+              "v": {
+                "code": "Uu",
+                "char": "立"
+              }
+            },
+            "b": {
+              "v": {
+                "code": "Ss",
+                "char": "木"
+              }
+            }
+          },
+          "r": {
+            "v": {
+              "code": "Sr",
+              "char": "斤"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "LR",
+          "delimiter": "‡",
+          "children": [
+            {
+              "position": "l",
+              "node": {
+                "type": "operation",
+                "operator": "TB",
+                "delimiter": "/",
+                "children": [
+                  {
+                    "position": "b",
+                    "node": {
+                      "type": "component",
+                      "code": "Ss",
+                      "char": "木"
+                    }
+                  },
+                  {
+                    "position": "t",
+                    "node": {
+                      "type": "component",
+                      "code": "Uu",
+                      "char": "立"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "position": "r",
+              "node": {
+                "type": "component",
+                "code": "Sr",
+                "char": "斤"
+              }
+            }
+          ]
+        },
+        "component_count": 3,
+        "decoded": true,
+        "children": [
+          {
+            "char": "立",
+            "depth": 1,
+            "swpc_components": [
+              "立"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Uu",
+                "char": "立"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Uu",
+              "char": "立"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "木",
+            "depth": 1,
+            "swpc_components": [
+              "木"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Ss",
+                "char": "木"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Ss",
+              "char": "木"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "斤",
+            "depth": 1,
+            "swpc_components": [
+              "斤"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Sr",
+                "char": "斤"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Sr",
+              "char": "斤"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 2,
+        "char": "实",
+        "depth": 0,
+        "swpc_components": [
+          "宀",
+          "头"
+        ],
+        "swpc_structure": {
+          "op": "TB",
+          "delim": "/",
+          "t": {
+            "v": {
+              "code": "Pf",
+              "char": "宀"
+            }
+          },
+          "b": {
+            "v": {
+              "code": "Ud",
+              "char": "头"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "TB",
+          "delimiter": "/",
+          "children": [
+            {
+              "position": "b",
+              "node": {
+                "type": "component",
+                "code": "Ud",
+                "char": "头"
+              }
+            },
+            {
+              "position": "t",
+              "node": {
+                "type": "component",
+                "code": "Pf",
+                "char": "宀"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "宀",
+            "depth": 1,
+            "swpc_components": [
+              "宀"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Pf",
+                "char": "宀"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Pf",
+              "char": "宀"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "头",
+            "depth": 1,
+            "swpc_components": [
+              "头"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Ud",
+                "char": "头"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Ud",
+              "char": "头"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 3,
+        "char": "践",
+        "depth": 0,
+        "swpc_components": [
+          "𧾷",
+          "戋"
+        ],
+        "swpc_structure": {
+          "op": "LR",
+          "delim": "/",
+          "l": {
+            "v": {
+              "code": "Kl",
+              "char": "𧾷"
+            }
+          },
+          "r": {
+            "v": {
+              "code": "Ay",
+              "char": "戋"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "LR",
+          "delimiter": "/",
+          "children": [
+            {
+              "position": "l",
+              "node": {
+                "type": "component",
+                "code": "Kl",
+                "char": "𧾷"
+              }
+            },
+            {
+              "position": "r",
+              "node": {
+                "type": "component",
+                "code": "Ay",
+                "char": "戋"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "𧾷",
+            "depth": 1,
+            "swpc_components": [
+              "𧾷"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Kl",
+                "char": "𧾷"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Kl",
+              "char": "𧾷"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "戋",
+            "depth": 1,
+            "swpc_components": [
+              "戋"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Ay",
+                "char": "戋"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Ay",
+              "char": "戋"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 4,
+        "char": "改",
+        "depth": 0,
+        "swpc_components": [
+          "己",
+          "攵"
+        ],
+        "swpc_structure": {
+          "op": "LR",
+          "delim": "‡",
+          "l": {
+            "v": {
+              "code": "Fa",
+              "char": "己"
+            }
+          },
+          "r": {
+            "v": {
+              "code": "To",
+              "char": "攵"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "LR",
+          "delimiter": "‡",
+          "children": [
+            {
+              "position": "l",
+              "node": {
+                "type": "component",
+                "code": "Fa",
+                "char": "己"
+              }
+            },
+            {
+              "position": "r",
+              "node": {
+                "type": "component",
+                "code": "To",
+                "char": "攵"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "己",
+            "depth": 1,
+            "swpc_components": [
+              "己"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Fa",
+                "char": "己"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Fa",
+              "char": "己"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "攵",
+            "depth": 1,
+            "swpc_components": [
+              "攵"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "To",
+                "char": "攵"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "To",
+              "char": "攵"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 5,
+        "char": "变",
+        "depth": 0,
+        "swpc_components": [
+          "亦",
+          "又"
+        ],
+        "swpc_structure": {
+          "op": "TB",
+          "delim": "/",
+          "t": {
+            "v": {
+              "code": "Yu",
+              "char": "亦"
+            }
+          },
+          "b": {
+            "v": {
+              "code": "Cc",
+              "char": "又"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "TB",
+          "delimiter": "/",
+          "children": [
+            {
+              "position": "b",
+              "node": {
+                "type": "component",
+                "code": "Cc",
+                "char": "又"
+              }
+            },
+            {
+              "position": "t",
+              "node": {
+                "type": "component",
+                "code": "Yu",
+                "char": "亦"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "亦",
+            "depth": 1,
+            "swpc_components": [
+              "亦"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Yu",
+                "char": "亦"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Yu",
+              "char": "亦"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "又",
+            "depth": 1,
+            "swpc_components": [
+              "又"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Cc",
+                "char": "又"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Cc",
+              "char": "又"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 6,
+        "char": "生",
+        "depth": 0,
+        "swpc_components": [
+          "生"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Tg",
+            "char": "生"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Tg",
+          "char": "生"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 7,
+        "char": "活",
+        "depth": 0,
+        "swpc_components": [
+          "氵",
+          "舌"
+        ],
+        "swpc_structure": {
+          "op": "LR",
+          "delim": "/",
+          "l": {
+            "v": {
+              "code": "If",
+              "char": "氵"
+            }
+          },
+          "r": {
+            "v": {
+              "code": "Th",
+              "char": "舌"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "LR",
+          "delimiter": "/",
+          "children": [
+            {
+              "position": "l",
+              "node": {
+                "type": "component",
+                "code": "If",
+                "char": "氵"
+              }
+            },
+            {
+              "position": "r",
+              "node": {
+                "type": "component",
+                "code": "Th",
+                "char": "舌"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "氵",
+            "depth": 1,
+            "swpc_components": [
+              "氵"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "If",
+                "char": "氵"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "If",
+              "char": "氵"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "舌",
+            "depth": 1,
+            "swpc_components": [
+              "舌"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Th",
+                "char": "舌"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Th",
+              "char": "舌"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      }
+    ],
+    "word_count": 5,
+    "character_count": 8,
+    "decoded_word_count": 5
+  }
+}

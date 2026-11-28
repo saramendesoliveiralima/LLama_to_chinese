@@ -357,7 +357,7 @@
     <div class="title-main">LLaMA to Chinese</div>
     <div class="title-sub">Arquitetura, Integração SWPC/SWWC-BNF e Resultados Experimentais da v0.15.0</div>
     <div class="title-desc">
-      Consolidação completa das entregas de engenharia, banco morfológico SQL, baseline <code>llama3.1:8b</code> via API REST,
+      Consolidação completa das entregas de engenharia, banco morfológico SQL, baseline <code>llama3:9b</code> via API REST,
       caderno experimental do professor, suporte a GPU no Google Colab e bateria completa de simulação nos 8 modelos.
     </div>
 
@@ -407,7 +407,7 @@
         <div class="card bl-blue">
           <div class="card-title">1. Motor de Simulação &amp; API REST Ollama</div>
           <ul class="feat">
-            <li><span class="ic ic-blue">✓</span><span>Integração do modelo puro <code>llama3.1:8b</code> como <code>BASELINE_LLAMA3_1_8B</code> antes dos modelos ajustados.</span></li>
+            <li><span class="ic ic-blue">✓</span><span>Integração do modelo puro <code>llama3:9b</code> como <code>BASELINE_LLAMA3_9B</code> antes dos modelos ajustados.</span></li>
             <li><span class="ic ic-blue">✓</span><span>Validação prévia de disponibilidade via HTTP (<code>GET /api/tags</code>) em <code>validate_ollama_model()</code>.</span></li>
             <li><span class="ic ic-blue">✓</span><span>Migração de <code>ollama run</code> para <code>POST /api/generate</code> com <code>requests</code> e fallback resiliente para subprocesso.</span></li>
             <li><span class="ic ic-blue">✓</span><span>Controle de <code>num_predict</code> (256/1536) e stop tokens (<code>&lt;|eot_id|&gt;</code>, <code>&lt;|im_end|&gt;</code>), zerando timeouts em CPU.</span></li>
@@ -513,7 +513,7 @@
         <div class="flow">
           <div class="flow-box" style="border-color:var(--accent3)">
             <div class="ft text-yellow">0. BASELINE</div>
-            <div class="fs"><code>llama3.1:8b</code><br>Modelo puro sem ajuste</div>
+            <div class="fs"><code>llama3:9b</code><br>Modelo puro sem ajuste</div>
           </div>
           <div class="flow-arr">→</div>
           <div class="flow-box" style="border-color:var(--accent)">
@@ -576,7 +576,7 @@
             <div class="card-title">src/app_simulation/simulation.py (+464 linhas)</div>
             <div class="code-block"><span class="k">def</span> <span class="v">validate_ollama_model</span>(model_name: str, required: bool = True) -&gt; bool:
     res = requests.get(f<span class="s">"{OLLAMA_URL}/api/tags"</span>, timeout=10)
-    <span class="c"># Valida disponibilidade de BASELINE_LLAMA3_1_8B antes da execução</span>
+    <span class="c"># Valida disponibilidade de BASELINE_LLAMA3_9B antes da execução</span>
 
 <span class="k">def</span> <span class="v">load_professor_prompt</span>(prompt_path: Path, timeout: int = 300) -&gt; str:
     <span class="c"># Suporta leitura polimórfica de .txt, .md ou extração via pdftotext (.pdf)</span>
@@ -703,7 +703,7 @@ Prim_X = 又 (Cc), Prim_Y = 木 (Ss), Prim_Z = 口 (Kf)
             <ul class="feat">
               <li><span class="ic ic-blue">1</span><span>Clona o repositório oficial e instala dependências Python + Poppler + Zstd.</span></li>
               <li><span class="ic ic-blue">2</span><span>Instala e sobe o daemon <code>ollama serve</code> em background utilizando GPU CUDA.</span></li>
-              <li><span class="ic ic-blue">3</span><span>Baixa <code>llama3.1:8b</code> / <code>llama3:8b</code> e executa <code>src.app_ia.pipeline</code> caso os artefatos não existam.</span></li>
+              <li><span class="ic ic-blue">3</span><span>Baixa <code>llama3:9b</code> / <code>llama3:8b</code> e executa <code>src.app_ia.pipeline</code> caso os artefatos não existam.</span></li>
               <li><span class="ic ic-blue">4</span><span>Executa a simulação completa, exibe relatórios Markdown inline e exporta <code>outputs_colab_simulation.zip</code>.</span></li>
             </ul>
           </div>
@@ -813,7 +813,7 @@ Prim_X = 又 (Cc), Prim_Y = 木 (Ss), Prim_Z = 口 (Kf)
               </thead>
               <tbody>
                 <tr>
-                  <td><code>BASELINE_LLAMA3_1_8B</code></td>
+                  <td><code>BASELINE_LLAMA3_9B</code></td>
                   <td>3 / 5</td>
                   <td class="text-yellow">60.00%</td>
                   <td class="text-yellow">60.00%</td>
@@ -942,7 +942,7 @@ Prim_X = 又 (Cc), Prim_Y = 木 (Ss), Prim_Z = 口 (Kf)
       <div>
         <div class="slide-tag">Avaliação de Frases</div>
         <div class="slide-h1">Tradução e Decomposição: BASELINE vs Modelo FINAL</div>
-        <div class="slide-h2">Respostas reais extraídas de BASELINE_LLAMA3_1_8B.json e FINAL.json</div>
+        <div class="slide-h2">Respostas reais extraídas de BASELINE_LLAMA3_9B.json e FINAL.json</div>
       </div>
       <div class="slide-num">09 / 12</div>
     </div>
@@ -1064,7 +1064,7 @@ Prim_X = 又 (Cc), Prim_Y = 木 (Ss), Prim_Z = 口 (Kf)
             <tr>
               <td><code>6811eac</code></td>
               <td>Sara Lima</td>
-              <td>Integração do <code>BASELINE_LLAMA3_1_8B</code>, validação HTTP do Ollama, <code>requests</code>, <code>estrutura.sql</code> e exemplos <code>outputs/tokenized/</code>.</td>
+              <td>Integração do <code>BASELINE_LLAMA3_9B</code>, validação HTTP do Ollama, <code>requests</code>, <code>estrutura.sql</code> e exemplos <code>outputs/tokenized/</code>.</td>
             </tr>
             <tr>
               <td><code>5b644e9</code></td>
@@ -1125,7 +1125,7 @@ Prim_X = 又 (Cc), Prim_Y = 木 (Ss), Prim_Z = 口 (Kf)
         <div class="card bl-yellow">
           <div class="card-title">4. Consolidação da v0.16.0 e Artigo Científico</div>
           <div style="font-size:13px;line-height:1.55">
-            Comparar quantitativamente <code>BASELINE_LLAMA3_1_8B</code> contra os pesos LoRA treinados, publicar artefatos reprodutíveis e redigir a seção experimental do artigo do grupo.
+            Comparar quantitativamente <code>BASELINE_LLAMA3_9B</code> contra os pesos LoRA treinados, publicar artefatos reprodutíveis e redigir a seção experimental do artigo do grupo.
           </div>
         </div>
       </div>

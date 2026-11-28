@@ -191,7 +191,7 @@ adiciona arquivos brutos e script de ingestão.
 end note
 
 note bottom of V0150 #E8DAEF
-Integra o modelo llama3.1:8b como baseline das
+Integra o modelo llama3:9b como baseline das
 simulações, valida modelos no Ollama pela API HTTP
 e usa POST /api/generate para os prompts. Documenta
 o banco SWPC/SWWC e adiciona exemplos tokenizados.

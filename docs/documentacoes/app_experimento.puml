@@ -1,0 +1,254 @@
+@startuml app_experimento
+!pragma useIntermediatePackages false
+
+title Fluxo legado do app_experimento - avaliacao comparativa via Ollama
+
+skinparam backgroundColor #FAFAF7
+skinparam activity {
+  BackgroundColor #E8F1F2
+  BorderColor #315C63
+  ArrowColor #315C63
+  FontColor #17343A
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #B98724
+  FontColor #4A3813
+}
+skinparam partition {
+  BackgroundColor #F1F4F2
+  BorderColor #70847A
+  FontColor #20352C
+}
+
+start
+
+partition "Configuracao" {
+  :Ler argumentos da CLI;
+  note right
+    python -m src.app_experimento.experimento --legacy
+
+    Parametros:
+    - --training-model-dir
+    - --output-dir
+    - --phrases
+    - --count (padrao: 100)
+    - --timeout (padrao: 300 s por comando Ollama)
+    - --threshold (padrao: 0.5)
+  end note
+
+  if (0 <= threshold <= 1?) then (nao)
+    :Interromper com erro de argumento;
+    stop
+  else (nao)
+    :Continuar experimento;
+  endif
+}
+
+partition "Descoberta das entradas" {
+  :Verificar training_model_dir/ia_llama_models.txt;
+  if (Catalogo existe?) then (sim)
+    :Ler nomes na ordem registrada;
+    :Resolver cada nome para seu Modelfile;
+    note right
+      snapshot: snapshots/<nome>/Modelfile.<rodada>.snapshot
+      release: releases/<nome>/Modelfile.<nome>
+      FINAL: final/FINAL/Modelfile.FINAL
+    end note
+  else (nao)
+    :Usar descoberta compativel com modelos legados;
+    note right
+      Procurar snapshots e releases versionadas;
+      incluir FINAL e release legada quando presente.
+    end note
+  endif
+
+  if (Catalogo existe mas esta vazio?) then (sim)
+    :Nao descobrir artefatos antigos;
+  endif
+
+  if (Nome invalido no catalogo?) then (sim)
+    :Lancar ValueError ou FileNotFoundError;
+    stop
+  else (nao)
+    :Continuar;
+  endif
+
+  if (Nenhum modelo resolvido?) then (sim)
+    :Lancar FileNotFoundError;
+    stop
+  else (nao)
+    :Carregar phrases.json;
+  endif
+
+  if (Ha frases suficientes?) then (nao)
+    :Lancar ValueError;
+    stop
+  else (sim)
+    :Selecionar as primeiras count frases;
+  endif
+
+  :Gerar timestamp local e run_id UTC;
+  :Criar output_dir/run_id/;
+  note right
+    A pasta da execucao e criada com
+    exist_ok=False para evitar sobrescrever
+    um experimento anterior.
+  end note
+}
+
+partition "Avaliacao de cada modelo" {
+  while (Existe modelo nao avaliado?) is (sim)
+    :Gerar tag Ollama identificada pela execucao;
+    note right
+      swpc-sim-<nome-sanitizado>-<run_id>
+      A tag e criada no Ollama e nao e removida
+      automaticamente ao fim do experimento.
+    end note
+
+    :Executar ollama create;
+    note right
+      ollama create <tag> -f <modelfile>
+
+      O Modelfile pode pertencer a um snapshot,
+      uma release, FINAL ou a release legada.
+    end note
+
+    if (Criacao retornou erro?) then (sim)
+      :Lancar RuntimeError;
+      stop
+    else (nao)
+      :Modelo pronto para inferencia;
+    endif
+
+    partition "Inferencia por frase" {
+      while (Existe frase nao processada?) is (sim)
+        :Montar prompt de analise chinesa;
+        :Executar ollama run;
+        note right
+          subprocess.run com:
+          - timeout configuravel
+          - stdout capturado
+          - stderr capturado
+          - return_code preservado
+        end note
+
+        if (ollama run retorna codigo diferente de zero?) then (sim)
+          :Registrar stderr e return_code;
+          note right
+            A falha do processo nao interrompe
+            o experimento. O resultado recebe ok = false.
+          end note
+        else (sucesso)
+          :Capturar resposta do modelo;
+        endif
+        note right
+          Timeout (ou falha ao iniciar o comando)
+          nao e tratado localmente e interrompe
+          o experimento com excecao.
+        end note
+
+        :Extrair caracteres chineses da frase;
+        :Encontrar intersecao com a resposta;
+        :Calcular score;
+        note right
+          score = caracteres reconhecidos /
+                  caracteres chineses distintos da frase
+
+          Score arredondado para 4 casas.
+        end note
+
+        :Registrar resultado individual;
+        note right
+          phrase, response, stderr,
+          return_code, timestamps, ok,
+          score e recognized_characters.
+        end note
+      endwhile (nao)
+    }
+
+    :Classificar resultados pelo threshold;
+    note right
+      Para o modelo:
+      - analyzed_files
+      - above_threshold (score >= threshold)
+      - below_threshold
+      - average_score
+      - threshold
+    end note
+
+    :Gravar <modelo>.json;
+    note right
+      Contem definicao do modelo,
+      tag Ollama, respostas individuais
+      e resumo agregado.
+    end note
+
+    :Adicionar resumo a model_results;
+  endwhile (nao)
+}
+
+partition "Comparacao e persistencia" {
+  :Selecionar melhor modelo;
+  note right
+    max(model_results, key=average_score)
+  end note
+
+  :Montar manifest.json;
+  note right
+    Inclui:
+    - run_id e created_at
+    - phrase_count e model_count
+    - regra de pontuacao
+    - best_model
+    - models: resumos com name, kind,
+      analyzed_files, above_threshold,
+      below_threshold, average_score e threshold
+  end note
+
+  :Gravar output_dir/run_id/manifest.json;
+  :Atualizar output_dir/latest.json;
+
+  :Formatar resumo textual;
+  note right
+    Tabela por modelo:
+    analisados | acima | abaixo | media
+  end note
+
+  :Gravar run_dir/summary.txt;
+  :Atualizar output_dir/comparison_summary.txt;
+  :Gravar JSON consolidado com todos os resultados e métricas;
+  note right
+    output_dir/<YYYY_MM_DD_HH_MM_SS>.json
+    Inclui todas as respostas por frase,
+    métricas agregadas por modelo e
+    configurações da execução.
+  end note;
+}
+
+partition "Saida" {
+  :Imprimir resumo no terminal;
+  :Imprimir resultado JSON completo;
+  :Retornar manifest e run_dir;
+  note right
+    Estrutura aproximada:
+
+    outputs/experimento/legacy/<run_id>/
+    +-- <nome-do-modelo>.json
+    |   (um arquivo por nome listado no catalogo)
+    +-- manifest.json
+    +-- summary.txt
+
+    outputs/experimento/legacy/
+    +-- <YYYY_MM_DD_HH_MM_SS>.json
+    +-- latest.json
+    +-- comparison_summary.txt
+
+    Tags criadas no Ollama permanecem instaladas.
+    Uma falha pode deixar resultados parciais
+    na pasta da execucao.
+  end note
+}
+
+stop
+@enduml

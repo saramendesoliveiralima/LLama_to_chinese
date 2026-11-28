@@ -10,9 +10,9 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - Arquivos do prompt de teste de transferência estrutural do professor (SWPC/SWWC-BNF) em `assets/prompt/` e `assets/test/` nos formatos `.txt`, `.md` e `.pdf`
-- Execução automática do prompt do professor no início da avaliação de cada modelo em `src/app_simulation/simulation.py`, gerando relatórios em `outputs/professor_test/`
-- Notebook de execução para Google Colab com aceleração por GPU em `notebooks/simulation_colab.ipynb` e script auxiliar `run/run_colab_simulation.sh`
-- Modelo baseline `llama3.1:8b` integrado às simulações como `BASELINE_LLAMA3_1_8B`, passando a ser avaliado antes dos modelos treinados
+- Execução automática do prompt do professor no início da avaliação de cada modelo em `src/app_experimento/experimento.py`, gerando relatórios em `outputs/professor_test/`
+- Notebook de execução para Google Colab com aceleração por GPU em `notebooks/experimento_colab.ipynb` e script auxiliar `run/run_colab_experimento.sh`
+- Modelo baseline `llama3:9b` integrado ao experimento como `BASELINE_LLAMA3_9B`, passando a ser avaliado antes dos modelos treinados
 - Validação automática da disponibilidade dos modelos no servidor Ollama por meio da API HTTP local, com mensagens claras para modelos ausentes ou serviço indisponível
 - Dependência `requests` para comunicação com a API REST do Ollama
 - Documentação da estrutura do banco SWPC/SWWC em `assets/data/README.md` e definição das tabelas em `assets/data/estrutura.sql`
@@ -21,6 +21,11 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 ### Modificado
 
 - Execução de prompts pelo Ollama passou a usar `POST /api/generate` em vez do comando `ollama run`, preservando os metadados de início, término e resultado da geração
+- Aplicação renomeada de `src/app_simulation` para `src/app_experimento`, com o ponto de entrada `src.app_experimento.experimento`, os scripts, testes, documentação e notebook correspondentes; os dados e resultados usam `outputs/experimento/`
+- Fluxo principal evoluído para ler frases de `outputs/experimento/frases/`, executá-las em cada modelo publicado, salvar respostas em `outputs/experimento/obtida/<MODELO>/` e compará-las com as referências de `outputs/experimento/esperada/`
+- Comparador passou a avaliar tokens, cobertura de caracteres, componentes SWPC e subárvores, concedendo crédito parcial para partes corretas e produzindo relatórios TSV por modelo e frase, com métricas e ranking
+- Respostas dos modelos são aceitas somente como JSON válido; respostas inválidas são registradas como falhas de formato, sem fallback ou reinterpretação do texto
+- Terminal agora informa o modelo e a frase em execução, o resultado de cada inferência e o ranking final; o fluxo anterior permanece acessível explicitamente com `--legacy`
 - Diretórios `outputs/` e `output/` passam a ser rastreáveis pelo Git, removendo-os das regras de exclusão do `.gitignore`
 
 ## [0.14.0] - 2026-11-18

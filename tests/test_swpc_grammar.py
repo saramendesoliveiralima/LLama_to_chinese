@@ -312,7 +312,7 @@ class SwpcGrammarTest(unittest.TestCase):
     def test_ensure_ollama_available_accepts_model_and_reports_unavailable_states(self) -> None:
         available_response = MagicMock()
         available_response.__enter__.return_value.read.return_value = json.dumps(
-            {"models": [{"name": "llama3.1:8b"}]}
+            {"models": [{"name": "llama3:9b"}]}
         ).encode("utf-8")
         with patch("src.app_legados.app_com_swpc.urlopen", return_value=available_response):
             ensure_ollama_available()

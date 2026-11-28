@@ -12,7 +12,7 @@ from pathlib import Path
 import xgrammar as xgr
 
 # Configurações iniciais
-MODEL_NAME = "llama3.1:8b"
+MODEL_NAME = "llama3:9b"
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 OLLAMA_URL = f"{OLLAMA_BASE_URL}/api/chat"
 OLLAMA_TIMEOUT_SECONDS = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "180"))

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.app_simulation.simulation import (
+from src.app_experimento.experimento import (
     DEFAULT_MODEL_ROOT,
     DEFAULT_OUTPUT,
     PHRASES_FILE,
@@ -31,8 +31,8 @@ def main() -> None:
     parser.add_argument(
         "--model",
         type=str,
-        default="BASELINE_LLAMA3_1_8B",
-        help="Modelo a avaliar (padrão: 'BASELINE_LLAMA3_1_8B', responde em ~15s/frase). Ex: 'FINAL', 'dt1_snapshot'.",
+        default="BASELINE_LLAMA3_9B",
+        help="Modelo a avaliar (padrão: 'BASELINE_LLAMA3_9B', responde em ~15s/frase). Ex: 'FINAL', 'dt1_snapshot'.",
     )
     parser.add_argument(
         "--count",
@@ -50,7 +50,7 @@ def main() -> None:
         "--phrases",
         type=Path,
         default=PHRASES_FILE,
-        help="Arquivo JSON de frases em chinês (padrão: src/app_simulation/phrases.json).",
+        help="Arquivo JSON de frases em chinês (padrão: src/app_experimento/phrases.json).",
     )
     args = parser.parse_args()
 

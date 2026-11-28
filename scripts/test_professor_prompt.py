@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Executa exclusivamente o teste do Prompt do Professor (SWPC/SWWC-BNF).
 
-Permite avaliar um modelo específico (ex: FINAL, BASELINE_LLAMA3_1_8B) ou todos
+Permite avaliar um modelo específico (ex: FINAL, BASELINE_LLAMA3_9B) ou todos
 os modelos de forma rápida, sem executar as 100 frases e sem processar o PDF.
 """
 
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.app_simulation.simulation import (
+from src.app_experimento.experimento import (
     DEFAULT_MODEL_ROOT,
     DEFAULT_OUTPUT,
     DEFAULT_PROFESSOR_PROMPT,
@@ -34,7 +34,7 @@ def main() -> None:
         default="FINAL",
         help=(
             "Modelo a ser avaliado (padrão: 'FINAL'). "
-            "Exemplos: 'BASELINE_LLAMA3_1_8B', 'FINAL', 'dt1_snapshot', ou 'all' para todos."
+            "Exemplos: 'BASELINE_LLAMA3_9B', 'FINAL', 'dt1_snapshot', ou 'all' para todos."
         ),
     )
     parser.add_argument(

@@ -210,30 +210,28 @@ recursivamente em uma árvore, com detecção de ciclos e limite de profundidade
 cadastrada, não uma prova de que todos os caracteres estejam mapeados ou que a
 estrutura seja completa.
 
-## 6. Avaliação comparativa da simulação
+## 6. Avaliação comparativa do experimento
 
-Para uma frase $q$, seja $U(q)$ o conjunto de caracteres chineses distintos
-presentes na entrada e $V_m(q)$ o conjunto de caracteres chineses distintos
-na resposta do modelo $m$. O simulador calcula precisão, recall e F1:
+Para cada frase $q$ e categoria estrutural $c$, a comparação contabiliza
+ocorrências correspondidas ($TP_{m,q,c}$), extras ($FP_{m,q,c}$) e faltantes
+($FN_{m,q,c}$) na resposta do modelo $m$. As categorias incluem tokens,
+caracteres cobertos pelos tokens, componentes SWPC e subárvores:
 
-$$P(m,q)=\frac{|U(q)\cap V_m(q)|}{|V_m(q)|},\quad
-R(m,q)=\frac{|U(q)\cap V_m(q)|}{|U(q)|}$$
+$$P_{m,q,c}=\frac{TP_{m,q,c}}{TP_{m,q,c}+FP_{m,q,c}},\quad
+R_{m,q,c}=\frac{TP_{m,q,c}}{TP_{m,q,c}+FN_{m,q,c}}$$
 
-$$\operatorname{score}(m,q)=F1(m,q)=
+$$F1_{m,q,c}=
 \begin{cases}
-\dfrac{2P(m,q)R(m,q)}{P(m,q)+R(m,q)}, & P(m,q)+R(m,q)>0 \\
+\dfrac{2P_{m,q,c}R_{m,q,c}}{P_{m,q,c}+R_{m,q,c}}, & P_{m,q,c}+R_{m,q,c}>0 \\
 0, & \text{caso contrário}
 \end{cases}$$
 
-Para $Q$ frases, a média do modelo é
-$\overline{s}_m = \frac{1}{Q}\sum_{q=1}^{Q}\operatorname{score}(m,q)$.
-Uma frase é classificada acima do limiar $\lambda$ quando
-$\operatorname{score}(m,q)\geq\lambda$. O simulador seleciona como melhor
-modelo aquele com maior F1 médio. Essa medida é somente uma aproximação lexical
-de precisão/recall de caracteres; não mede acurácia de decomposição SWPC,
-correção gramatical ou qualidade semântica. Avaliação de validade SWPC requer
-respostas de referência e validação pelo parser/gramática ou exact match contra
-um conjunto de teste anotado.
+O F1 combinado da frase é a média dos F1 micro das categorias avaliadas. O
+ranking agrega essa métrica por modelo e usa a taxa de correspondência exata
+como critério de desempate. Uma frase exata exige que a sequência de tokens e
+as árvores estruturais coincidam com a referência. A correspondência de
+componentes e subárvores concede crédito parcial quando somente parte da
+estrutura está correta; ela não mede correção semântica.
 
 Os modelos avaliados são os nomes registrados em `ia_llama_models.txt`, na
 ordem de publicação: snapshots, releases incrementais e `FINAL`. Cada entrada é
@@ -261,9 +259,9 @@ Mede se a estrutura SWPC predita coincide estritamente com a estrutura de refer�
 
 $$\text{EM} = \frac{1}{|Q|} \sum_{q=1}^{|Q|} \mathbb{I}(\hat{y}_q = y_q^*)$$
 
-EM requer saídas de referência alinhadas às entradas avaliadas. Ela é uma
-métrica experimental e não é calculada pela simulação comparativa atual, que
-mede cobertura de caracteres conforme definido na Seção 6.
+EM requer saídas de referência alinhadas às entradas avaliadas. O experimento
+calcula correspondência exata de tokens e árvores, além das métricas parciais
+descritas na Seção 6.
 
 ## 8. Abstração matemática do pipeline de publicação
 
@@ -300,9 +298,9 @@ processados; assim, o catálogo concreto contém apenas os artefatos gerados na
 execução. O pipeline trunca `ia_llama_models.txt` no início. Se a primeira
 rodada for `dt1`, também limpa o diretório de saída inteiro; caso contrário,
 preserva artefatos anteriores, embora reinicie o catálogo. O catálogo serve à
-simulação para resolver os nomes publicados em seus respectivos `Modelfile`s.
+experimento para resolver os nomes publicados em seus respectivos `Modelfile`s.
 
 Apesar da denominação histórica “treinamento por reforço”, o fluxo descrito
 implementa preparação supervisionada de dados e fine-tuning causal opcional.
 Não há, nessas etapas, função de recompensa nem atualização de política por
-aprendizado por reforço; a pontuação da simulação é uma avaliação posterior.
+aprendizado por reforço; a pontuação do experimento é uma avaliação posterior.

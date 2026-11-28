@@ -182,7 +182,7 @@ disponível, o treinamento falha com uma mensagem explícita. A precisão `auto`
 usa bf16 quando suportado pela GPU, caso contrário fp16 em CUDA e fp32 em CPU.
 É possível substituir a lista de camadas padrão (projeções comuns de atenção e
 MLP em Llama) usando `--lora-target-modules nome1 nome2`. O checkpoint gerado
-é um adaptador, não uma cópia completa do modelo. O `app_simulation` carrega
+é um adaptador, não uma cópia completa do modelo. O `app_experimento` carrega
 esse adaptador com Transformers/PEFT e o modelo-base declarado no manifesto.
 Criar um modelo Ollama nativo a partir desse adaptador/exportá-lo para GGUF não
 é feito por esta pipeline.
@@ -263,9 +263,9 @@ python3 -m src.app_ia.pipeline
 python3 -m src.app_ia.pipeline --rounds dt1 dt3
 ```
 
-## Uso dos modelos na simulação e no Ollama
+## Uso dos modelos no experimento e no Ollama
 
-O `app_simulation` usa diretamente o adaptador PEFT em snapshots/releases/FINAL
+O `app_experimento` usa diretamente o adaptador PEFT em snapshots/releases/FINAL
 treinados com `--train-model`, a menos que tenham sido registrados no Ollama com
 `--publish-ollama`. Para artefatos sem adaptador, usa os Modelfiles via Ollama.
 Os Modelfiles, por si só, não incorporam pesos PEFT.
@@ -287,7 +287,7 @@ os pesos Safetensors completos e os importa com `ollama create --experimental`.
 Depois, remove a exportação temporária e cria tags distintas para releases e
 FINAL com `ollama cp`, sem misturar esses artefatos às pastas de snapshots. As
 tags geradas são registradas nos manifestos e usadas diretamente pela
-simulação, sem recriar o modelo a cada execução:
+experimento, sem recriar o modelo a cada execução:
 
 ```text
 swpc-reinforcement-model:dt1
@@ -341,19 +341,18 @@ ollama run swpc-reinforcement-model:dt3
 
 ## Comparação entre snapshots e release
 
-Depois de publicar os modelos, a aplicação de simulação executa as mesmas 100
-frases em cada snapshot e na release:
+Depois de publicar os modelos, o experimento executa as frases de
+`outputs/experimento/frases/` em cada snapshot e release, comparando-as com as
+referências de `outputs/experimento/esperada/`:
 
 ```bash
-python3 -m src.app_simulation.simulation
+python3 -m src.app_experimento.experimento
 ```
 
-Os resultados completos ficam em `outputs/simulations/<data_hora>.json`, por
-exemplo `outputs/simulations/2026_10_19_08_30_45.json`. O arquivo reúne as
-respostas e métricas de todas as frases e modelos. Os relatórios separados por
-modelo, `manifest.json` e `summary.txt` também ficam em
-`outputs/simulations/<timestamp>/`, e `comparison_summary.txt` contém o resumo
-mais recente.
+As respostas são gravadas por modelo em `outputs/experimento/obtida/`; os
+relatórios TSV e o manifesto ficam em `outputs/experimento/comparada/`. O fluxo
+legado de frases fixas e teste PDF continua disponível com `--legacy` e grava
+seus resultados em `outputs/experimento/legacy/`.
 
 ### 3) Exemplo de uso
 

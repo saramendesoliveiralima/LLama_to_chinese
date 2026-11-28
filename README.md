@@ -4,8 +4,8 @@ Este repositório reúne ferramentas para analisar e gerar textos e caracteres
 chineses com informações SWPC (Spatial/Structural Writing of Chinese
 Characters) e gramáticas formais EBNF/BNF. Inclui um pipeline de preparação de
 datasets, fine-tuning supervisionado opcional com LoRA/QLoRA e publicação de
-snapshots/releases, uma aplicação de simulação
-comparativa via Ollama e experimentos legados com Ollama e XGrammar.
+snapshots/releases, um experimento comparativo via Ollama e experimentos legados
+com Ollama e XGrammar.
 
 ---
 
@@ -15,7 +15,7 @@ comparativa via Ollama e experimentos legados com Ollama e XGrammar.
 - [Pré-requisitos gerais](#pré-requisitos-gerais)
 - [Instalação do ambiente](#guia-de-primeira-execução-por-sistema-operacional)
 - [Pipeline de treinamento](#pipeline-de-treinamento)
-- [Simulação comparativa](#simulação-comparativa)
+- [Experimento comparativo](#experimento-comparativo)
 - [Experimentos legados](#como-executar-os-experimentos)
 - [Testes automatizados](#testes-automatizados)
 - [Cobertura de código](#cobertura-de-código-coveragepy)
@@ -104,23 +104,33 @@ ative esse ambiente e substitua `./run/training_pipeline.sh` por
 `python -m src.app_ia.pipeline`, mantendo os mesmos argumentos. Os scripts
 `.sh` são para Linux/macOS; no Windows, use o comando Python.
 
-### 4. Executar a simulação
+### 4. Executar o experimento
 
-Depois do treinamento, compare os snapshots, releases e `FINAL` publicados:
+Coloque uma frase por arquivo `.txt` ou `.json` em
+`outputs/experimento/frases/`. Cada entrada precisa de uma referência JSON
+correspondente em `outputs/experimento/esperada/` (mesmo nome-base ou mesma
+frase). A pasta `esperada/` contém as referências tokenizadas pelo banco SWPC.
+Depois do treinamento, compare os modelos publicados:
 
 ```bash
-./run/app_simulation.sh --count 10
+./run/app_experimento.sh
 # Alternativa com o ambiente virtual ativado:
-python -m src.app_simulation.simulation --count 10
+python -m src.app_experimento.experimento
 ```
 
-`--count 10` executa dez frases; sem `--count`, são usadas 100. Para adaptadores
-LoRA/QLoRA registrados nos manifestos, a simulação carrega o modelo-base e o
-adaptador via Transformers/PEFT. Modelos sem adaptador treinado são executados
-via Ollama, que precisa estar instalado e em execução nesse caso. Os resultados
-ficam em `outputs/simulations/`. A pontuação é um proxy lexical de caracteres
-chineses e não confirma a correção semântica ou gramatical da análise SWPC.
-Veja [Simulação comparativa](#simulação-comparativa) para opções e detalhes.
+As respostas são salvas por modelo em `outputs/experimento/obtida/<MODELO>/`.
+Relatórios timestampados em TSV, com métricas de tokens, componentes e subárvores
+da decomposição SWPC, ficam em `outputs/experimento/comparada/`. O comparador dá
+crédito parcial por caracteres/componentes reconhecidos mesmo quando a palavra
+ou a árvore inteira diverge; informa também acertos, faltantes, extras, precisão,
+recall, F1 e correspondência exata. Os modelos devem responder com JSON estrito
+contendo tokens, caracteres, componentes e filhos recursivos; resposta inválida
+é erro de formato, sem reinterpretar o texto. Adaptadores LoRA/QLoRA são carregados
+via Transformers/PEFT; modelos sem adaptador usam o Ollama. Use `--legacy` para
+executar o fluxo anterior baseado em caracteres e relatórios JSON. Veja
+[Experimento comparativo](#experimento-comparativo) para os formatos e opções.
+Durante a execução, o terminal mostra o modelo e a frase atuais, o resultado
+de cada resposta e, ao final, o ranking e os caminhos dos relatórios.
 
 ---
 
@@ -128,7 +138,7 @@ Veja [Simulação comparativa](#simulação-comparativa) para opções e detalhe
 
 - **Git** instalado no sistema.
 - **Python 3.10 ou superior** (testado em 3.10, 3.11, 3.12 e 3.13). Recomenda-se usar uma versão estável instalada no PATH.
-- **Ollama** (necessário para a simulação comparativa e alguns experimentos legados; não é necessário para a preparação padrão dos datasets).
+- **Ollama** (necessário para o experimento comparativo e alguns fluxos legados; não é necessário para a preparação padrão dos datasets).
 - **(Opcional) Aceleração por GPU / Hardware**:
   - **Linux / Windows**: Placa de vídeo NVIDIA com suporte a CUDA para inferência rápida.
   - **macOS**: Apple Silicon (M1/M2/M3/M4) com suporte nativo a Metal/MPS.
@@ -150,7 +160,7 @@ Veja [Simulação comparativa](#simulação-comparativa) para opções e detalhe
 
 ## Instalação e Configuração do Ollama
 
-A simulação comparativa e o script legado
+O experimento comparativo e o script legado
 `src/app_legados/app_com_swpc.py` dependem de uma instância local do **Ollama**
 rodando na porta padrão `11434`.
 
@@ -193,10 +203,10 @@ rodando na porta padrão `11434`.
 
 ### 3. Baixar o Modelo do Experimento
 
-O script utiliza por padrão o modelo **`llama3:8b`**. Em outro terminal, faça o download do modelo:
+O baseline do experimento usa o modelo **`llama3:9b`**. Em outro terminal, faça o download do modelo:
 
 ```bash
-ollama pull llama3:8b
+ollama pull llama3:9b
 ```
 
 Para confirmar que o modelo foi instalado com sucesso, liste os modelos locais:
@@ -205,7 +215,7 @@ Para confirmar que o modelo foi instalado com sucesso, liste os modelos locais:
 ollama list
 ```
 
-_(Você deverá ver `llama3:8b` listado)._
+_(Você deverá ver `llama3:9b` listado)._
 
 ---
 
@@ -503,7 +513,7 @@ em modelos Llama.
 O modelo precisa estar disponível para download no Hugging Face e, se exigir
 autorização, a conta deve ter acesso aprovado e token configurado. O checkpoint
 do adaptador PEFT e `training_manifest.json` são salvos dentro do snapshot da
-rodada, em `checkpoint/`. A simulação reconhece esse manifesto e executa cada
+rodada, em `checkpoint/`. O experimento reconhece esse manifesto e executa cada
 adaptador com seu modelo-base via Transformers/PEFT. Os Modelfiles continuam
 disponíveis para modelos Ollama sem adaptador; exportar os adaptadores para um
 modelo nativo Ollama não faz parte deste fluxo. Esse modo consome recursos
@@ -533,23 +543,26 @@ origem e produz ZIPs por rodada; ambos os comandos exigem `--source` e
 
 Documentação detalhada: [TRAINING_MODEL.md](docs/documentacoes/TRAINING_MODEL.md).
 
-## Simulação comparativa
+## Experimento comparativo
 
-Para modelos sem adaptador PEFT, inicie o Ollama e baixe o modelo referenciado
-pelos Modelfiles:
+Para modelos sem adaptador PEFT, inicie o Ollama e disponibilize o modelo-base
+referenciado pelos Modelfiles.
 
-Modelos que possuem adaptador LoRA/QLoRA treinado são carregados pela simulação
+Modelos que possuem adaptador LoRA/QLoRA treinado são carregados pelo experimento
 com o modelo-base Hugging Face e o adaptador PEFT registrado no manifesto de
 cada snapshot/release/FINAL. Esses modelos são executados via Transformers,
 sem substituir o adaptador por um Modelfile genérico do Ollama. Modelos sem
 adaptador treinado continuam sendo criados e executados pelo Ollama.
 
-A pontuação da simulação é agora F1 de caracteres chineses únicos em comum
-entre a frase de entrada e a resposta, com precisão e recall também reportados.
-É uma métrica lexical de cobertura, não uma medida de correção da análise SWPC.
-Para avaliar o objetivo SWPC de forma conclusiva, é necessário um conjunto de
-teste com respostas/referências corretas e métricas específicas como exact
-match ou conformidade gramatical.
+O fluxo padrão lê um arquivo `.txt` ou `.json` por frase em
+`outputs/experimento/frases/` e sua referência JSON em
+`outputs/experimento/esperada/`. A correspondência entre entrada e referência
+usa o nome-base do arquivo ou o texto da frase. A comparação remove a repetição
+literal da frase de entrada e mede tokens SWC e componentes SWPC: acertos,
+faltantes, extras, erros, precisão, recall, F1 e correspondência exata. A taxa
+de acerto é o recall micro; o F1 combinado, média do F1 de tokens e componentes,
+define o ranking. Essas métricas medem cobertura estrutural em relação à
+referência e não substituem a avaliação semântica humana.
 
 ```bash
 ollama serve
@@ -557,20 +570,21 @@ ollama serve
 ollama pull llama3:8b
 ```
 
-Execute a simulação pelo módulo Python ou pelo script de conveniência:
+Execute o experimento pelo módulo Python ou pelo script de conveniência:
 
 ```bash
-python -m src.app_simulation.simulation --count 10
+python -m src.app_experimento.experimento
 # Alternativa por script em Linux/macOS:
-./run/app_simulation.sh --count 10
+./run/app_experimento.sh
 ```
 
-O argumento `--count 10` limita a execução a dez frases; sem ele, são usadas
-100. O resultado consolidado com respostas e métricas fica em
-`outputs/simulations/<AAAA_MM_DD_HH_MM_SS>.json`. Os relatórios detalhados por
-modelo ficam em uma subpasta. A CLI também aceita `--training-model-dir`,
-`--output-dir`, `--phrases`, `--timeout` e `--threshold`. Consulte
-[APP_SIMULATION.md](docs/documentacoes/APP_SIMULATION.md) para detalhes.
+Use `--phrase-dir`, `--expected-dir`, `--obtained-dir` e `--comparison-dir` para
+alterar as pastas padrão. As respostas JSON ficam em
+`outputs/experimento/obtida/<MODELO>/<EXECUCAO>/`; as tabelas
+`resumo_modelos.tsv` e `comparacao_frases.tsv` e o manifesto JSON são salvos em
+`outputs/experimento/comparada/<EXECUCAO>/`. `latest.json` aponta para a execução
+mais recente. Consulte [APP_EXPERIMENTO.md](docs/documentacoes/APP_EXPERIMENTO.md)
+para formatos e métricas. O fluxo anterior continua disponível com `--legacy`.
 
 ## Scripts de execução
 
@@ -580,7 +594,7 @@ mesmos argumentos de suas CLIs:
 | Script | Aplicação |
 | --- | --- |
 | `./run/training_pipeline.sh` | Pipeline de treinamento |
-| `./run/app_simulation.sh` | Simulação comparativa |
+| `./run/app_experimento.sh` | Experimento comparativo |
 | `./run/organizar_pasta_de_treinamento.sh` | Organizador dos lotes |
 | `./run/app_tokenizer.sh` | Tokenizador SWC/SWPC |
 
@@ -720,7 +734,7 @@ Consulte os autores e contribuições do projeto em [AUTHORS.md](AUTHORS.md).
 
 ## Testes Automatizados
 
-O projeto conta com suítes de testes unitários abrangendo os módulos de pipeline, tokenização, dataset, simulação e gramática SWPC.
+O projeto conta com suítes de testes unitários abrangendo os módulos de pipeline, tokenização, dataset, experimento e gramática SWPC.
 
 ### 1. Execução Básica dos Testes
 

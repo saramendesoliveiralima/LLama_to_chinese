@@ -9,3 +9,5 @@ packages/
 htmlcov/
 assets/dataset/
 *.parquet
+
+outputs/training_model/

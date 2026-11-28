@@ -1,0 +1,1104 @@
+[
+  {
+    "numero": 1,
+    "arquivo": "frase_001.json",
+    "frase": "中国人民追求幸福",
+    "tokens": [
+      "中国人",
+      "民",
+      "追求",
+      "幸福"
+    ]
+  },
+  {
+    "numero": 2,
+    "arquivo": "frase_002.json",
+    "frase": "中国人民建设社会",
+    "tokens": [
+      "中国人",
+      "民",
+      "建设",
+      "社会"
+    ]
+  },
+  {
+    "numero": 3,
+    "arquivo": "frase_003.json",
+    "frase": "中国人民发展生产",
+    "tokens": [
+      "中国人",
+      "民",
+      "发展",
+      "生产"
+    ]
+  },
+  {
+    "numero": 4,
+    "arquivo": "frase_004.json",
+    "frase": "中国人民学习科学",
+    "tokens": [
+      "中国人",
+      "民",
+      "学习",
+      "科学"
+    ]
+  },
+  {
+    "numero": 5,
+    "arquivo": "frase_005.json",
+    "frase": "中国人民创造未来",
+    "tokens": [
+      "中国人",
+      "民",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 6,
+    "arquivo": "frase_006.json",
+    "frase": "社会主义推动发展",
+    "tokens": [
+      "社会主义",
+      "推动",
+      "发展"
+    ]
+  },
+  {
+    "numero": 7,
+    "arquivo": "frase_007.json",
+    "frase": "社会主义促进生产",
+    "tokens": [
+      "社会主义",
+      "促进",
+      "生产"
+    ]
+  },
+  {
+    "numero": 8,
+    "arquivo": "frase_008.json",
+    "frase": "社会主义保障人民",
+    "tokens": [
+      "社会主义",
+      "保障",
+      "人民"
+    ]
+  },
+  {
+    "numero": 9,
+    "arquivo": "frase_009.json",
+    "frase": "社会主义需要实践",
+    "tokens": [
+      "社会主义",
+      "需要",
+      "实践"
+    ]
+  },
+  {
+    "numero": 10,
+    "arquivo": "frase_010.json",
+    "frase": "社会主义改变社会",
+    "tokens": [
+      "社会主义",
+      "改变",
+      "社会"
+    ]
+  },
+  {
+    "numero": 11,
+    "arquivo": "frase_011.json",
+    "frase": "科学技术推动生产",
+    "tokens": [
+      "科学",
+      "技术",
+      "推动",
+      "生产"
+    ]
+  },
+  {
+    "numero": 12,
+    "arquivo": "frase_012.json",
+    "frase": "科学技术促进发展",
+    "tokens": [
+      "科学",
+      "技术",
+      "促进",
+      "发展"
+    ]
+  },
+  {
+    "numero": 13,
+    "arquivo": "frase_013.json",
+    "frase": "科学技术服务人民",
+    "tokens": [
+      "科学",
+      "技术",
+      "服务",
+      "人民"
+    ]
+  },
+  {
+    "numero": 14,
+    "arquivo": "frase_014.json",
+    "frase": "科学技术改变生活",
+    "tokens": [
+      "科学",
+      "技术",
+      "改变",
+      "生活"
+    ]
+  },
+  {
+    "numero": 15,
+    "arquivo": "frase_015.json",
+    "frase": "科学技术创造未来",
+    "tokens": [
+      "科学",
+      "技术",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 16,
+    "arquivo": "frase_016.json",
+    "frase": "人民劳动创造财富",
+    "tokens": [
+      "人民",
+      "劳动",
+      "创造",
+      "财富"
+    ]
+  },
+  {
+    "numero": 17,
+    "arquivo": "frase_017.json",
+    "frase": "人民劳动推动建设",
+    "tokens": [
+      "人民",
+      "劳动",
+      "推动",
+      "建设"
+    ]
+  },
+  {
+    "numero": 18,
+    "arquivo": "frase_018.json",
+    "frase": "人民劳动促进发展",
+    "tokens": [
+      "人民",
+      "劳动",
+      "促进",
+      "发展"
+    ]
+  },
+  {
+    "numero": 19,
+    "arquivo": "frase_019.json",
+    "frase": "人民劳动改变生活",
+    "tokens": [
+      "人民",
+      "劳动",
+      "改变",
+      "生活"
+    ]
+  },
+  {
+    "numero": 20,
+    "arquivo": "frase_020.json",
+    "frase": "人民劳动需要合作",
+    "tokens": [
+      "人民",
+      "劳动",
+      "需要",
+      "合作"
+    ]
+  },
+  {
+    "numero": 21,
+    "arquivo": "frase_021.json",
+    "frase": "社会发展需要生产",
+    "tokens": [
+      "社会",
+      "发展",
+      "需要",
+      "生产"
+    ]
+  },
+  {
+    "numero": 22,
+    "arquivo": "frase_022.json",
+    "frase": "社会发展需要科学",
+    "tokens": [
+      "社会",
+      "发展",
+      "需要",
+      "科学"
+    ]
+  },
+  {
+    "numero": 23,
+    "arquivo": "frase_023.json",
+    "frase": "社会发展需要教育",
+    "tokens": [
+      "社会",
+      "发展",
+      "需要",
+      "教育"
+    ]
+  },
+  {
+    "numero": 24,
+    "arquivo": "frase_024.json",
+    "frase": "社会发展促进公平",
+    "tokens": [
+      "社会",
+      "发展",
+      "促进",
+      "公",
+      "平"
+    ]
+  },
+  {
+    "numero": 25,
+    "arquivo": "frase_025.json",
+    "frase": "社会发展创造机会",
+    "tokens": [
+      "社会",
+      "发展",
+      "创造",
+      "机会"
+    ]
+  },
+  {
+    "numero": 26,
+    "arquivo": "frase_026.json",
+    "frase": "生产建设服务人民",
+    "tokens": [
+      "生产",
+      "建设",
+      "服务",
+      "人民"
+    ]
+  },
+  {
+    "numero": 27,
+    "arquivo": "frase_027.json",
+    "frase": "生产建设推动社会",
+    "tokens": [
+      "生产",
+      "建设",
+      "推动",
+      "社会"
+    ]
+  },
+  {
+    "numero": 28,
+    "arquivo": "frase_028.json",
+    "frase": "生产建设需要技术",
+    "tokens": [
+      "生产",
+      "建设",
+      "需要",
+      "技术"
+    ]
+  },
+  {
+    "numero": 29,
+    "arquivo": "frase_029.json",
+    "frase": "生产建设创造财富",
+    "tokens": [
+      "生产",
+      "建设",
+      "创造",
+      "财富"
+    ]
+  },
+  {
+    "numero": 30,
+    "arquivo": "frase_030.json",
+    "frase": "生产建设促进发展",
+    "tokens": [
+      "生产",
+      "建设",
+      "促进",
+      "发展"
+    ]
+  },
+  {
+    "numero": 31,
+    "arquivo": "frase_031.json",
+    "frase": "教育发展培养人才",
+    "tokens": [
+      "教育",
+      "发展",
+      "培养",
+      "人才"
+    ]
+  },
+  {
+    "numero": 32,
+    "arquivo": "frase_032.json",
+    "frase": "教育发展推动科学",
+    "tokens": [
+      "教育",
+      "发展",
+      "推动",
+      "科学"
+    ]
+  },
+  {
+    "numero": 33,
+    "arquivo": "frase_033.json",
+    "frase": "教育发展服务社会",
+    "tokens": [
+      "教育",
+      "发展",
+      "服务",
+      "社会"
+    ]
+  },
+  {
+    "numero": 34,
+    "arquivo": "frase_034.json",
+    "frase": "教育发展改变生活",
+    "tokens": [
+      "教育",
+      "发展",
+      "改变",
+      "生活"
+    ]
+  },
+  {
+    "numero": 35,
+    "arquivo": "frase_035.json",
+    "frase": "教育发展创造未来",
+    "tokens": [
+      "教育",
+      "发展",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 36,
+    "arquivo": "frase_036.json",
+    "frase": "改革开放促进发展",
+    "tokens": [
+      "改革",
+      "开放",
+      "促进",
+      "发展"
+    ]
+  },
+  {
+    "numero": 37,
+    "arquivo": "frase_037.json",
+    "frase": "改革开放推动建设",
+    "tokens": [
+      "改革",
+      "开放",
+      "推动",
+      "建设"
+    ]
+  },
+  {
+    "numero": 38,
+    "arquivo": "frase_038.json",
+    "frase": "改革开放需要实践",
+    "tokens": [
+      "改革",
+      "开放",
+      "需要",
+      "实践"
+    ]
+  },
+  {
+    "numero": 39,
+    "arquivo": "frase_039.json",
+    "frase": "改革开放改变社会",
+    "tokens": [
+      "改革",
+      "开放",
+      "改变",
+      "社会"
+    ]
+  },
+  {
+    "numero": 40,
+    "arquivo": "frase_040.json",
+    "frase": "改革开放创造机会",
+    "tokens": [
+      "改革",
+      "开放",
+      "创造",
+      "机会"
+    ]
+  },
+  {
+    "numero": 41,
+    "arquivo": "frase_041.json",
+    "frase": "我们学习科学知识",
+    "tokens": [
+      "我们",
+      "学习",
+      "科学",
+      "知识"
+    ]
+  },
+  {
+    "numero": 42,
+    "arquivo": "frase_042.json",
+    "frase": "我们学习社会历史",
+    "tokens": [
+      "我们",
+      "学习",
+      "社会",
+      "历史"
+    ]
+  },
+  {
+    "numero": 43,
+    "arquivo": "frase_043.json",
+    "frase": "我们学习生产技术",
+    "tokens": [
+      "我们",
+      "学习",
+      "生产",
+      "技术"
+    ]
+  },
+  {
+    "numero": 44,
+    "arquivo": "frase_044.json",
+    "frase": "我们学习建设经验",
+    "tokens": [
+      "我们",
+      "学习",
+      "建设",
+      "经验"
+    ]
+  },
+  {
+    "numero": 45,
+    "arquivo": "frase_045.json",
+    "frase": "我们学习发展规律",
+    "tokens": [
+      "我们",
+      "学习",
+      "发展",
+      "规律"
+    ]
+  },
+  {
+    "numero": 46,
+    "arquivo": "frase_046.json",
+    "frase": "国家建设需要人民",
+    "tokens": [
+      "国家",
+      "建设",
+      "需要",
+      "人民"
+    ]
+  },
+  {
+    "numero": 47,
+    "arquivo": "frase_047.json",
+    "frase": "国家建设需要科学",
+    "tokens": [
+      "国家",
+      "建设",
+      "需要",
+      "科学"
+    ]
+  },
+  {
+    "numero": 48,
+    "arquivo": "frase_048.json",
+    "frase": "国家建设需要教育",
+    "tokens": [
+      "国家",
+      "建设",
+      "需要",
+      "教育"
+    ]
+  },
+  {
+    "numero": 49,
+    "arquivo": "frase_049.json",
+    "frase": "国家建设推动发展",
+    "tokens": [
+      "国家",
+      "建设",
+      "推动",
+      "发展"
+    ]
+  },
+  {
+    "numero": 50,
+    "arquivo": "frase_050.json",
+    "frase": "国家建设创造未来",
+    "tokens": [
+      "国家",
+      "建设",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 51,
+    "arquivo": "frase_051.json",
+    "frase": "经济发展促进就业",
+    "tokens": [
+      "经济",
+      "发展",
+      "促进",
+      "就",
+      "业"
+    ]
+  },
+  {
+    "numero": 52,
+    "arquivo": "frase_052.json",
+    "frase": "经济发展推动建设",
+    "tokens": [
+      "经济",
+      "发展",
+      "推动",
+      "建设"
+    ]
+  },
+  {
+    "numero": 53,
+    "arquivo": "frase_053.json",
+    "frase": "经济发展服务人民",
+    "tokens": [
+      "经济",
+      "发展",
+      "服务",
+      "人民"
+    ]
+  },
+  {
+    "numero": 54,
+    "arquivo": "frase_054.json",
+    "frase": "经济发展需要改革",
+    "tokens": [
+      "经济",
+      "发展",
+      "需要",
+      "改革"
+    ]
+  },
+  {
+    "numero": 55,
+    "arquivo": "frase_055.json",
+    "frase": "经济发展创造财富",
+    "tokens": [
+      "经济",
+      "发展",
+      "创造",
+      "财富"
+    ]
+  },
+  {
+    "numero": 56,
+    "arquivo": "frase_056.json",
+    "frase": "文化发展丰富生活",
+    "tokens": [
+      "文化",
+      "发展",
+      "丰富",
+      "生活"
+    ]
+  },
+  {
+    "numero": 57,
+    "arquivo": "frase_057.json",
+    "frase": "文化发展推动教育",
+    "tokens": [
+      "文化",
+      "发展",
+      "推动",
+      "教育"
+    ]
+  },
+  {
+    "numero": 58,
+    "arquivo": "frase_058.json",
+    "frase": "文化发展服务社会",
+    "tokens": [
+      "文化",
+      "发展",
+      "服务",
+      "社会"
+    ]
+  },
+  {
+    "numero": 59,
+    "arquivo": "frase_059.json",
+    "frase": "文化发展需要创新",
+    "tokens": [
+      "文化",
+      "发展",
+      "需要",
+      "创",
+      "新"
+    ]
+  },
+  {
+    "numero": 60,
+    "arquivo": "frase_060.json",
+    "frase": "文化发展创造未来",
+    "tokens": [
+      "文化",
+      "发展",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 61,
+    "arquivo": "frase_061.json",
+    "frase": "创新实践推动科学",
+    "tokens": [
+      "创",
+      "新",
+      "实践",
+      "推动",
+      "科学"
+    ]
+  },
+  {
+    "numero": 62,
+    "arquivo": "frase_062.json",
+    "frase": "创新实践促进生产",
+    "tokens": [
+      "创",
+      "新",
+      "实践",
+      "促进",
+      "生产"
+    ]
+  },
+  {
+    "numero": 63,
+    "arquivo": "frase_063.json",
+    "frase": "创新实践改变生活",
+    "tokens": [
+      "创",
+      "新",
+      "实践",
+      "改变",
+      "生活"
+    ]
+  },
+  {
+    "numero": 64,
+    "arquivo": "frase_064.json",
+    "frase": "创新实践服务社会",
+    "tokens": [
+      "创",
+      "新",
+      "实践",
+      "服务",
+      "社会"
+    ]
+  },
+  {
+    "numero": 65,
+    "arquivo": "frase_065.json",
+    "frase": "创新实践创造机会",
+    "tokens": [
+      "创",
+      "新",
+      "实践",
+      "创造",
+      "机会"
+    ]
+  },
+  {
+    "numero": 66,
+    "arquivo": "frase_066.json",
+    "frase": "合作发展促进建设",
+    "tokens": [
+      "合作",
+      "发展",
+      "促进",
+      "建设"
+    ]
+  },
+  {
+    "numero": 67,
+    "arquivo": "frase_067.json",
+    "frase": "合作发展推动生产",
+    "tokens": [
+      "合作",
+      "发展",
+      "推动",
+      "生产"
+    ]
+  },
+  {
+    "numero": 68,
+    "arquivo": "frase_068.json",
+    "frase": "合作发展服务人民",
+    "tokens": [
+      "合作",
+      "发展",
+      "服务",
+      "人民"
+    ]
+  },
+  {
+    "numero": 69,
+    "arquivo": "frase_069.json",
+    "frase": "合作发展需要信任",
+    "tokens": [
+      "合作",
+      "发展",
+      "需要",
+      "信",
+      "任"
+    ]
+  },
+  {
+    "numero": 70,
+    "arquivo": "frase_070.json",
+    "frase": "合作发展创造未来",
+    "tokens": [
+      "合作",
+      "发展",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 71,
+    "arquivo": "frase_071.json",
+    "frase": "劳动人民建设国家",
+    "tokens": [
+      "劳动人民",
+      "建设",
+      "国家"
+    ]
+  },
+  {
+    "numero": 72,
+    "arquivo": "frase_072.json",
+    "frase": "劳动人民推动生产",
+    "tokens": [
+      "劳动人民",
+      "推动",
+      "生产"
+    ]
+  },
+  {
+    "numero": 73,
+    "arquivo": "frase_073.json",
+    "frase": "劳动人民创造财富",
+    "tokens": [
+      "劳动人民",
+      "创造",
+      "财富"
+    ]
+  },
+  {
+    "numero": 74,
+    "arquivo": "frase_074.json",
+    "frase": "劳动人民改变社会",
+    "tokens": [
+      "劳动人民",
+      "改变",
+      "社会"
+    ]
+  },
+  {
+    "numero": 75,
+    "arquivo": "frase_075.json",
+    "frase": "劳动人民追求幸福",
+    "tokens": [
+      "劳动人民",
+      "追求",
+      "幸福"
+    ]
+  },
+  {
+    "numero": 76,
+    "arquivo": "frase_076.json",
+    "frase": "共同目标推动合作",
+    "tokens": [
+      "共同",
+      "目标",
+      "推动",
+      "合作"
+    ]
+  },
+  {
+    "numero": 77,
+    "arquivo": "frase_077.json",
+    "frase": "共同目标促进发展",
+    "tokens": [
+      "共同",
+      "目标",
+      "促进",
+      "发展"
+    ]
+  },
+  {
+    "numero": 78,
+    "arquivo": "frase_078.json",
+    "frase": "共同目标服务人民",
+    "tokens": [
+      "共同",
+      "目标",
+      "服务",
+      "人民"
+    ]
+  },
+  {
+    "numero": 79,
+    "arquivo": "frase_079.json",
+    "frase": "共同目标需要实践",
+    "tokens": [
+      "共同",
+      "目标",
+      "需要",
+      "实践"
+    ]
+  },
+  {
+    "numero": 80,
+    "arquivo": "frase_080.json",
+    "frase": "共同目标创造未来",
+    "tokens": [
+      "共同",
+      "目标",
+      "创造",
+      "未来"
+    ]
+  },
+  {
+    "numero": 81,
+    "arquivo": "frase_081.json",
+    "frase": "历史经验指导实践",
+    "tokens": [
+      "历史",
+      "经验",
+      "指导",
+      "实践"
+    ]
+  },
+  {
+    "numero": 82,
+    "arquivo": "frase_082.json",
+    "frase": "历史经验推动发展",
+    "tokens": [
+      "历史",
+      "经验",
+      "推动",
+      "发展"
+    ]
+  },
+  {
+    "numero": 83,
+    "arquivo": "frase_083.json",
+    "frase": "历史经验服务建设",
+    "tokens": [
+      "历史",
+      "经验",
+      "服务",
+      "建设"
+    ]
+  },
+  {
+    "numero": 84,
+    "arquivo": "frase_084.json",
+    "frase": "历史经验促进科学",
+    "tokens": [
+      "历史",
+      "经验",
+      "促进",
+      "科学"
+    ]
+  },
+  {
+    "numero": 85,
+    "arquivo": "frase_085.json",
+    "frase": "历史经验创造智慧",
+    "tokens": [
+      "历史",
+      "经验",
+      "创造",
+      "智慧"
+    ]
+  },
+  {
+    "numero": 86,
+    "arquivo": "frase_086.json",
+    "frase": "现实问题需要研究",
+    "tokens": [
+      "现实",
+      "问题",
+      "需要",
+      "研究"
+    ]
+  },
+  {
+    "numero": 87,
+    "arquivo": "frase_087.json",
+    "frase": "现实问题推动改革",
+    "tokens": [
+      "现实",
+      "问题",
+      "推动",
+      "改革"
+    ]
+  },
+  {
+    "numero": 88,
+    "arquivo": "frase_088.json",
+    "frase": "现实问题促进创新",
+    "tokens": [
+      "现实",
+      "问题",
+      "促进",
+      "创",
+      "新"
+    ]
+  },
+  {
+    "numero": 89,
+    "arquivo": "frase_089.json",
+    "frase": "现实问题服务发展",
+    "tokens": [
+      "现实",
+      "问题",
+      "服务",
+      "发展"
+    ]
+  },
+  {
+    "numero": 90,
+    "arquivo": "frase_090.json",
+    "frase": "现实问题需要合作",
+    "tokens": [
+      "现实",
+      "问题",
+      "需要",
+      "合作"
+    ]
+  },
+  {
+    "numero": 91,
+    "arquivo": "frase_091.json",
+    "frase": "美好生活需要劳动",
+    "tokens": [
+      "美好",
+      "生活",
+      "需要",
+      "劳动"
+    ]
+  },
+  {
+    "numero": 92,
+    "arquivo": "frase_092.json",
+    "frase": "美好生活需要科学",
+    "tokens": [
+      "美好",
+      "生活",
+      "需要",
+      "科学"
+    ]
+  },
+  {
+    "numero": 93,
+    "arquivo": "frase_093.json",
+    "frase": "美好生活需要教育",
+    "tokens": [
+      "美好",
+      "生活",
+      "需要",
+      "教育"
+    ]
+  },
+  {
+    "numero": 94,
+    "arquivo": "frase_094.json",
+    "frase": "美好生活推动发展",
+    "tokens": [
+      "美好",
+      "生活",
+      "推动",
+      "发展"
+    ]
+  },
+  {
+    "numero": 95,
+    "arquivo": "frase_095.json",
+    "frase": "美好生活属于人民",
+    "tokens": [
+      "美好",
+      "生活",
+      "属于",
+      "人民"
+    ]
+  },
+  {
+    "numero": 96,
+    "arquivo": "frase_096.json",
+    "frase": "未来发展需要信心",
+    "tokens": [
+      "未来",
+      "发展",
+      "需要",
+      "信",
+      "心"
+    ]
+  },
+  {
+    "numero": 97,
+    "arquivo": "frase_097.json",
+    "frase": "未来发展需要实践",
+    "tokens": [
+      "未来",
+      "发展",
+      "需要",
+      "实践"
+    ]
+  },
+  {
+    "numero": 98,
+    "arquivo": "frase_098.json",
+    "frase": "未来发展需要创新",
+    "tokens": [
+      "未来",
+      "发展",
+      "需要",
+      "创",
+      "新"
+    ]
+  },
+  {
+    "numero": 99,
+    "arquivo": "frase_099.json",
+    "frase": "未来发展需要合作",
+    "tokens": [
+      "未来",
+      "发展",
+      "需要",
+      "合作"
+    ]
+  },
+  {
+    "numero": 100,
+    "arquivo": "frase_100.json",
+    "frase": "未来发展属于人民",
+    "tokens": [
+      "未来",
+      "发展",
+      "属于",
+      "人民"
+    ]
+  }
+]
