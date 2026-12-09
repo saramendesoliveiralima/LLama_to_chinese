@@ -49,6 +49,8 @@ from src.app_experimento.pilot_baseline import audit_pilot02_p03, prepare_pilot0
 from src.app_experimento.model_loader import resolve_hf_token
 from src.app_experimento.migration_status import verify_migration
 from src.app_experimento.evaluation import exact_score, normalize_response, package_output
+from src.app_experimento.draft_protocol import read_protocol
+from src.app_experimento.notebook_migration import build_migration_manifest
 
 
 class DirectorySimulationTests(unittest.TestCase):
@@ -1817,6 +1819,27 @@ class UnifiedEvaluationTests(unittest.TestCase):
                 self.assertIsNone(bundle.testzip())
 
 
+class DraftProtocolTests(unittest.TestCase):
+    def test_embedded_draft_protocol_has_34_swpc_and_42_swwc(self) -> None:
+        rows = read_protocol()
+
+        self.assertEqual(len(rows), 76)
+        self.assertEqual(sum(row["tipo"] == "SWPC" for row in rows), 34)
+        self.assertEqual(sum(row["tipo"] == "SWWC" for row in rows), 42)
+
+
+class NotebookMigrationManifestTests(unittest.TestCase):
+    def test_manifest_records_all_code_cells(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            manifest = build_migration_manifest(
+                manifest_path=Path(temp_dir) / "migration.json",
+            )
+
+            self.assertEqual(manifest["code_cells"], 58)
+            self.assertEqual(len(manifest["cells"]), 58)
+            self.assertTrue(all(entry["sha256"] for entry in manifest["cells"]))
+
+
 class MigrationStatusTests(unittest.TestCase):
     def test_verify_migration_reports_complete_pilot_coverage(self) -> None:
         result = verify_migration()
@@ -1825,6 +1848,7 @@ class MigrationStatusTests(unittest.TestCase):
         self.assertEqual(result["extracted_cells"], 58)
         self.assertEqual(result["p11_dataset"], (2000, 200))
         self.assertEqual(result["p12_dataset"], (2000, 200))
+        self.assertEqual(result["draft_protocol"]["total"], 76)
 
 
 class ModelLoaderTests(unittest.TestCase):

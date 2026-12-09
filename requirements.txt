@@ -4,6 +4,7 @@ accelerate
 safetensors
 datasets
 requests
+kagglehub
 peft>=0.15
 bitsandbytes>=0.45; platform_system == "Linux"
 xgrammar>=0.1.5,<0.3

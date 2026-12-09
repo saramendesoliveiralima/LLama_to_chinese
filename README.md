@@ -244,6 +244,10 @@ O adaptador treinado é salvo em `outputs/training/P11_06122026/adapter_final`
 ou `outputs/training/P12_06122026/adapter_final`, com manifesto e metadados
 da execução.
 
+O protocolo DRAFT XS-BNF v0.1, com 34 itens SWPC e 42 itens SWWC, está incorporado
+em `assets/data/XS_BNF_v01_76_DRAFT.jsonl`. Ele é exploratório e não substitui
+o protocolo oficial T1-T5 fornecido pelo professor.
+
 ### 4. Executar o experimento
 
 Coloque uma frase por arquivo `.txt` ou `.json` em

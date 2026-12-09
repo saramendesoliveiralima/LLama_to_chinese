@@ -16,6 +16,8 @@ e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
   `assets/data/SWPC_06122026_DADOS_P11_P12.zip`, com extração segura,
   validação SHA-256 e auditoria de 2.000 exemplos de treino e 200 de validação
   para cada piloto
+- Protocolo XS-BNF v0.1 DRAFT incorporado em
+  `assets/data/XS_BNF_v01_76_DRAFT.jsonl`, com 34 itens SWPC e 42 itens SWWC
 - Módulos de preparação, auditoria e treino dos pilotos P04, P05/P06,
   P07/P08, P09/P10 e P11/P12
 - Módulo de carregamento seguro do modelo-base Llama 3 em quantização NF4
