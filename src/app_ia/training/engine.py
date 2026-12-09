@@ -61,6 +61,12 @@ class FineTuningConfig:
     lora_rank: int = 8
     lora_alpha: int = 16
     lora_dropout: float = 0.05
+    lr_scheduler_type: str = "linear"
+    warmup_steps: int | None = None
+    optim: str = "adamw_torch"
+    max_grad_norm: float = 1.0
+    save_total_limit: int | None = None
+    load_best_model_at_end: bool = False
     lora_target_modules: tuple[str, ...] = (
         "q_proj",
         "k_proj",
@@ -265,6 +271,12 @@ class FineTuningEngine:
             per_device_train_batch_size=self.config.weights.batch_size,
             gradient_accumulation_steps=self.config.weights.gradient_accumulation_steps,
             warmup_ratio=self.config.weights.warmup_ratio,
+            warmup_steps=self.config.warmup_steps,
+            lr_scheduler_type=self.config.lr_scheduler_type,
+            optim=self.config.optim,
+            max_grad_norm=self.config.max_grad_norm,
+            save_total_limit=self.config.save_total_limit,
+            load_best_model_at_end=self.config.load_best_model_at_end,
             logging_steps=self.config.logging_steps,
             save_strategy=self.config.save_strategy,
             eval_strategy="epoch" if eval_dataset is not None else "no",

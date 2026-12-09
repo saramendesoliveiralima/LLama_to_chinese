@@ -31,6 +31,24 @@ from src.app_experimento.experimento import (
     simulate,
     simulate_phrase_directory,
 )
+from src.app_experimento.p11_p12 import (
+    audit_p11_p12_dataset,
+    ebnf_literal,
+    exact_mcnemar,
+    extract_p11_p12_dataset,
+    package_experiment_output,
+    prepare_finetuning_jsonl,
+    score_prediction,
+    wilson_interval,
+)
+from src.app_experimento.p09_p10 import prepare_p09_p10_jsonl
+from src.app_experimento.p07_p08 import SOURCE_SHA, PREP_SHA
+from src.app_experimento.p05_p06 import build_p05_training, build_p06_training
+from src.app_experimento.p04 import convert_p04_messages
+from src.app_experimento.pilot_baseline import audit_pilot02_p03, prepare_pilot02_jsonl
+from src.app_experimento.model_loader import resolve_hf_token
+from src.app_experimento.migration_status import verify_migration
+from src.app_experimento.evaluation import exact_score, normalize_response, package_output
 
 
 class DirectorySimulationTests(unittest.TestCase):
@@ -1659,6 +1677,229 @@ class DiscoverModelsTests(unittest.TestCase):
 
             self.assertEqual([m["name"] for m in result["models"]], ["BASELINE_LLAMA3_9B", "FINAL"])
             self.assertEqual(result["best_model"], "FINAL")
+
+
+class P11P12DatasetTests(unittest.TestCase):
+    def test_embedded_dataset_extracts_and_passes_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            extracted = extract_p11_p12_dataset(output_dir=Path(temp_dir) / "data")
+            audited = audit_p11_p12_dataset(extracted["source"])
+
+            self.assertEqual(len(audited["P11"]["training"]), 2000)
+            self.assertEqual(len(audited["P11"]["validation"]), 200)
+            self.assertEqual(len(audited["P12"]["training"]), 2000)
+            self.assertEqual(len(audited["P12"]["validation"]), 200)
+            self.assertEqual(
+                audited["P11"]["manifest"]["xlsx_sha256"],
+                "bdef5a08212bc7e4b30c099eeab6b960e968fd653c2f47622148ee8c0c3522fa",
+            )
+
+    def test_prepare_finetuning_jsonl_uses_chat_messages(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = Path(temp_dir) / "training.jsonl"
+            prepared = prepare_finetuning_jsonl(
+                [{"prompt": "Pergunta", "response": "Resposta"}],
+                "Sistema",
+                output,
+            )
+            row = json.loads(prepared.read_text(encoding="utf-8").splitlines()[0])
+
+            self.assertEqual(row["messages"][0], {"role": "system", "content": "Sistema"})
+            self.assertEqual(row["messages"][1], {"role": "user", "content": "Pergunta"})
+            self.assertEqual(row["messages"][2], {"role": "assistant", "content": "Resposta"})
+
+    def test_p11_and_p12_prediction_scoring(self) -> None:
+        self.assertTrue(score_prediction("P12", {"response": "郎"}, "郎"))
+        self.assertFalse(score_prediction("P12", {"response": "郎"}, "郎。"))
+        self.assertTrue(score_prediction("P11", {"task": "decode", "response": "郎"}, "郎"))
+        self.assertTrue(score_prediction("P11", {"task": "validity", "response": "VALID; -"}, "VALID"))
+        self.assertFalse(score_prediction("P11", {"task": "validity", "response": "INVALID; LR/<A,B>"}, "VALID"))
+
+    def test_wilson_and_mcnemar_helpers(self) -> None:
+        interval = wilson_interval(80, 100)
+        self.assertGreater(interval["low"], 0.7)
+        self.assertLess(interval["high"], 0.9)
+        discordance = exact_mcnemar(
+            [True, True, False, False],
+            [True, False, True, False],
+        )
+        self.assertEqual(discordance["a_only"], 1)
+        self.assertEqual(discordance["b_only"], 1)
+
+    def test_package_experiment_output_creates_valid_zip(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            output = root / "experiment"
+            output.mkdir()
+            (output / "summary.json").write_text("{}", encoding="utf-8")
+            archive = package_experiment_output(output, root / "experiment.zip")
+
+            self.assertTrue(archive.is_file())
+            import zipfile
+            with zipfile.ZipFile(archive) as bundle:
+                self.assertIsNone(bundle.testzip())
+                self.assertIn("experiment/summary.json", bundle.namelist())
+
+
+class P09P10DatasetTests(unittest.TestCase):
+    def test_exact_ebnf_literal_escapes_quotes(self) -> None:
+        self.assertEqual(ebnf_literal('郎 "X"'), '"郎 \\"X\\""' )
+
+    def test_prepare_p09_p10_jsonl_uses_pilot_system_prompt(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output = Path(temp_dir) / "training.jsonl"
+            prepared = prepare_p09_p10_jsonl(
+                [{"prompt": "Pergunta P09", "response": "Resposta P09"}],
+                "P09",
+                output,
+            )
+            row = json.loads(prepared.read_text(encoding="utf-8").splitlines()[0])
+
+            self.assertEqual(row["messages"][1]["content"], "Pergunta P09")
+            self.assertEqual(row["messages"][2]["content"], "Resposta P09")
+            self.assertIn("SWWC-BNF", row["messages"][0]["content"])
+
+
+class Pilot02Pilot03Tests(unittest.TestCase):
+    def test_audit_and_prepare_pilot02_p03_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            training = [
+                {"messages": [{"role": "user", "content": f"Pergunta {i}"}, {"role": "assistant", "content": f"Resposta {i}"}]}
+                for i in range(30)
+            ]
+            prompts = [
+                {
+                    "id": f"p{i}",
+                    "categoria": "teste",
+                    "messages": [{"role": "user", "content": f"Pergunta {i}"}, {"role": "assistant", "content": ""}],
+                }
+                for i in range(30)
+            ]
+            training_path = root / "piloto02_rev1_pt_zh_treino.jsonl"
+            prompt_path = root / "piloto03_prompts.jsonl"
+            training_path.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in training),
+                encoding="utf-8",
+            )
+            prompt_path.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in prompts),
+                encoding="utf-8",
+            )
+
+            audited = audit_pilot02_p03(root)
+            prepared = prepare_pilot02_jsonl(
+                audited["training"],
+                root / "prepared.jsonl",
+            )
+
+            self.assertEqual(len(audited["training"]), 30)
+            self.assertEqual(len(audited["prompts"]), 30)
+            self.assertEqual(len(prepared.read_text(encoding="utf-8").splitlines()), 30)
+
+
+class UnifiedEvaluationTests(unittest.TestCase):
+    def test_exact_score_normalizes_whitespace(self) -> None:
+        self.assertEqual(normalize_response("  LR/< A, B > "), "LR/<A,B>")
+        self.assertTrue(exact_score({"response": "LR/<A,B>"}, " LR/< A, B > "))
+        self.assertFalse(exact_score({"gold": "郎"}, "好"))
+
+    def test_package_output_creates_valid_zip(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            output = root / "P05"
+            output.mkdir()
+            (output / "summary.json").write_text("{}", encoding="utf-8")
+            archive = package_output(output, root / "P05.zip")
+            self.assertTrue(archive.is_file())
+            import zipfile
+            with zipfile.ZipFile(archive) as bundle:
+                self.assertIsNone(bundle.testzip())
+
+
+class MigrationStatusTests(unittest.TestCase):
+    def test_verify_migration_reports_complete_pilot_coverage(self) -> None:
+        result = verify_migration()
+
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["extracted_cells"], 58)
+        self.assertEqual(result["p11_dataset"], (2000, 200))
+        self.assertEqual(result["p12_dataset"], (2000, 200))
+
+
+class ModelLoaderTests(unittest.TestCase):
+    def test_resolve_hf_token_accepts_explicit_value(self) -> None:
+        self.assertEqual(resolve_hf_token("hf_test"), "hf_test")
+
+    def test_resolve_hf_token_rejects_missing_configuration(self) -> None:
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "HF_TOKEN"):
+                resolve_hf_token()
+
+
+class P04DatasetTests(unittest.TestCase):
+    def test_convert_p04_messages(self) -> None:
+        converted = convert_p04_messages([
+            {"messages": [{"role": "user", "content": "Pergunta"}, {"role": "assistant", "content": "Resposta"}]}
+        ])
+        self.assertEqual(len(converted), 1)
+        self.assertEqual(converted[0]["messages"][1]["content"], "Resposta")
+
+
+class P05P06DatasetTests(unittest.TestCase):
+    def test_p05_builds_102_instructions(self) -> None:
+        originals = [
+            {"metadata": {}, "messages": [{"role": "user", "content": f"Pergunta {i}"}, {"role": "assistant", "content": f"Resposta {i}"}]}
+            for i in range(30)
+        ]
+        originals.extend([
+            {
+                "metadata": {"tipo": "SWPC", "item": f"甲{i}"},
+                "messages": [
+                    {"role": "user", "content": "Pergunta"},
+                    {"role": "assistant", "content": "Exemplo SWPC-BNF: LR/<Aa,Bb>"},
+                ],
+            }
+            for i in range(24)
+        ])
+
+        records = build_p05_training(originals)
+
+        self.assertEqual(len(records), 102)
+
+    def test_p06_applies_exclusions_and_builds_105_instructions(self) -> None:
+        excluded = ["看见", "吃饭", "读书", "打破", "桌子"]
+        remaining = [f"词{i}" for i in range(25)]
+        originals = [
+            {"metadata": {}, "messages": [{"role": "user", "content": f"Pergunta {i}"}, {"role": "assistant", "content": f"Resposta {i}"}]}
+            for i in range(30)
+        ]
+        originals.extend([
+            {
+                "metadata": {"tipo": "SWWC", "item": item},
+                "messages": [
+                    {"role": "user", "content": "Pergunta"},
+                    {"role": "assistant", "content": "Exemplo SWWC-BNF: CO/<甲,乙>"},
+                ],
+            }
+            for item in excluded + remaining
+        ])
+
+        records = build_p06_training(originals)
+
+        self.assertEqual(len(records), 105)
+
+
+class P07P08DatasetTests(unittest.TestCase):
+    def test_p07_p08_sources_preserve_expected_hashes(self) -> None:
+        self.assertEqual(
+            SOURCE_SHA,
+            "7b2176ae90248a9749ec037805c370ff17b47c786cef43c6153cef524aff2c93",
+        )
+        self.assertEqual(
+            PREP_SHA,
+            "2d9d03acd96f35b254ace552a67831865f301defe73f83d7cbdfffd262168641",
+        )
 
 
 if __name__ == "__main__":

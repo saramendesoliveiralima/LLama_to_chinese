@@ -104,6 +104,146 @@ ative esse ambiente e substitua `./run/training_pipeline.sh` por
 `python -m src.app_ia.pipeline`, mantendo os mesmos argumentos. Os scripts
 `.sh` são para Linux/macOS; no Windows, use o comando Python.
 
+### P11/P12 revisados de 06/12/2026
+
+Os dados incorporados ao notebook `experimento_ultimo.ipynb` foram incorporados
+ao projeto em `assets/data/SWPC_06122026_DADOS_P11_P12.zip`. O módulo dedicado
+extrai os arquivos, valida os hashes da planilha e dos corpora e audita:
+
+- P11: 2.000 exemplos de treino e 200 de validação, sem overlap de caracteres.
+- P12: 2.000 exemplos inversos de treino e 200 de validação, sem overlap.
+- Modelo-base: `meta-llama/Meta-Llama-3-8B-Instruct`.
+- P11: QLoRA, 2 épocas, comprimento máximo 512.
+- P12: QLoRA, 3 épocas, comprimento máximo 384.
+
+```bash
+./run/app_p11_p12.sh P11 --audit-only
+./run/app_p11_p12.sh P12 --audit-only
+
+./run/app_p11_p12.sh P11
+./run/app_p11_p12.sh P12
+```
+
+Para avaliar uma execução treinada:
+
+```bash
+make p11-evaluate
+make p12-evaluate
+make p11-evaluate-xgrammar
+make p12-evaluate-xgrammar
+```
+
+Os pilotos P09/P10 usam o pacote Kaggle auditado fornecido separadamente:
+
+```bash
+SOURCE=/caminho/XS_BNF_P09_P10_dados_auditados.zip make p09-audit
+SOURCE=/caminho/XS_BNF_P09_P10_dados_auditados.zip make p10-audit
+SOURCE=/caminho/XS_BNF_P09_P10_dados_auditados.zip make p09-train
+SOURCE=/caminho/XS_BNF_P09_P10_dados_auditados.zip make p10-train
+```
+
+Também é possível usar o script diretamente:
+
+```bash
+./run/app_p09_p10.sh P09 --source /caminho/pacote.zip --audit-only
+./run/app_p09_p10.sh P10 --source /caminho/pacote.zip --audit-only
+./run/app_p09_p10.sh P09 --source /caminho/pacote.zip
+./run/app_p09_p10.sh P10 --source /caminho/pacote.zip
+```
+
+P09/P10 podem ser avaliados após o treino:
+
+```bash
+SOURCE=/caminho/pacote.zip make p09-evaluate
+SOURCE=/caminho/pacote.zip make p10-evaluate
+./run/app_p09_p10.sh P09 --source /caminho/pacote.zip --evaluate --adapter outputs/training/P09_06122026/adapter_final --xgrammar
+./run/app_p09_p10.sh P10 --source /caminho/pacote.zip --evaluate --adapter outputs/training/P10_06122026/adapter_final --xgrammar
+```
+
+P07/P08 exigem o JSONL original e o ZIP de preparação corrigida:
+
+```bash
+SOURCE=/caminho/pasta_ou_zip make p07-audit
+SOURCE=/caminho/pasta_ou_zip make p08-audit
+SOURCE=/caminho/pasta_ou_zip make p07-train
+SOURCE=/caminho/pasta_ou_zip make p08-train
+./run/app_p07_p08.sh P07 --source /caminho/pasta_ou_zip --audit-only
+./run/app_p07_p08.sh P08 --source /caminho/pasta_ou_zip --audit-only
+```
+
+P05/P06 reutilizam o arquivo auditado do Piloto 04:
+
+```bash
+SOURCE=/caminho/dataset_p05_p06 make p05-audit
+SOURCE=/caminho/dataset_p05_p06 make p06-audit
+SOURCE=/caminho/dataset_p05_p06 make p05-train
+SOURCE=/caminho/dataset_p05_p06 make p06-train
+./run/app_p05_p06.sh P05 --source /caminho/dataset_p05_p06 --audit-only
+./run/app_p05_p06.sh P06 --source /caminho/dataset_p05_p06 --audit-only
+```
+
+Piloto 04:
+
+```bash
+SOURCE=/caminho/dataset_p04 make p04-audit
+SOURCE=/caminho/dataset_p04 make p04-control-train
+SOURCE=/caminho/dataset_p04 make p04-experimental-train
+./run/app_p04.sh --source /caminho/dataset_p04 --audit-only
+```
+
+Pilotos 02/03:
+
+```bash
+SOURCE=/caminho/pilotos02_03 make piloto02-audit
+SOURCE=/caminho/pilotos02_03 make piloto02-train
+SOURCE=/caminho/pilotos02_03 make piloto03-baseline
+SOURCE=/caminho/pilotos02_03 ADAPTER=/caminho/adaptador make piloto03-evaluate
+./run/app_pilot_baseline.sh --source /caminho/pilotos02_03 --action audit
+```
+
+Carregamento P01 do modelo base:
+
+```bash
+HF_TOKEN=hf_xxx make model-load-check
+./run/app_model_loader.sh --hf-token hf_xxx
+```
+
+O carregador usa o modelo `meta-llama/Meta-Llama-3-8B-Instruct` em NF4,
+exige GPU CUDA e aceita `HF_TOKEN` ou `HUGGING_FACE_HUB_TOKEN`.
+
+Auditoria da migração P01-P12:
+
+```bash
+make migration-audit
+./run/app_migration_audit.sh
+```
+
+Avaliação comparativa P04-P12:
+
+```bash
+PILOT=P05 SOURCE=/caminho/dataset ADAPTER=/caminho/adapter make evaluation
+./run/app_evaluation.sh P05 --source /caminho/dataset --adapter /caminho/adapter --xgrammar --package
+```
+
+As avaliações são gravadas em `outputs/experimento/P11_06122026/` e
+`outputs/experimento/P12_06122026/`, com `predictions.jsonl` e `summary.json`.
+As condições com XGrammar continuam disponíveis no módulo legado
+`src/app_legados/app_xgrammar_swpc.py`; o módulo P11/P12 registra essa
+separação em vez de simular restrições que não foram executadas.
+
+Todas as células Python do notebook podem ser preservadas separadamente:
+
+```bash
+make export-notebook
+```
+
+Isso cria uma cópia numerada em `notebooks/experimento_ultimo_extracted/`,
+sem substituir os módulos executáveis do projeto.
+
+O adaptador treinado é salvo em `outputs/training/P11_06122026/adapter_final`
+ou `outputs/training/P12_06122026/adapter_final`, com manifesto e metadados
+da execução.
+
 ### 4. Executar o experimento
 
 Coloque uma frase por arquivo `.txt` ou `.json` em
