@@ -1,3 +1,5 @@
+Versão 0.16.0 (2026-12-08): migra P01-P12 do notebook `experimento_ultimo.ipynb` para módulos executáveis, incorpora e audita os dados P11/P12, adiciona preparação e treino dos pilotos P04-P12, consolida avaliação comparativa com livre/XGrammar, métricas Wilson/McNemar, empacotamento e backup remoto, cria carregador NF4 do Llama 3 e atualiza os arquivos de autores e contribuidores.
+
 Versão 0.15.0 (2026-11-24): integra o modelo puro `llama3:9b` como baseline das simulações, valida modelos disponíveis no Ollama pela API HTTP, substitui a execução por processo pela API REST de geração, adiciona a documentação e o esquema SQL do banco SWPC/SWWC e publica dez exemplos tokenizados com índice em `outputs/tokenized/`.
 
 Versão 0.14.0 (2026-11-18): atualiza e consolida a base morfológica SWPC/SWWC (v2.2) no banco SQLite, corrigindo a ordenação sequencial de componentes em mais de 2.000 caracteres, restaurando 39 caracteres ausentes (totalizando 3.869 Hanzi únicos), integrando arquivos-fonte brutos em `assets/data/raw/` e introduzindo script automatizado de ingestão e migração.

@@ -859,7 +859,7 @@ Observação: alguns scripts carregam modelos grandes e precisam de acesso à in
 
 ## Créditos e autoria
 
-Consulte os autores e contribuições do projeto em [AUTHORS.md](AUTHORS.md).
+Consulte os autores em [AUTHORS](AUTHORS) e as contribuições em [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Recomendação para reprodução
 

@@ -5,6 +5,59 @@ Todas as mudanças significativas neste projeto serão documentadas aqui.
 O formato segue as recomendações do [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/)
 e este projeto adota [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.16.0] - 2026-12-08
+
+### Adicionado
+
+- Migração organizada do notebook `experimento_ultimo.ipynb` para módulos
+  executáveis P01-P12 do projeto, preservando todas as 58 células em
+  `notebooks/experimento_ultimo_extracted/`
+- Dados P11/P12 revisados de 06/12/2026 incorporados ao repositório em
+  `assets/data/SWPC_06122026_DADOS_P11_P12.zip`, com extração segura,
+  validação SHA-256 e auditoria de 2.000 exemplos de treino e 200 de validação
+  para cada piloto
+- Módulos de preparação, auditoria e treino dos pilotos P04, P05/P06,
+  P07/P08, P09/P10 e P11/P12
+- Módulo de carregamento seguro do modelo-base Llama 3 em quantização NF4
+  em `src/app_experimento/model_loader.py`
+- Módulos para auditoria e comparação dos Pilotos 02/03, incluindo baseline
+  corrigido, treino QLoRA e exportação JSON/CSV
+- Avaliação comparativa unificada P04-P12 em quatro condições:
+  base livre, adaptador livre, base com XGrammar e adaptador com XGrammar
+- Métricas Wilson e McNemar, empacotamento em ZIP e suporte opcional a backup
+  remoto via Kaggle
+- Exportador automático das células Python do notebook
+  `experimento_ultimo.ipynb`
+- Auditoria consolidada P01-P12 em
+  `src/app_experimento/migration_status.py`, com verificação dos módulos,
+  das células extraídas e dos datasets P11/P12
+- Scripts executáveis para carregamento do modelo, pilotos P02-P12,
+  avaliação comparativa e auditoria da migração
+
+### Modificado
+
+- Motor de fine-tuning ampliado com scheduler, warmup, otimizador, gradiente
+  máximo, limite de checkpoints e retomada do melhor modelo
+- Configurações P11/P12 preservadas: P11 com 2 épocas e comprimento máximo
+  512; P12 com 3 épocas e comprimento máximo 384
+- Configuração P09/P10 preservada com rank 16, alpha 32, 2 épocas e
+  validação dos hashes dos corpora
+- Configuração P07/P08 preservada com rank 16, alpha 32, 3 épocas e
+  exclusões determinadas pela auditoria dos dados
+- Configuração P05/P06 preservada com 102 e 105 instruções auditadas,
+  respectivamente, e controle de vazamento de testes
+- Alvos Make ampliados para auditoria, treino, avaliação, exportação e
+  empacotamento dos pilotos
+- Documentação ampliada no README com os comandos P02-P12 e os requisitos
+  dos datasets externos
+
+### Verificado
+
+- Auditoria P11/P12 aprovada com os dados incorporados
+- Auditoria consolidada P01-P12 reporta 58 células extraídas e nenhum módulo
+  migrado ausente
+- 17 testes focados da migração P01-P12 aprovados
+
 ## [0.15.0] - 2026-11-24
 
 ### Adicionado

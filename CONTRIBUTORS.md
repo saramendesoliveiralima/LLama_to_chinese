@@ -1,6 +1,22 @@
-# Contribuições e dependências de dados
+# Contribuidores e dependências
 
-## Geração de amostras Parquet
+Este arquivo reúne as pessoas que contribuíram diretamente para este
+repositório e os projetos externos usados no processamento de dados.
+
+## Contribuidores confirmados
+
+- **Luan Alves Freitas** — desenvolvimento principal do projeto.
+  - GitHub: [@luandkg](https://github.com/luandkg)
+- **Kassio Alves** — contribuições de código e suporte à preparação de dados.
+  - GitHub: [@kassioma](https://github.com/kassioma)
+
+Os nomes acima são derivados do histórico Git e da lista oficial do projeto.
+Para novas contribuições, adicione o nome e o perfil público de forma
+consistente com o histórico Git.
+
+## Dependências e dados externos
+
+### Geração de amostras Parquet
 
 Este projeto pode usar o utilitário externo
 [`kassioma/reducaoparquet`](https://github.com/kassioma/reducaoparquet) para
