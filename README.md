@@ -14,7 +14,7 @@ O objetivo deste projeto é explorar técnicas de adaptação e ajuste fino (*fi
 ---
 
 ## 📁 Estrutura do Repositório
-
+```text
 LLama_to_chinese/
 ├── Docs/          # Apresentações, artigos de referência, relatórios e evidências de testes
 ├── Legacy/        # Versões iniciais, notebooks exploratórios e códigos descontinuados
