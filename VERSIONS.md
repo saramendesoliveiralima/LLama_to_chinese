@@ -1,4 +1,4 @@
-Versão 0.17.0 (2026-12-13): 
+Versão 0.17.0 (2026-12-13): Versão final, contemplando os dois projetos realizados.
 
 Versão 0.16.0 (2026-12-08): migra P01-P12 do notebook `experimento_ultimo.ipynb` para módulos executáveis, incorpora e audita os dados P11/P12 e os 76 itens DRAFT XS-BNF v0.1, adiciona preparação e treino dos pilotos P04-P12, consolida avaliação comparativa com livre/XGrammar, métricas Wilson/McNemar, empacotamento e backup remoto, cria carregador NF4 do Llama 3 e atualiza os arquivos de autores e contribuidores.
 
