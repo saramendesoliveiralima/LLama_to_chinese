@@ -1,0 +1,28 @@
+P13 — SWWC-BNF AMPLIADO — COMPARATIVO COMPLETO PADRONIZADO
+Treinamento efetuado: 11/12/2026. Correção de metadados: 12/12/2026.
+
+Pacote contém:
+- treinamento/adapter_final/: adaptador QLoRA, tokenizador, config;
+- treinamento/train_instrucoes.jsonl e val_instrucoes.jsonl;
+- dados_adicionais/: train_gold, val_gold, novos_gold;
+- avaliacao/: 400 predições (P13 livre + XGrammar), métricas e config;
+- CODIGOS_REFERENCIA/: exemplos de scripts de treinamento e avaliação;
+- MANIFESTO_DO_PACOTE.json: identificação autoritativa do P13;
+- proveniencia/MANIFESTO_PREPARACAO_ORIGINAL.json: manifesto histórico, mantido inalterado.
+
+ATENÇÃO: antigo manifesto de preparação identificava incorretamente 'P09_SWWC_1800'.
+A cópia em treinamento/MANIFESTO.json agora identifica P13_SWWC_1800.
+O original foi preservado na pasta proveniencia, evitando apagar o histórico.
+O P09 pode continuar mencionado legitimamente como referência de validação;
+isso NÃO faz do arquivo um experimento P09.
+
+Nenhum peso, predição, exemplo de treinamento, rótulo, score ou configuração
+operacional foi alterado. Arquivos originais são preservados byte a byte,
+com exceção do manifesto corrigido e deste LEIA_PRIMEIRO atualizado.
+
+Os códigos são ARQUIVOS DE REFERÊNCIA, não versões auditadas por hash de
+execução no Kaggle. Para reproduzir, validar ambiente e dependências.
+
+Modelo-base de 8B parâmetros NÃO incluído; carregar via Hugging Face.
+Os scripts/códigos de comparação P09 x P13 são mantidos fora deste pacote,
+conforme solicitado, para separar os experimentos das análises.

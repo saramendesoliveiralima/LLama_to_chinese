@@ -1,0 +1,401 @@
+﻿index,condition,task,item,gold,extracted,exact,S,C,J,F,D,n_tokens,hit_limit
+0,p13_free,parse,性质,"性质 = CO-SYN/<性,质>","性质 = CO-SYN/<性,质>",1,1,1,,1,0,12,False
+1,p13_free,validity,性质,"INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<性,质>",1,1,,1,1,0,11,False
+2,p13_free,parse,专业,"专业 = MH/<专,业>","专业 = CO-SYN/<专,业>",0,0,1,,1,0,11,False
+3,p13_free,validity,专业,"INVALID; MH/<专,业>","INVALID; MH/<专,业>",1,1,,1,1,0,9,False
+4,p13_free,parse,带来,"带来 = DC/<带,来>","带来 = DC/<带,来>",1,1,1,,1,0,10,False
+5,p13_free,validity,带来,VALID; -,VALID; -,1,1,,1,1,0,4,False
+6,p13_free,parse,典型,"典型 = MH-ATT/<典,型>","典型 = CO-SYN/<典,型>",0,0,1,,1,0,12,False
+7,p13_free,decode,典型,典型,典型,1,,1,,1,0,3,False
+8,p13_free,parse,外国,"外国 = MH-CLS/<外,国>","外国 = MH-ATT/<外,国>",0,0,1,,1,0,12,False
+9,p13_free,decode,外国,外国,外国,1,,1,,1,0,3,False
+10,p13_free,parse,听到,"听到 = RC/<听,到>","听到 = RC/<听,到>",1,1,1,,1,0,10,False
+11,p13_free,decode,听到,听到,听到,1,,1,,1,0,2,False
+12,p13_free,parse,分布,"分布 = VO/<分,布>","分布 = CO-SYN/<分,布>",0,0,1,,1,0,11,False
+13,p13_free,decode,分布,分布,分布,1,,1,,1,0,2,False
+14,p13_free,parse,从而,"从而 = PRE/<从,而>","从而 = MH/<从,而>",0,0,1,,1,0,10,False
+15,p13_free,decode,从而,从而,从而,1,,1,,1,0,3,False
+16,p13_free,parse,中央,"中央 = CO/<中,央>","中央 = MH-LOC/<中,央>",0,0,1,,1,0,11,False
+17,p13_free,decode,中央,中央,中央,1,,1,,1,0,2,False
+18,p13_free,parse,空中,"空中 = MH-LOC/<空,中>","空中 = MH-LOC/<空,中>",1,1,1,,1,0,12,False
+19,p13_free,decode,空中,空中,空中,1,,1,,1,0,3,False
+20,p13_free,parse,头脑,"头脑 = CO-CAT/<头,脑>","头脑 = CO-SYN/<头,脑>",0,0,1,,1,0,12,False
+21,p13_free,decode,头脑,头脑,头脑,1,,1,,1,0,3,False
+22,p13_free,parse,兄弟,"兄弟 = CO-ANT/<兄,弟>","兄弟 = CO-SYN/<兄,弟>",0,0,1,,1,0,11,False
+23,p13_free,validity,兄弟,"INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<兄,弟>",1,1,,1,1,0,11,False
+24,p13_free,parse,微微,微微 = RED-DEG/<微>,微微 = RED-DEG/<微>,1,1,1,,1,0,11,False
+25,p13_free,validity,微微,VALID; -,INVALID; RED-DEG/<微>,0,0,,0,1,0,10,False
+26,p13_free,parse,姐姐,姐姐 = RED-KIN/<姐>,姐姐 = RED-KIN/<姐>,1,1,1,,1,0,10,False
+27,p13_free,validity,姐姐,VALID; -,VALID; -,1,1,,1,1,0,4,False
+28,p13_free,parse,优势,"优势 = CO-SYN/<优,势>","优势 = CO-SYN/<优,势>",1,1,1,,1,0,11,False
+29,p13_free,decode,优势,优势,优势,1,,1,,1,0,3,False
+30,p13_free,parse,心情,"心情 = MH/<心,情>","心情 = CO-SYN/<心,情>",0,0,1,,1,0,12,False
+31,p13_free,decode,心情,心情,心情,1,,1,,1,0,3,False
+32,p13_free,parse,希望,"希望 = VO/<希,望>","希望 = CO-SYN/<希,望>",0,0,1,,1,0,11,False
+33,p13_free,validity,希望,"INVALID; VO/<希,望>","INVALID; VO/<希,望>",1,1,,1,1,0,9,False
+34,p13_free,parse,科研,"科研 = MH-CLS/<科,研>","科研 = CO-SYN/<科,研>",0,0,1,,1,0,12,False
+35,p13_free,validity,科研,VALID; -,VALID; -,1,1,,1,1,0,4,False
+36,p13_free,parse,也就是说,"也就是说 = MH-ADV/<也就是,说>","也就是说 = MH/<也,就是说>",0,0,1,,1,0,12,False
+37,p13_free,decode,也就是说,也就是说,也就是说,1,,1,,1,0,4,False
+38,p13_free,parse,写出,"写出 = RC/<写,出>","写出 = RC/<写,出>",1,1,1,,1,0,10,False
+39,p13_free,decode,写出,写出,写出,1,,1,,1,0,3,False
+40,p13_free,parse,国营,"国营 = MH-ATT/<国,营>","国营 = MH-ATT/<国,营>",1,1,1,,1,0,12,False
+41,p13_free,validity,国营,"INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<国,营>",1,1,,1,1,0,11,False
+42,p13_free,parse,海上,"海上 = MH-LOC/<海,上>","海上 = MH-LOC/<海,上>",1,1,1,,1,0,12,False
+43,p13_free,decode,海上,海上,海上,1,,1,,1,0,3,False
+44,p13_free,parse,行动,"行动 = CO/<行,动>","行动 = CO-SYN/<行,动>",0,0,1,,1,0,11,False
+45,p13_free,validity,行动,VALID; -,VALID; -,1,1,,1,1,0,4,False
+46,p13_free,parse,提出,"提出 = DC/<提,出>","提出 = VO/<提,出>",0,0,1,,1,0,9,False
+47,p13_free,validity,提出,VALID; -,VALID; -,1,1,,1,1,0,4,False
+48,p13_free,parse,实验,"实验 = CO-SYN/<实,验>","实验 = CO-SYN/<试,验>",0,0,1,,1,0,11,False
+49,p13_free,decode,实验,实验,实验,1,,1,,1,0,3,False
+50,p13_free,parse,模型,"模型 = MH/<模,型>","模型 = CO-SYN/<模,型>",0,0,1,,1,0,11,False
+51,p13_free,decode,模型,模型,模型,1,,1,,1,0,2,False
+52,p13_free,parse,进口,"进口 = VO/<进,口>","进口 = CO-SYN/<进,口>",0,0,1,,1,0,12,False
+53,p13_free,validity,进口,VALID; -,VALID; -,1,1,,1,1,0,4,False
+54,p13_free,parse,土壤,"土壤 = CO-CAT/<土,壤>","土壤 = MH-CLS/<土,壤>",0,0,1,,1,0,14,False
+55,p13_free,decode,土壤,土壤,土壤,1,,1,,1,0,4,False
+56,p13_free,parse,原料,"原料 = MH-CLS/<原,料>","原料 = MH-CLS/<原,料>",1,1,1,,1,0,12,False
+57,p13_free,validity,原料,"INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<原,料>",1,1,,1,1,0,11,False
+58,p13_free,parse,秩序,"秩序 = CO-SYN/<秩,序>","秩序 = CO-SYN/<秩,序>",1,1,1,,1,0,14,False
+59,p13_free,decode,秩序,秩序,秩序,1,,1,,1,0,4,False
+60,p13_free,parse,正在,"正在 = MH-ADV/<正,在>","正在 = MH/<正,在>",0,0,1,,1,0,9,False
+61,p13_free,decode,正在,正在,正在,1,,1,,1,0,2,False
+62,p13_free,parse,看到,"看到 = RC/<看,到>","看到 = RC/<看,到>",1,1,1,,1,0,9,False
+63,p13_free,decode,看到,看到,看到,1,,1,,1,0,2,False
+64,p13_free,parse,直线,"直线 = MH-ATT/<直,线>","直线 = MH-CLS/<直,线>",0,0,1,,1,0,12,False
+65,p13_free,validity,直线,VALID; -,VALID; -,1,1,,1,1,0,4,False
+66,p13_free,parse,男女,"男女 = CO-ANT/<男,女>","男女 = CO-ANT/<男,女>",1,1,1,,1,0,12,False
+67,p13_free,decode,男女,男女,男女,1,,1,,1,0,3,False
+68,p13_free,parse,四十,"四十 = MH/<四,十>","四十 = MH/<四,十>",1,1,1,,1,0,10,False
+69,p13_free,validity,四十,VALID; -,VALID; -,1,1,,1,1,0,4,False
+70,p13_free,parse,门口,"门口 = MH-LOC/<门,口>","门口 = MH-LOC/<门,口>",1,1,1,,1,0,12,False
+71,p13_free,decode,门口,门口,门口,1,,1,,1,0,3,False
+72,p13_free,parse,所谓,"所谓 = PRE/<所,谓>","所谓 = MH/<所,谓>",0,0,1,,1,0,10,False
+73,p13_free,decode,所谓,所谓,所谓,1,,1,,1,0,3,False
+74,p13_free,parse,道路,"道路 = CO/<道,路>","道路 = CO-SYN/<道,路>",0,0,1,,1,0,11,False
+75,p13_free,validity,道路,VALID; -,VALID; -,1,1,,1,1,0,4,False
+76,p13_free,parse,离开,"离开 = DC/<离,开>","离开 = DC/<离,开>",1,1,1,,1,0,9,False
+77,p13_free,decode,离开,离开,离开,1,,1,,1,0,2,False
+78,p13_free,parse,适宜,"适宜 = CO-SYN/<适,宜>","适宜 = MH-ADV/<适,宜>",0,0,1,,1,0,12,False
+79,p13_free,decode,适宜,适宜,适宜,1,,1,,1,0,3,False
+80,p13_free,parse,好好,好好 = RED-DEG/<好>,好好 = RED-DEG/<好>,1,1,1,,1,0,11,False
+81,p13_free,decode,好好,好好,好好,1,,1,,1,0,3,False
+82,p13_free,parse,里面,"里面 = SUF/<里,面>","里面 = MH-LOC/<里,面>",0,0,1,,1,0,11,False
+83,p13_free,decode,里面,里面,里面,1,,1,,1,0,2,False
+84,p13_free,parse,垄断,"垄断 = VO/<垄,断>","垄断 = CO-SYN/<垄,断>",0,0,1,,1,0,14,False
+85,p13_free,validity,垄断,"INVALID; VO/<垄,断>","INVALID; VO/<垄,断>",1,1,,1,1,0,10,False
+86,p13_free,parse,政府,"政府 = MH-CLS/<政,府>","政府 = CO-SYN/<政,府>",0,0,1,,1,0,11,False
+87,p13_free,validity,政府,"INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<政,府>",1,1,,1,1,0,11,False
+88,p13_free,parse,可以说,"可以说 = MH-ADV/<可以,说>","可以说 = MH/<可以,说>",0,0,1,,1,0,10,False
+89,p13_free,validity,可以说,"INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<可以,说>",1,1,,1,1,0,11,False
+90,p13_free,parse,加快,"加快 = RC/<加,快>","加快 = RC/<加,快>",1,1,1,,1,0,10,False
+91,p13_free,validity,加快,"INVALID; RC/<加,快>","INVALID; RC/<加,快>",1,1,,1,1,0,9,False
+92,p13_free,parse,奶奶,奶奶 = RED-KIN/<奶>,奶奶 = RED-KIN/<奶>,1,1,1,,1,0,10,False
+93,p13_free,validity,奶奶,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶>,1,1,,1,1,0,9,False
+94,p13_free,parse,许多,"许多 = MH/<许,多>","许多 = MH/<多,些>",0,0,1,,1,0,9,False
+95,p13_free,validity,许多,VALID; -,VALID; -,1,1,,1,1,0,4,False
+96,p13_free,parse,言语,"言语 = CO-SYN/<言,语>","言语 = CO-SYN/<言,语>",1,1,1,,1,0,12,False
+97,p13_free,validity,言语,"INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>",1,1,,1,1,0,11,False
+98,p13_free,parse,少量,"少量 = MH-ATT/<少,量>","少量 = MH/<少,量>",0,0,1,,1,0,10,False
+99,p13_free,validity,少量,VALID; -,VALID; -,1,1,,1,1,0,4,False
+100,p13_free,parse,句子,"句子 = SUF/<句,子>","句子 = SUF/<句,子>",1,1,1,,1,0,11,False
+101,p13_free,decode,句子,句子,句子,1,,1,,1,0,3,False
+102,p13_free,parse,下午,"下午 = MH-LOC/<下,午>","下午 = MH/<下,午>",0,0,1,,1,0,10,False
+103,p13_free,validity,下午,"INVALID; MH-LOC/<下,午>",VALID; -,0,0,,0,1,0,4,False
+104,p13_free,parse,区别,"区别 = VO/<区,别>","区别 = CO-SYN/<区,别>",0,0,1,,1,0,12,False
+105,p13_free,validity,区别,"INVALID; VO/<区,别>","INVALID; VO/<区,别>",1,1,,1,1,0,9,False
+106,p13_free,parse,战争,"战争 = CO/<战,争>","战争 = CO-SYN/<战,争>",0,0,1,,1,0,11,False
+107,p13_free,decode,战争,战争,战争,1,,1,,1,0,2,False
+108,p13_free,parse,宇宙,"宇宙 = CO-CAT/<宇,宙>","宇宙 = MH-CLS/<宇,宙>",0,0,1,,1,0,12,False
+109,p13_free,decode,宇宙,宇宙,宇宙,1,,1,,1,0,3,False
+110,p13_free,parse,四川,"四川 = MH/<四,川>","四川 = MH/<四,川>",1,1,1,,1,0,10,False
+111,p13_free,validity,四川,VALID; -,VALID; -,1,1,,1,1,0,4,False
+112,p13_free,parse,小说,"小说 = MH-CLS/<小,说>","小说 = MH-CLS/<小,说>",1,1,1,,1,0,11,False
+113,p13_free,validity,小说,"INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<小,说>",1,1,,1,1,0,11,False
+114,p13_free,parse,向前,"向前 = DC/<向,前>","向前 = MH/<向,前>",0,0,1,,1,0,10,False
+115,p13_free,decode,向前,向前,向前,1,,1,,1,0,3,False
+116,p13_free,parse,形式,"形式 = CO-SYN/<形,式>","形式 = CO-SYN/<形,式>",1,1,1,,1,0,11,False
+117,p13_free,decode,形式,形式,形式,1,,1,,1,0,2,False
+118,p13_free,parse,相对,"相对 = MH-ADV/<相,对>","相对 = MH-ADV/<相,对>",1,1,1,,1,0,12,False
+119,p13_free,validity,相对,VALID; -,VALID; -,1,1,,1,1,0,4,False
+120,p13_free,parse,走到,"走到 = RC/<走,到>","走到 = DC/<走,到>",0,0,1,,1,0,10,False
+121,p13_free,decode,走到,走到,走到,1,,1,,1,0,3,False
+122,p13_free,parse,两者,"两者 = SUF/<两,者>","两者 = SUF/<两,者>",1,1,1,,1,0,11,False
+123,p13_free,decode,两者,两者,两者,1,,1,,1,0,3,False
+124,p13_free,parse,小孩,"小孩 = MH-ATT/<小,孩>","小孩 = SUF/<小,孩>",0,0,1,,1,0,11,False
+125,p13_free,validity,小孩,"INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<小,孩>",1,1,,1,1,0,11,False
+126,p13_free,parse,呼吸,"呼吸 = CO-ANT/<呼,吸>","呼吸 = CO-SYN/<呼,吸>",0,0,1,,1,0,12,False
+127,p13_free,decode,呼吸,呼吸,呼吸,1,,1,,1,0,3,False
+128,p13_free,parse,生产,"生产 = CO-SYN/<生,产>","生产 = CO-SYN/<生,产>",1,1,1,,1,0,11,False
+129,p13_free,validity,生产,VALID; -,VALID; -,1,1,,1,1,0,4,False
+130,p13_free,parse,这次,"这次 = MH/<这,次>","这次 = MH/<这,次>",1,1,1,,1,0,10,False
+131,p13_free,validity,这次,VALID; -,VALID; -,1,1,,1,1,0,4,False
+132,p13_free,parse,拥有,"拥有 = VO/<拥,有>","拥有 = CO-SYN/<有,有>",0,0,1,,1,0,11,False
+133,p13_free,validity,拥有,"INVALID; VO/<拥,有>","INVALID; VO/<拥,有>",1,1,,1,1,0,9,False
+134,p13_free,parse,旁边,"旁边 = MH-LOC/<旁,边>","旁边 = MH-LOC/<旁,边>",1,1,1,,1,0,12,False
+135,p13_free,decode,旁边,旁边,旁边,1,,1,,1,0,3,False
+136,p13_free,parse,二氧化碳,"二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = MH-CLS/<二氧化,碳>",1,1,1,,1,0,18,False
+137,p13_free,validity,二氧化碳,"INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<二氧化,碳>",1,1,,1,1,0,14,False
+138,p13_free,parse,很少,"很少 = MH-ADV/<很,少>","很少 = MH/<很,少>",0,0,1,,1,0,10,False
+139,p13_free,validity,很少,"INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>",1,1,,1,1,0,11,False
+140,p13_free,parse,制成,"制成 = RC/<制,成>","制成 = RC/<制,成>",1,1,1,,1,0,10,False
+141,p13_free,validity,制成,"INVALID; RC/<制,成>","INVALID; RC/<制,成>",1,1,,1,1,0,9,False
+142,p13_free,parse,尽管,"尽管 = PRE/<尽,管>","尽管 = MH-ADV/<尽,管>",0,0,1,,1,0,12,False
+143,p13_free,decode,尽管,尽管,尽管,1,,1,,1,0,2,False
+144,p13_free,parse,资源,"资源 = CO/<资,源>","资源 = CO-SYN/<资,源>",0,0,1,,1,0,11,False
+145,p13_free,validity,资源,"INVALID; CO/<资,源>","INVALID; CO/<资,源>",1,1,,1,1,0,9,False
+146,p13_free,parse,坐下,"坐下 = DC/<坐,下>","坐下 = DC/<坐,下>",1,1,1,,1,0,10,False
+147,p13_free,decode,坐下,坐下,坐下,1,,1,,1,0,3,False
+148,p13_free,parse,支配,"支配 = CO-SYN/<支,配>","支配 = CO-SYN/<支,配>",1,1,1,,1,0,12,False
+149,p13_free,validity,支配,VALID; -,VALID; -,1,1,,1,1,0,4,False
+150,p13_free,parse,大大,大大 = RED-DEG/<大>,大大 = RED-DEG/<大>,1,1,1,,1,0,11,False
+151,p13_free,validity,大大,VALID; -,INVALID; RED-DEG/<大>,0,0,,0,1,0,10,False
+152,p13_free,parse,例子,"例子 = SUF/<例,子>","例子 = MH/<例,子>",0,0,1,,1,0,10,False
+153,p13_free,decode,例子,例子,例子,1,,1,,1,0,3,False
+154,p13_free,parse,实际,"实际 = MH/<实,际>","实际 = MH-ATT/<实,际>",0,0,1,,1,0,11,False
+155,p13_free,validity,实际,"INVALID; MH/<实,际>","INVALID; MH/<实,际>",1,1,,1,1,0,9,False
+156,p13_free,parse,绿色,"绿色 = MH-ATT/<绿,色>","绿色 = MH-ATT/<绿,色>",1,1,1,,1,0,12,False
+157,p13_free,decode,绿色,绿色,绿色,1,,1,,1,0,3,False
+158,p13_free,parse,说道,"说道 = VO/<说,道>","说道 = VO/<说,到>",0,0,1,,1,0,9,False
+159,p13_free,decode,说道,说道,说道,1,,1,,1,0,2,False
+160,p13_free,parse,戏剧,"戏剧 = CO-CAT/<戏,剧>","戏剧 = MH-CLS/<戏,剧>",0,0,1,,1,0,12,False
+161,p13_free,validity,戏剧,VALID; -,VALID; -,1,1,,1,1,0,4,False
+162,p13_free,parse,社会主义社会,"社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = MH-CLS/<社会主义,社会>",1,1,1,,1,0,14,False
+163,p13_free,decode,社会主义社会,社会主义社会,社会主义社会,1,,1,,1,0,4,False
+164,p13_free,parse,教学,"教学 = CO-SYN/<教,学>","教学 = CO-SYN/<教,学>",1,1,1,,1,0,11,False
+165,p13_free,validity,教学,VALID; -,VALID; -,1,1,,1,1,0,4,False
+166,p13_free,parse,没有,"没有 = MH-ADV/<没,有>","没有 = MH-ADV/<有,不>",0,0,1,,1,0,11,False
+167,p13_free,decode,没有,没有,没有,1,,1,,1,0,2,False
+168,p13_free,parse,当地,"当地 = MH-LOC/<当,地>","当地 = MH-LOC/<当,地>",1,1,1,,1,0,12,False
+169,p13_free,decode,当地,当地,当地,1,,1,,1,0,3,False
+170,p13_free,parse,平均,"平均 = RC/<平,均>","平均 = CO-SYN/<平,均>",0,0,1,,1,0,11,False
+171,p13_free,decode,平均,平均,平均,1,,1,,1,0,2,False
+172,p13_free,parse,叔叔,叔叔 = RED-KIN/<叔>,叔叔 = RED-KIN/<叔>,1,1,1,,1,0,10,False
+173,p13_free,validity,叔叔,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,1,1,,1,1,0,9,False
+174,p13_free,parse,去年,"去年 = MH/<去,年>","去年 = MH/<去,年>",1,1,1,,1,0,10,False
+175,p13_free,validity,去年,"INVALID; MH/<去,年>","INVALID; MH/<去,年>",1,1,,1,1,0,9,False
+176,p13_free,parse,天然,"天然 = SUF/<天,然>","天然 = MH-ATT/<天,然>",0,0,1,,1,0,12,False
+177,p13_free,decode,天然,天然,天然,1,,1,,1,0,3,False
+178,p13_free,parse,意见,"意见 = CO/<意,见>","意见 = CO-SYN/<意,见>",0,0,1,,1,0,11,False
+179,p13_free,decode,意见,意见,意思,0,,0,,1,0,2,False
+180,p13_free,parse,进入,"进入 = DC/<进,入>","进入 = DC/<进,入>",1,1,1,,1,0,9,False
+181,p13_free,decode,进入,进入,进入,1,,1,,1,0,3,False
+182,p13_free,parse,规则,"规则 = CO-SYN/<规,则>","规则 = CO-SYN/<规,则>",1,1,1,,1,0,12,False
+183,p13_free,validity,规则,VALID; -,VALID; -,1,1,,1,1,0,4,False
+184,p13_free,parse,有机,"有机 = VO/<有,机>","有机 = MH-ATT/<有,机>",0,0,1,,1,0,12,False
+185,p13_free,validity,有机,"INVALID; VO/<有,机>","INVALID; VO/<有,机>",1,1,,1,1,0,9,False
+186,p13_free,parse,生动,"生动 = MH-ATT/<生,动>","生动 = CO-SYN/<生,动>",0,0,1,,1,0,12,False
+187,p13_free,validity,生动,VALID; -,VALID; -,1,1,,1,1,0,4,False
+188,p13_free,parse,工程,"工程 = MH-CLS/<工,程>","工程 = CO-SYN/<工,程>",0,0,1,,1,0,11,False
+189,p13_free,decode,工程,工程,工程,1,,1,,1,0,3,False
+190,p13_free,parse,西北,"西北 = CO-ANT/<西,北>","西北 = MH-LOC/<西,北>",0,0,1,,1,0,12,False
+191,p13_free,validity,西北,"INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<西,北>",1,1,,1,1,0,11,False
+192,p13_free,parse,另一方面,"另一方面 = SUF/<MH/<另一,方>,面>","另一方面 = MH/<另,一方面>",0,0,1,,1,0,12,False
+193,p13_free,decode,另一方面,另一方面,另一方面,1,,1,,1,0,3,False
+194,p13_free,parse,一方面,"一方面 = SUF/<MH/<一,方>,面>","一方面 = MH/<一,方面>",0,0,1,,1,0,10,False
+195,p13_free,validity,一方面,"INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<MH/<一,方>,面>",1,1,,1,1,0,14,False
+196,p13_free,parse,不能不,"不能不 = MH-ADV/<不,MH-ADV/<能,不>>","不能不 = MH-ADV/<不能,不>",0,0,1,,1,0,12,False
+197,p13_free,decode,不能不,不能不,不能不,1,,1,,1,0,3,False
+198,p13_free,parse,资本主义,"资本主义 = SUF/<CO-SYN/<资,本>,主义>","资本主义 = SUF/<资本,主义>",0,0,1,,1,0,13,False
+199,p13_free,decode,资本主义,资本主义,资本主义,1,,1,,1,0,4,False
+0,p13_xgrammar,parse,性质,"性质 = CO-SYN/<性,质>","性质 = CO-SYN/<性,质>",1,1,1,,1,0,12,False
+1,p13_xgrammar,validity,性质,"INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<性,质>",1,1,,1,1,0,11,False
+2,p13_xgrammar,parse,专业,"专业 = MH/<专,业>","专业 = CO-SYN/<专,业>",0,0,1,,1,0,11,False
+3,p13_xgrammar,validity,专业,"INVALID; MH/<专,业>","INVALID; MH/<专,业>",1,1,,1,1,0,9,False
+4,p13_xgrammar,parse,带来,"带来 = DC/<带,来>","带来 = DC/<带,来>",1,1,1,,1,0,10,False
+5,p13_xgrammar,validity,带来,VALID; -,VALID; -,1,1,,1,1,0,4,False
+6,p13_xgrammar,parse,典型,"典型 = MH-ATT/<典,型>","典型 = CO-SYN/<典,型>",0,0,1,,1,0,12,False
+7,p13_xgrammar,decode,典型,典型,典型,1,,1,,1,0,3,False
+8,p13_xgrammar,parse,外国,"外国 = MH-CLS/<外,国>","外国 = MH-ATT/<外,国>",0,0,1,,1,0,12,False
+9,p13_xgrammar,decode,外国,外国,外国,1,,1,,1,0,3,False
+10,p13_xgrammar,parse,听到,"听到 = RC/<听,到>","听到 = RC/<听,到>",1,1,1,,1,0,10,False
+11,p13_xgrammar,decode,听到,听到,听到,1,,1,,1,0,2,False
+12,p13_xgrammar,parse,分布,"分布 = VO/<分,布>","分布 = CO-SYN/<分,布>",0,0,1,,1,0,11,False
+13,p13_xgrammar,decode,分布,分布,分布,1,,1,,1,0,2,False
+14,p13_xgrammar,parse,从而,"从而 = PRE/<从,而>","从而 = MH/<从,而>",0,0,1,,1,0,10,False
+15,p13_xgrammar,decode,从而,从而,从而,1,,1,,1,0,3,False
+16,p13_xgrammar,parse,中央,"中央 = CO/<中,央>","中央 = MH-LOC/<中,央>",0,0,1,,1,0,11,False
+17,p13_xgrammar,decode,中央,中央,中央,1,,1,,1,0,2,False
+18,p13_xgrammar,parse,空中,"空中 = MH-LOC/<空,中>","空中 = MH-LOC/<空,中>",1,1,1,,1,0,12,False
+19,p13_xgrammar,decode,空中,空中,空中,1,,1,,1,0,3,False
+20,p13_xgrammar,parse,头脑,"头脑 = CO-CAT/<头,脑>","头脑 = CO-SYN/<头,脑>",0,0,1,,1,0,12,False
+21,p13_xgrammar,decode,头脑,头脑,头脑,1,,1,,1,0,3,False
+22,p13_xgrammar,parse,兄弟,"兄弟 = CO-ANT/<兄,弟>","兄弟 = CO-SYN/<兄,弟>",0,0,1,,1,0,11,False
+23,p13_xgrammar,validity,兄弟,"INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<兄,弟>",1,1,,1,1,0,11,False
+24,p13_xgrammar,parse,微微,微微 = RED-DEG/<微>,微微 = RED-DEG/<微>,1,1,1,,1,0,11,False
+25,p13_xgrammar,validity,微微,VALID; -,INVALID; RED-DEG/<微>,0,0,,0,1,0,10,False
+26,p13_xgrammar,parse,姐姐,姐姐 = RED-KIN/<姐>,姐姐 = RED-KIN/<姐>,1,1,1,,1,0,10,False
+27,p13_xgrammar,validity,姐姐,VALID; -,VALID; -,1,1,,1,1,0,4,False
+28,p13_xgrammar,parse,优势,"优势 = CO-SYN/<优,势>","优势 = CO-SYN/<优,势>",1,1,1,,1,0,11,False
+29,p13_xgrammar,decode,优势,优势,优势,1,,1,,1,0,3,False
+30,p13_xgrammar,parse,心情,"心情 = MH/<心,情>","心情 = CO-SYN/<心,情>",0,0,1,,1,0,12,False
+31,p13_xgrammar,decode,心情,心情,心情,1,,1,,1,0,3,False
+32,p13_xgrammar,parse,希望,"希望 = VO/<希,望>","希望 = CO-SYN/<希,望>",0,0,1,,1,0,11,False
+33,p13_xgrammar,validity,希望,"INVALID; VO/<希,望>","INVALID; VO/<希,望>",1,1,,1,1,0,9,False
+34,p13_xgrammar,parse,科研,"科研 = MH-CLS/<科,研>","科研 = CO-SYN/<科,研>",0,0,1,,1,0,12,False
+35,p13_xgrammar,validity,科研,VALID; -,VALID; -,1,1,,1,1,0,4,False
+36,p13_xgrammar,parse,也就是说,"也就是说 = MH-ADV/<也就是,说>","也就是说 = MH/<也,就是说>",0,0,1,,1,0,12,False
+37,p13_xgrammar,decode,也就是说,也就是说,也就是说,1,,1,,1,0,4,False
+38,p13_xgrammar,parse,写出,"写出 = RC/<写,出>","写出 = RC/<写,出>",1,1,1,,1,0,10,False
+39,p13_xgrammar,decode,写出,写出,写出,1,,1,,1,0,3,False
+40,p13_xgrammar,parse,国营,"国营 = MH-ATT/<国,营>","国营 = MH-ATT/<国,营>",1,1,1,,1,0,12,False
+41,p13_xgrammar,validity,国营,"INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<国,营>",1,1,,1,1,0,11,False
+42,p13_xgrammar,parse,海上,"海上 = MH-LOC/<海,上>","海上 = MH-LOC/<海,上>",1,1,1,,1,0,12,False
+43,p13_xgrammar,decode,海上,海上,海上,1,,1,,1,0,3,False
+44,p13_xgrammar,parse,行动,"行动 = CO/<行,动>","行动 = CO-SYN/<行,动>",0,0,1,,1,0,11,False
+45,p13_xgrammar,validity,行动,VALID; -,VALID; -,1,1,,1,1,0,4,False
+46,p13_xgrammar,parse,提出,"提出 = DC/<提,出>","提出 = VO/<提,出>",0,0,1,,1,0,9,False
+47,p13_xgrammar,validity,提出,VALID; -,VALID; -,1,1,,1,1,0,4,False
+48,p13_xgrammar,parse,实验,"实验 = CO-SYN/<实,验>","实验 = CO-SYN/<试,验>",0,0,1,,1,0,11,False
+49,p13_xgrammar,decode,实验,实验,实验,1,,1,,1,0,3,False
+50,p13_xgrammar,parse,模型,"模型 = MH/<模,型>","模型 = CO-SYN/<模,型>",0,0,1,,1,0,11,False
+51,p13_xgrammar,decode,模型,模型,模型,1,,1,,1,0,2,False
+52,p13_xgrammar,parse,进口,"进口 = VO/<进,口>","进口 = CO-SYN/<进,口>",0,0,1,,1,0,12,False
+53,p13_xgrammar,validity,进口,VALID; -,VALID; -,1,1,,1,1,0,4,False
+54,p13_xgrammar,parse,土壤,"土壤 = CO-CAT/<土,壤>","土壤 = MH-CLS/<土,壤>",0,0,1,,1,0,14,False
+55,p13_xgrammar,decode,土壤,土壤,土壤,1,,1,,1,0,4,False
+56,p13_xgrammar,parse,原料,"原料 = MH-CLS/<原,料>","原料 = MH-CLS/<原,料>",1,1,1,,1,0,12,False
+57,p13_xgrammar,validity,原料,"INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<原,料>",1,1,,1,1,0,11,False
+58,p13_xgrammar,parse,秩序,"秩序 = CO-SYN/<秩,序>","秩序 = CO-SYN/<秩,序>",1,1,1,,1,0,14,False
+59,p13_xgrammar,decode,秩序,秩序,秩序,1,,1,,1,0,4,False
+60,p13_xgrammar,parse,正在,"正在 = MH-ADV/<正,在>","正在 = MH/<正,在>",0,0,1,,1,0,9,False
+61,p13_xgrammar,decode,正在,正在,正在,1,,1,,1,0,2,False
+62,p13_xgrammar,parse,看到,"看到 = RC/<看,到>","看到 = RC/<看,到>",1,1,1,,1,0,9,False
+63,p13_xgrammar,decode,看到,看到,看到,1,,1,,1,0,2,False
+64,p13_xgrammar,parse,直线,"直线 = MH-ATT/<直,线>","直线 = MH-CLS/<直,线>",0,0,1,,1,0,12,False
+65,p13_xgrammar,validity,直线,VALID; -,VALID; -,1,1,,1,1,0,4,False
+66,p13_xgrammar,parse,男女,"男女 = CO-ANT/<男,女>","男女 = CO-ANT/<男,女>",1,1,1,,1,0,12,False
+67,p13_xgrammar,decode,男女,男女,男女,1,,1,,1,0,3,False
+68,p13_xgrammar,parse,四十,"四十 = MH/<四,十>","四十 = MH/<四,十>",1,1,1,,1,0,10,False
+69,p13_xgrammar,validity,四十,VALID; -,VALID; -,1,1,,1,1,0,4,False
+70,p13_xgrammar,parse,门口,"门口 = MH-LOC/<门,口>","门口 = MH-LOC/<门,口>",1,1,1,,1,0,12,False
+71,p13_xgrammar,decode,门口,门口,门口,1,,1,,1,0,3,False
+72,p13_xgrammar,parse,所谓,"所谓 = PRE/<所,谓>","所谓 = MH/<所,谓>",0,0,1,,1,0,10,False
+73,p13_xgrammar,decode,所谓,所谓,所谓,1,,1,,1,0,3,False
+74,p13_xgrammar,parse,道路,"道路 = CO/<道,路>","道路 = CO-SYN/<道,路>",0,0,1,,1,0,11,False
+75,p13_xgrammar,validity,道路,VALID; -,VALID; -,1,1,,1,1,0,4,False
+76,p13_xgrammar,parse,离开,"离开 = DC/<离,开>","离开 = DC/<离,开>",1,1,1,,1,0,9,False
+77,p13_xgrammar,decode,离开,离开,离开,1,,1,,1,0,2,False
+78,p13_xgrammar,parse,适宜,"适宜 = CO-SYN/<适,宜>","适宜 = MH-ADV/<适,宜>",0,0,1,,1,0,12,False
+79,p13_xgrammar,decode,适宜,适宜,适宜,1,,1,,1,0,3,False
+80,p13_xgrammar,parse,好好,好好 = RED-DEG/<好>,好好 = RED-DEG/<好>,1,1,1,,1,0,11,False
+81,p13_xgrammar,decode,好好,好好,好好,1,,1,,1,0,3,False
+82,p13_xgrammar,parse,里面,"里面 = SUF/<里,面>","里面 = MH-LOC/<里,面>",0,0,1,,1,0,11,False
+83,p13_xgrammar,decode,里面,里面,里面,1,,1,,1,0,2,False
+84,p13_xgrammar,parse,垄断,"垄断 = VO/<垄,断>","垄断 = CO-SYN/<垄,断>",0,0,1,,1,0,14,False
+85,p13_xgrammar,validity,垄断,"INVALID; VO/<垄,断>","INVALID; VO/<垄,断>",1,1,,1,1,0,10,False
+86,p13_xgrammar,parse,政府,"政府 = MH-CLS/<政,府>","政府 = CO-SYN/<政,府>",0,0,1,,1,0,11,False
+87,p13_xgrammar,validity,政府,"INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<政,府>",1,1,,1,1,0,11,False
+88,p13_xgrammar,parse,可以说,"可以说 = MH-ADV/<可以,说>","可以说 = MH/<可以,说>",0,0,1,,1,0,10,False
+89,p13_xgrammar,validity,可以说,"INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<可以,说>",1,1,,1,1,0,11,False
+90,p13_xgrammar,parse,加快,"加快 = RC/<加,快>","加快 = RC/<加,快>",1,1,1,,1,0,10,False
+91,p13_xgrammar,validity,加快,"INVALID; RC/<加,快>","INVALID; RC/<加,快>",1,1,,1,1,0,9,False
+92,p13_xgrammar,parse,奶奶,奶奶 = RED-KIN/<奶>,奶奶 = RED-KIN/<奶>,1,1,1,,1,0,10,False
+93,p13_xgrammar,validity,奶奶,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶>,1,1,,1,1,0,9,False
+94,p13_xgrammar,parse,许多,"许多 = MH/<许,多>","许多 = MH/<多,些>",0,0,1,,1,0,9,False
+95,p13_xgrammar,validity,许多,VALID; -,VALID; -,1,1,,1,1,0,4,False
+96,p13_xgrammar,parse,言语,"言语 = CO-SYN/<言,语>","言语 = CO-SYN/<言,语>",1,1,1,,1,0,12,False
+97,p13_xgrammar,validity,言语,"INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>",1,1,,1,1,0,11,False
+98,p13_xgrammar,parse,少量,"少量 = MH-ATT/<少,量>","少量 = MH/<少,量>",0,0,1,,1,0,10,False
+99,p13_xgrammar,validity,少量,VALID; -,VALID; -,1,1,,1,1,0,4,False
+100,p13_xgrammar,parse,句子,"句子 = SUF/<句,子>","句子 = SUF/<句,子>",1,1,1,,1,0,11,False
+101,p13_xgrammar,decode,句子,句子,句子,1,,1,,1,0,3,False
+102,p13_xgrammar,parse,下午,"下午 = MH-LOC/<下,午>","下午 = MH/<下,午>",0,0,1,,1,0,10,False
+103,p13_xgrammar,validity,下午,"INVALID; MH-LOC/<下,午>",VALID; -,0,0,,0,1,0,4,False
+104,p13_xgrammar,parse,区别,"区别 = VO/<区,别>","区别 = CO-SYN/<区,别>",0,0,1,,1,0,12,False
+105,p13_xgrammar,validity,区别,"INVALID; VO/<区,别>","INVALID; VO/<区,别>",1,1,,1,1,0,9,False
+106,p13_xgrammar,parse,战争,"战争 = CO/<战,争>","战争 = CO-SYN/<战,争>",0,0,1,,1,0,11,False
+107,p13_xgrammar,decode,战争,战争,战争,1,,1,,1,0,2,False
+108,p13_xgrammar,parse,宇宙,"宇宙 = CO-CAT/<宇,宙>","宇宙 = MH-CLS/<宇,宙>",0,0,1,,1,0,12,False
+109,p13_xgrammar,decode,宇宙,宇宙,宇宙,1,,1,,1,0,3,False
+110,p13_xgrammar,parse,四川,"四川 = MH/<四,川>","四川 = MH/<四,川>",1,1,1,,1,0,10,False
+111,p13_xgrammar,validity,四川,VALID; -,VALID; -,1,1,,1,1,0,4,False
+112,p13_xgrammar,parse,小说,"小说 = MH-CLS/<小,说>","小说 = MH-CLS/<小,说>",1,1,1,,1,0,11,False
+113,p13_xgrammar,validity,小说,"INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<小,说>",1,1,,1,1,0,11,False
+114,p13_xgrammar,parse,向前,"向前 = DC/<向,前>","向前 = MH/<向,前>",0,0,1,,1,0,10,False
+115,p13_xgrammar,decode,向前,向前,向前,1,,1,,1,0,3,False
+116,p13_xgrammar,parse,形式,"形式 = CO-SYN/<形,式>","形式 = CO-SYN/<形,式>",1,1,1,,1,0,11,False
+117,p13_xgrammar,decode,形式,形式,形式,1,,1,,1,0,2,False
+118,p13_xgrammar,parse,相对,"相对 = MH-ADV/<相,对>","相对 = MH-ADV/<相,对>",1,1,1,,1,0,12,False
+119,p13_xgrammar,validity,相对,VALID; -,VALID; -,1,1,,1,1,0,4,False
+120,p13_xgrammar,parse,走到,"走到 = RC/<走,到>","走到 = DC/<走,到>",0,0,1,,1,0,10,False
+121,p13_xgrammar,decode,走到,走到,走到,1,,1,,1,0,3,False
+122,p13_xgrammar,parse,两者,"两者 = SUF/<两,者>","两者 = SUF/<两,者>",1,1,1,,1,0,11,False
+123,p13_xgrammar,decode,两者,两者,两者,1,,1,,1,0,3,False
+124,p13_xgrammar,parse,小孩,"小孩 = MH-ATT/<小,孩>","小孩 = SUF/<小,孩>",0,0,1,,1,0,11,False
+125,p13_xgrammar,validity,小孩,"INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<小,孩>",1,1,,1,1,0,11,False
+126,p13_xgrammar,parse,呼吸,"呼吸 = CO-ANT/<呼,吸>","呼吸 = CO-SYN/<呼,吸>",0,0,1,,1,0,12,False
+127,p13_xgrammar,decode,呼吸,呼吸,呼吸,1,,1,,1,0,3,False
+128,p13_xgrammar,parse,生产,"生产 = CO-SYN/<生,产>","生产 = CO-SYN/<生,产>",1,1,1,,1,0,11,False
+129,p13_xgrammar,validity,生产,VALID; -,VALID; -,1,1,,1,1,0,4,False
+130,p13_xgrammar,parse,这次,"这次 = MH/<这,次>","这次 = MH/<这,次>",1,1,1,,1,0,10,False
+131,p13_xgrammar,validity,这次,VALID; -,VALID; -,1,1,,1,1,0,4,False
+132,p13_xgrammar,parse,拥有,"拥有 = VO/<拥,有>","拥有 = CO-SYN/<有,有>",0,0,1,,1,0,11,False
+133,p13_xgrammar,validity,拥有,"INVALID; VO/<拥,有>","INVALID; VO/<拥,有>",1,1,,1,1,0,9,False
+134,p13_xgrammar,parse,旁边,"旁边 = MH-LOC/<旁,边>","旁边 = MH-LOC/<旁,边>",1,1,1,,1,0,12,False
+135,p13_xgrammar,decode,旁边,旁边,旁边,1,,1,,1,0,3,False
+136,p13_xgrammar,parse,二氧化碳,"二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = MH-CLS/<二氧化,碳>",1,1,1,,1,0,18,False
+137,p13_xgrammar,validity,二氧化碳,"INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<二氧化,碳>",1,1,,1,1,0,14,False
+138,p13_xgrammar,parse,很少,"很少 = MH-ADV/<很,少>","很少 = MH/<很,少>",0,0,1,,1,0,10,False
+139,p13_xgrammar,validity,很少,"INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>",1,1,,1,1,0,11,False
+140,p13_xgrammar,parse,制成,"制成 = RC/<制,成>","制成 = RC/<制,成>",1,1,1,,1,0,10,False
+141,p13_xgrammar,validity,制成,"INVALID; RC/<制,成>","INVALID; RC/<制,成>",1,1,,1,1,0,9,False
+142,p13_xgrammar,parse,尽管,"尽管 = PRE/<尽,管>","尽管 = MH-ADV/<尽,管>",0,0,1,,1,0,12,False
+143,p13_xgrammar,decode,尽管,尽管,尽管,1,,1,,1,0,2,False
+144,p13_xgrammar,parse,资源,"资源 = CO/<资,源>","资源 = CO-SYN/<资,源>",0,0,1,,1,0,11,False
+145,p13_xgrammar,validity,资源,"INVALID; CO/<资,源>","INVALID; CO/<资,源>",1,1,,1,1,0,9,False
+146,p13_xgrammar,parse,坐下,"坐下 = DC/<坐,下>","坐下 = DC/<坐,下>",1,1,1,,1,0,10,False
+147,p13_xgrammar,decode,坐下,坐下,坐下,1,,1,,1,0,3,False
+148,p13_xgrammar,parse,支配,"支配 = CO-SYN/<支,配>","支配 = CO-SYN/<支,配>",1,1,1,,1,0,12,False
+149,p13_xgrammar,validity,支配,VALID; -,VALID; -,1,1,,1,1,0,4,False
+150,p13_xgrammar,parse,大大,大大 = RED-DEG/<大>,大大 = RED-DEG/<大>,1,1,1,,1,0,11,False
+151,p13_xgrammar,validity,大大,VALID; -,INVALID; RED-DEG/<大>,0,0,,0,1,0,10,False
+152,p13_xgrammar,parse,例子,"例子 = SUF/<例,子>","例子 = MH/<例,子>",0,0,1,,1,0,10,False
+153,p13_xgrammar,decode,例子,例子,例子,1,,1,,1,0,3,False
+154,p13_xgrammar,parse,实际,"实际 = MH/<实,际>","实际 = MH-ATT/<实,际>",0,0,1,,1,0,11,False
+155,p13_xgrammar,validity,实际,"INVALID; MH/<实,际>","INVALID; MH/<实,际>",1,1,,1,1,0,9,False
+156,p13_xgrammar,parse,绿色,"绿色 = MH-ATT/<绿,色>","绿色 = MH-ATT/<绿,色>",1,1,1,,1,0,12,False
+157,p13_xgrammar,decode,绿色,绿色,绿色,1,,1,,1,0,3,False
+158,p13_xgrammar,parse,说道,"说道 = VO/<说,道>","说道 = VO/<说,到>",0,0,1,,1,0,9,False
+159,p13_xgrammar,decode,说道,说道,说道,1,,1,,1,0,2,False
+160,p13_xgrammar,parse,戏剧,"戏剧 = CO-CAT/<戏,剧>","戏剧 = MH-CLS/<戏,剧>",0,0,1,,1,0,12,False
+161,p13_xgrammar,validity,戏剧,VALID; -,VALID; -,1,1,,1,1,0,4,False
+162,p13_xgrammar,parse,社会主义社会,"社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = MH-CLS/<社会主义,社会>",1,1,1,,1,0,14,False
+163,p13_xgrammar,decode,社会主义社会,社会主义社会,社会主义社会,1,,1,,1,0,4,False
+164,p13_xgrammar,parse,教学,"教学 = CO-SYN/<教,学>","教学 = CO-SYN/<教,学>",1,1,1,,1,0,11,False
+165,p13_xgrammar,validity,教学,VALID; -,VALID; -,1,1,,1,1,0,4,False
+166,p13_xgrammar,parse,没有,"没有 = MH-ADV/<没,有>","没有 = MH-ADV/<有,不>",0,0,1,,1,0,11,False
+167,p13_xgrammar,decode,没有,没有,没有,1,,1,,1,0,2,False
+168,p13_xgrammar,parse,当地,"当地 = MH-LOC/<当,地>","当地 = MH-LOC/<当,地>",1,1,1,,1,0,12,False
+169,p13_xgrammar,decode,当地,当地,当地,1,,1,,1,0,3,False
+170,p13_xgrammar,parse,平均,"平均 = RC/<平,均>","平均 = CO-SYN/<平,均>",0,0,1,,1,0,11,False
+171,p13_xgrammar,decode,平均,平均,平均,1,,1,,1,0,2,False
+172,p13_xgrammar,parse,叔叔,叔叔 = RED-KIN/<叔>,叔叔 = RED-KIN/<叔>,1,1,1,,1,0,10,False
+173,p13_xgrammar,validity,叔叔,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,1,1,,1,1,0,9,False
+174,p13_xgrammar,parse,去年,"去年 = MH/<去,年>","去年 = MH/<去,年>",1,1,1,,1,0,10,False
+175,p13_xgrammar,validity,去年,"INVALID; MH/<去,年>","INVALID; MH/<去,年>",1,1,,1,1,0,9,False
+176,p13_xgrammar,parse,天然,"天然 = SUF/<天,然>","天然 = MH-ATT/<天,然>",0,0,1,,1,0,12,False
+177,p13_xgrammar,decode,天然,天然,天然,1,,1,,1,0,3,False
+178,p13_xgrammar,parse,意见,"意见 = CO/<意,见>","意见 = CO-SYN/<意,见>",0,0,1,,1,0,11,False
+179,p13_xgrammar,decode,意见,意见,意思,0,,0,,1,0,2,False
+180,p13_xgrammar,parse,进入,"进入 = DC/<进,入>","进入 = DC/<进,入>",1,1,1,,1,0,9,False
+181,p13_xgrammar,decode,进入,进入,进入,1,,1,,1,0,3,False
+182,p13_xgrammar,parse,规则,"规则 = CO-SYN/<规,则>","规则 = CO-SYN/<规,则>",1,1,1,,1,0,12,False
+183,p13_xgrammar,validity,规则,VALID; -,VALID; -,1,1,,1,1,0,4,False
+184,p13_xgrammar,parse,有机,"有机 = VO/<有,机>","有机 = MH-ATT/<有,机>",0,0,1,,1,0,12,False
+185,p13_xgrammar,validity,有机,"INVALID; VO/<有,机>","INVALID; VO/<有,机>",1,1,,1,1,0,9,False
+186,p13_xgrammar,parse,生动,"生动 = MH-ATT/<生,动>","生动 = CO-SYN/<生,动>",0,0,1,,1,0,12,False
+187,p13_xgrammar,validity,生动,VALID; -,VALID; -,1,1,,1,1,0,4,False
+188,p13_xgrammar,parse,工程,"工程 = MH-CLS/<工,程>","工程 = CO-SYN/<工,程>",0,0,1,,1,0,11,False
+189,p13_xgrammar,decode,工程,工程,工程,1,,1,,1,0,3,False
+190,p13_xgrammar,parse,西北,"西北 = CO-ANT/<西,北>","西北 = MH-LOC/<西,北>",0,0,1,,1,0,12,False
+191,p13_xgrammar,validity,西北,"INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<西,北>",1,1,,1,1,0,11,False
+192,p13_xgrammar,parse,另一方面,"另一方面 = SUF/<MH/<另一,方>,面>","另一方面 = MH/<另,一方面>",0,0,1,,1,0,12,False
+193,p13_xgrammar,decode,另一方面,另一方面,另一方面,1,,1,,1,0,3,False
+194,p13_xgrammar,parse,一方面,"一方面 = SUF/<MH/<一,方>,面>","一方面 = MH/<一,方面>",0,0,1,,1,0,10,False
+195,p13_xgrammar,validity,一方面,"INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<MH/<一,方>,面>",1,1,,1,1,0,14,False
+196,p13_xgrammar,parse,不能不,"不能不 = MH-ADV/<不,MH-ADV/<能,不>>","不能不 = MH-ADV/<不能,不>",0,0,1,,1,0,12,False
+197,p13_xgrammar,decode,不能不,不能不,不能不,1,,1,,1,0,3,False
+198,p13_xgrammar,parse,资本主义,"资本主义 = SUF/<CO-SYN/<资,本>,主义>","资本主义 = SUF/<资本,主义>",0,0,1,,1,0,13,False
+199,p13_xgrammar,decode,资本主义,资本主义,资本主义,1,,1,,1,0,4,False

@@ -1,0 +1,28 @@
+{
+  "experiment": "P13",
+  "domain": "SWWC-BNF",
+  "name": "P13_SWWC_11122026_COMPARATIVO_COMPLETO",
+  "date_training": "2026-12-11",
+  "date_metadata_review": "2026-12-12",
+  "base_model": "meta-llama/Meta-Llama-3-8B-Instruct",
+  "training_words": 1800,
+  "training_instructions": 3600,
+  "validation_words": 100,
+  "validation_instructions": 200,
+  "evaluation_conditions": [
+    "p13_free",
+    "p13_xgrammar"
+  ],
+  "evaluation_predictions": 400,
+  "training_adapter_included": true,
+  "base_weights_included": false,
+  "original_zip_sha256": "aa1d918591f91927f4bb97da72e706a7ef50fba8c6745c35dadc9ceeda7f62c0",
+  "historical_metadata_note": "Identificador original P09_SWWC_1800 era erro do preparador; copiado integralmente em proveniencia.",
+  "source_script_note": "Os scripts incluídos são cópias de referência dos arquivos desta conversa; não há comprovação do hash do código exato executado na sessão Kaggle.",
+  "reproducibility_note": "Codigo de referencia; nao ha identificador/hash da versao exata executada no Kaggle. Script de treinamento teve somente comentarios ajustados para refletir 450 passos observados.",
+  "actual_training_steps": 450,
+  "epochs": 2,
+  "warmup_steps": 27,
+  "evaluation_conditions_count": 2,
+  "evaluation_conditions_note": "Somente p13_free e p13_xgrammar; linha de base original pertence ao P09."
+}

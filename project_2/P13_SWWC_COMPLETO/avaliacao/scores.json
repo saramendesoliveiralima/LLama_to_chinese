@@ -1,0 +1,106 @@
+{
+  "run": "P13_SWWC",
+  "status": "COMPLETO",
+  "completed": 400,
+  "expected": 400,
+  "conditions": {
+    "p13_free": {
+      "correct": 139,
+      "n": 200,
+      "accuracy": 0.695,
+      "wilson_95": [
+        0.628013,
+        0.754637
+      ],
+      "F_n": 200,
+      "D_n": 0,
+      "by_task": {
+        "parse": {
+          "correct": 43,
+          "n": 100,
+          "accuracy": 0.43,
+          "wilson_95": [
+            0.337331,
+            0.527848
+          ],
+          "F_n": 100,
+          "D_n": 0
+        },
+        "decode": {
+          "correct": 50,
+          "n": 51,
+          "accuracy": 0.9803921568627451,
+          "wilson_95": [
+            0.896952,
+            0.99653
+          ],
+          "F_n": 51,
+          "D_n": 0
+        },
+        "validity": {
+          "correct": 46,
+          "n": 49,
+          "accuracy": 0.9387755102040817,
+          "wilson_95": [
+            0.834793,
+            0.97896
+          ],
+          "F_n": 49,
+          "D_n": 0
+        }
+      }
+    },
+    "p13_xgrammar": {
+      "correct": 139,
+      "n": 200,
+      "accuracy": 0.695,
+      "wilson_95": [
+        0.628013,
+        0.754637
+      ],
+      "F_n": 200,
+      "D_n": 0,
+      "by_task": {
+        "parse": {
+          "correct": 43,
+          "n": 100,
+          "accuracy": 0.43,
+          "wilson_95": [
+            0.337331,
+            0.527848
+          ],
+          "F_n": 100,
+          "D_n": 0
+        },
+        "decode": {
+          "correct": 50,
+          "n": 51,
+          "accuracy": 0.9803921568627451,
+          "wilson_95": [
+            0.896952,
+            0.99653
+          ],
+          "F_n": 51,
+          "D_n": 0
+        },
+        "validity": {
+          "correct": 46,
+          "n": 49,
+          "accuracy": 0.9387755102040817,
+          "wilson_95": [
+            0.834793,
+            0.97896
+          ],
+          "F_n": 49,
+          "D_n": 0
+        }
+      }
+    }
+  },
+  "within_P13_mcnemar": {
+    "n": 200,
+    "A_only": 0,
+    "B_only": 0,
+    "p_exact_two_sided": 1.0
+  }
+}

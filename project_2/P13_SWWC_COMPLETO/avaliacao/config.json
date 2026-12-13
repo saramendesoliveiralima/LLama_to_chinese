@@ -1,0 +1,22 @@
+{
+  "experiment": "P13_SWWC_RESULTADO_COMPLETO",
+  "signature": "72614ee9096c997d5c5c4fd98918a675269ff937e09b5bb3ec648bb31031453d",
+  "base": "meta-llama/Meta-Llama-3-8B-Instruct",
+  "train_sha256": "a173e426cfdf6a3dd44c5820dedebc214279f1fbaf29e3dfc70b9431b3c1746a",
+  "val_sha256": "fecd7e4b2b24ab4bf6090e660498f61a60a62eba632f93045c16441aaa81b451",
+  "adapter_sha256": "b5462e603f56ace2f66dae11e3ef49fb3c8c29fe7b97e09435b1a8a432097513",
+  "p09_validation_reference_sha256": "b9fcd3d92d014e2ec3c3c02583690032cf7afd41af895c5f0b273a37a7991707",
+  "n_validation": 200,
+  "n_expected": 400,
+  "conditions": [
+    "p13_free",
+    "p13_xgrammar"
+  ],
+  "no_training": true,
+  "model_base": "meta-llama/Meta-Llama-3-8B-Instruct",
+  "max_new_tokens": 512,
+  "seed": 20261206,
+  "decoding": "greedy; do_sample=False; temperature=0 (deterministico)",
+  "status": "exploratorio; mesmas 100 palavras do P09; nao e T2-T5",
+  "warning": "P13 ampliou dados e modificou a mistura das tarefas parse/decode; efeito nao atribuivel somente ao N."
+}

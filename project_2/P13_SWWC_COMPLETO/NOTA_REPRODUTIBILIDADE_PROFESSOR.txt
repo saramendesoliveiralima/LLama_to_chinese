@@ -1,0 +1,48 @@
+P13 — SWWC-BNF | DOCUMENTACAO PARA ENVIO A COAUTORES
+DATA TREINAMENTO: 11/12/2026 | REVISAO DOCUMENTAL: 12/12/2026
+
+O QUE ESTA NESTE PACOTE
+- Modelo: adapter QLoRA em adapter_model.safetensors, tokenizador e configuracoes.
+- Treino: 1800 palavras distintas / 3600 instrucoes.
+- Validacao: mesmas 100 palavras do P09 / 200 instrucoes.
+- Inferencia: 400 respostas em 2 condicoes (P13 livre e P13 com XGrammar).
+- Pontuacao: scores.json, respostas_por_item.csv e config.json.
+- Codigos: scripts .py de REFERENCIA, editaveis, para treino e avaliacao.
+- Modelo-base Llama 3 8B Instruct NAO acompanha o pacote (carregamento por HF).
+
+O QUE FOI VERIFICADO
+- Integridade do ZIP; dados e predicoes retidos de pacote P13 original.
+- Registro de treinamento: 2 epocas, 450 passos de otimizacao efetivos, checkpoint
+  selecionado no passo 400, 27 passos de warmup, loss e historico em metricas.json.
+- Script de treinamento: apenas comentarios sobre contagem de passos foram corrigidos;
+  comandos executaveis inalterados; sintaxe dos 2 scripts Python validada.
+- As 400 respostas de avaliacao foram preservadas SEM alteracao.
+
+RESSALVAS METODOLOGICAS IMPORTANTES
+1) Os scripts .py sao COPIAS DE REFERENCIA. Nao existe hash do codigo exato
+   executado no Kaggle; por isso, reprodutibilidade bit-a-bit nao foi certificada.
+   Para reproduzir plenamente, registrar versoes de pacotes, hardware, checkpoint
+   base e ambiente, alem da versao efetivamente executada do notebook.
+2) A avaliacao P13 contem APENAS 2 condicoes ajustadas: livre e com XGrammar.
+   O modelo-base Llama 3 original pertence ao P09; o P13 nao inclui suas
+   400 respostas originais, portanto nao e um 2x2 completo no ZIP isolado.
+3) O P13 reutiliza as 100 palavras de validacao do P09; isso permite a comparacao
+   pareada, mas NAO substitui um teste externo independente / T2-T5.
+4) O P13 incorpora 800 palavras novas (novas instrucoes parse + decode) ao conjunto
+   anterior de 1000. Assim mudou tanto o volume quanto a mistura de tarefas.
+   Nao se pode atribuir causalmente uma eventual diferenca so ao volume de dados.
+5) Os 800 novos gabaritos passaram por filtros automaticos; uma auditoria
+   linguistica humana independente seria desejavel antes de afirmacoes amplas.
+6) O antigo identificador incorreto 'P09_SWWC_1800' foi guardado APENAS em
+   proveniencia/MANIFESTO_PREPARACAO_ORIGINAL.json para rastreabilidade.
+
+RESULTADO INTERNO (P13, em cada condicao)
+- Acerto global: 139/200 (69,5%).
+- Geracao estrutural: 43/100 (43%).
+- Decodificacao: 50/51; validade/correcao: 46/49.
+- Esta e uma VALIDACAO INTERNA exploratoria, nao prova de generalizacao externa.
+
+PARA O PROFESSOR
+O pacote contem dados e resultados efetivamente obtidos; os codigos sao
+editaveis e servem de referencia. A comparacao estatistica P09 x P13 foi
+calculada separadamente e nao integra as metricas do proprio P13.
