@@ -1,0 +1,13 @@
+__pycache__
+.venv/
+packages/
+/training_model/
+.DS_Store
+.vscode/
+.coverage
+.coverage.*
+htmlcov/
+assets/dataset/
+*.parquet
+
+outputs/training_model/

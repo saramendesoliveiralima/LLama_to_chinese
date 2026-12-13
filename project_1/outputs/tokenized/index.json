@@ -1,0 +1,72 @@
+[
+  {
+    "example_number": 1,
+    "word": "社会主义建设",
+    "file": "01_社会主义建设.json",
+    "character_count": 6,
+    "word_count": 1
+  },
+  {
+    "example_number": 2,
+    "word": "社会主义社会",
+    "file": "02_社会主义社会.json",
+    "character_count": 6,
+    "word_count": 1
+  },
+  {
+    "example_number": 3,
+    "word": "社会主义制度",
+    "file": "03_社会主义制度.json",
+    "character_count": 6,
+    "word_count": 1
+  },
+  {
+    "example_number": 4,
+    "word": "马克思主义",
+    "file": "04_马克思主义.json",
+    "character_count": 5,
+    "word_count": 1
+  },
+  {
+    "example_number": 5,
+    "word": "中国共产党",
+    "file": "05_中国共产党.json",
+    "character_count": 5,
+    "word_count": 1
+  },
+  {
+    "example_number": 6,
+    "word": "劳动生产率",
+    "file": "06_劳动生产率.json",
+    "character_count": 5,
+    "word_count": 1
+  },
+  {
+    "example_number": 7,
+    "word": "社会主义",
+    "file": "07_社会主义.json",
+    "character_count": 4,
+    "word_count": 1
+  },
+  {
+    "example_number": 8,
+    "word": "资本主义",
+    "file": "08_资本主义.json",
+    "character_count": 4,
+    "word_count": 1
+  },
+  {
+    "example_number": 9,
+    "word": "资产阶级",
+    "file": "09_资产阶级.json",
+    "character_count": 4,
+    "word_count": 1
+  },
+  {
+    "example_number": 10,
+    "word": "无产阶级",
+    "file": "10_无产阶级.json",
+    "character_count": 4,
+    "word_count": 1
+  }
+]

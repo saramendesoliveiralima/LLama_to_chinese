@@ -1,0 +1,747 @@
+{
+  "numero": 3,
+  "origem": "src/app_experimento/phrases.json",
+  "frase": "中国人民发展生产",
+  "tokens": [
+    "中国人",
+    "民",
+    "发展",
+    "生产"
+  ],
+  "decodificacao": {
+    "text": "中国人民发展生产",
+    "words": [
+      {
+        "word": "中国人",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"中国\"}, \"r\": {\"v\": \"人\"}, \"op\": \"MH\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "中国"
+          },
+          "r": {
+            "v": "人"
+          },
+          "op": "MH",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "中",
+            "depth": 0,
+            "swpc_components": [
+              "中"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Kz",
+                "char": "中"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Kz",
+              "char": "中"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "国",
+            "depth": 0,
+            "swpc_components": [
+              "国"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Lz",
+                "char": "国"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Lz",
+              "char": "国"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "人",
+            "depth": 0,
+            "swpc_components": [
+              "人"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Wz",
+                "char": "人"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Wz",
+              "char": "人"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "中",
+          "国",
+          "人"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "民",
+        "decoded": true,
+        "swc_expression": "{\"v\": \"民\", \"op\": \"Char\"}",
+        "word_structure": {
+          "v": "民",
+          "op": "Char"
+        },
+        "characters": [
+          {
+            "char": "民",
+            "depth": 0,
+            "swpc_components": [
+              "民"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Nz",
+                "char": "民"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Nz",
+              "char": "民"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "民"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "发展",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"发\"}, \"r\": {\"v\": \"展\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "发"
+          },
+          "r": {
+            "v": "展"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "发",
+            "depth": 0,
+            "swpc_components": [
+              "发"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Vz",
+                "char": "发"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Vz",
+              "char": "发"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "展",
+            "depth": 0,
+            "swpc_components": [
+              "展"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Na",
+                "char": "展"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Na",
+              "char": "展"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "发",
+          "展"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "生产",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"生\"}, \"r\": {\"v\": \"产\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "生"
+          },
+          "r": {
+            "v": "产"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "生",
+            "depth": 0,
+            "swpc_components": [
+              "生"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Tg",
+                "char": "生"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Tg",
+              "char": "生"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "产",
+            "depth": 0,
+            "swpc_components": [
+              "产"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Uz",
+                "char": "产"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Uz",
+              "char": "产"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "生",
+          "产"
+        ],
+        "has_word_mapping": true
+      }
+    ],
+    "word_level": [
+      {
+        "word": "中国人",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"中国\"}, \"r\": {\"v\": \"人\"}, \"op\": \"MH\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "中国"
+          },
+          "r": {
+            "v": "人"
+          },
+          "op": "MH",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "中",
+            "depth": 0,
+            "swpc_components": [
+              "中"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Kz",
+                "char": "中"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Kz",
+              "char": "中"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "国",
+            "depth": 0,
+            "swpc_components": [
+              "国"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Lz",
+                "char": "国"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Lz",
+              "char": "国"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "人",
+            "depth": 0,
+            "swpc_components": [
+              "人"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Wz",
+                "char": "人"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Wz",
+              "char": "人"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "中",
+          "国",
+          "人"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "民",
+        "decoded": true,
+        "swc_expression": "{\"v\": \"民\", \"op\": \"Char\"}",
+        "word_structure": {
+          "v": "民",
+          "op": "Char"
+        },
+        "characters": [
+          {
+            "char": "民",
+            "depth": 0,
+            "swpc_components": [
+              "民"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Nz",
+                "char": "民"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Nz",
+              "char": "民"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "民"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "发展",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"发\"}, \"r\": {\"v\": \"展\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "发"
+          },
+          "r": {
+            "v": "展"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "发",
+            "depth": 0,
+            "swpc_components": [
+              "发"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Vz",
+                "char": "发"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Vz",
+              "char": "发"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "展",
+            "depth": 0,
+            "swpc_components": [
+              "展"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Na",
+                "char": "展"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Na",
+              "char": "展"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "发",
+          "展"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "生产",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"生\"}, \"r\": {\"v\": \"产\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "生"
+          },
+          "r": {
+            "v": "产"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "生",
+            "depth": 0,
+            "swpc_components": [
+              "生"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Tg",
+                "char": "生"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Tg",
+              "char": "生"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "产",
+            "depth": 0,
+            "swpc_components": [
+              "产"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Uz",
+                "char": "产"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Uz",
+              "char": "产"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "生",
+          "产"
+        ],
+        "has_word_mapping": true
+      }
+    ],
+    "character_level": [
+      {
+        "position": 0,
+        "char": "中",
+        "depth": 0,
+        "swpc_components": [
+          "中"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Kz",
+            "char": "中"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Kz",
+          "char": "中"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 1,
+        "char": "国",
+        "depth": 0,
+        "swpc_components": [
+          "国"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Lz",
+            "char": "国"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Lz",
+          "char": "国"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 2,
+        "char": "人",
+        "depth": 0,
+        "swpc_components": [
+          "人"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Wz",
+            "char": "人"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Wz",
+          "char": "人"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 3,
+        "char": "民",
+        "depth": 0,
+        "swpc_components": [
+          "民"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Nz",
+            "char": "民"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Nz",
+          "char": "民"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 4,
+        "char": "发",
+        "depth": 0,
+        "swpc_components": [
+          "发"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Vz",
+            "char": "发"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Vz",
+          "char": "发"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 5,
+        "char": "展",
+        "depth": 0,
+        "swpc_components": [
+          "展"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Na",
+            "char": "展"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Na",
+          "char": "展"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 6,
+        "char": "生",
+        "depth": 0,
+        "swpc_components": [
+          "生"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Tg",
+            "char": "生"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Tg",
+          "char": "生"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 7,
+        "char": "产",
+        "depth": 0,
+        "swpc_components": [
+          "产"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Uz",
+            "char": "产"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Uz",
+          "char": "产"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      }
+    ],
+    "word_count": 4,
+    "character_count": 8,
+    "decoded_word_count": 4
+  }
+}

@@ -1,0 +1,977 @@
+{
+  "numero": 100,
+  "origem": "src/app_experimento/phrases.json",
+  "frase": "未来发展属于人民",
+  "tokens": [
+    "未来",
+    "发展",
+    "属于",
+    "人民"
+  ],
+  "decodificacao": {
+    "text": "未来发展属于人民",
+    "words": [
+      {
+        "word": "未来",
+        "decoded": true,
+        "swc_expression": "{\"op\": \"LEX\", \"expr\": {\"l\": {\"v\": \"未\"}, \"r\": {\"v\": \"来\"}, \"op\": \"DC\", \"delim\": \"/\"}}",
+        "word_structure": {
+          "op": "LEX",
+          "expr": {
+            "l": {
+              "v": "未"
+            },
+            "r": {
+              "v": "来"
+            },
+            "op": "DC",
+            "delim": "/"
+          }
+        },
+        "characters": [
+          {
+            "char": "未",
+            "depth": 0,
+            "swpc_components": [
+              "未"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Fy",
+                "char": "未"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Fy",
+              "char": "未"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "来",
+            "depth": 0,
+            "swpc_components": [
+              "来"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Go",
+                "char": "来"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Go",
+              "char": "来"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "未",
+          "来"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "发展",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"发\"}, \"r\": {\"v\": \"展\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "发"
+          },
+          "r": {
+            "v": "展"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "发",
+            "depth": 0,
+            "swpc_components": [
+              "发"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Vz",
+                "char": "发"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Vz",
+              "char": "发"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "展",
+            "depth": 0,
+            "swpc_components": [
+              "展"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Na",
+                "char": "展"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Na",
+              "char": "展"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "发",
+          "展"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "属于",
+        "decoded": true,
+        "swc_expression": "{\"op\": \"LEX\", \"expr\": {\"l\": {\"v\": \"属\"}, \"r\": {\"v\": \"于\"}, \"op\": \"SUF\", \"delim\": \"/\"}}",
+        "word_structure": {
+          "op": "LEX",
+          "expr": {
+            "l": {
+              "v": "属"
+            },
+            "r": {
+              "v": "于"
+            },
+            "op": "SUF",
+            "delim": "/"
+          }
+        },
+        "characters": [
+          {
+            "char": "属",
+            "depth": 0,
+            "swpc_components": [
+              "尸",
+              "禹"
+            ],
+            "swpc_structure": {
+              "op": "DT",
+              "delim": null,
+              "d": {
+                "v": {
+                  "code": "Nd",
+                  "char": "尸"
+                }
+              },
+              "t": {
+                "v": {
+                  "code": "Ei",
+                  "char": "禹"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "DT",
+              "delimiter": null,
+              "children": [
+                {
+                  "position": "t",
+                  "node": {
+                    "type": "component",
+                    "code": "Ei",
+                    "char": "禹"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "尸",
+                "depth": 1,
+                "swpc_components": [
+                  "尸"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Nd",
+                    "char": "尸"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Nd",
+                  "char": "尸"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "禹",
+                "depth": 1,
+                "swpc_components": [
+                  "禹"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ei",
+                    "char": "禹"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ei",
+                  "char": "禹"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "于",
+            "depth": 0,
+            "swpc_components": [
+              "于"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Gf",
+                "char": "于"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Gf",
+              "char": "于"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "尸",
+          "禹",
+          "于"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "人民",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"人\"}, \"r\": {\"v\": \"民\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "人"
+          },
+          "r": {
+            "v": "民"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "人",
+            "depth": 0,
+            "swpc_components": [
+              "人"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Wz",
+                "char": "人"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Wz",
+              "char": "人"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "民",
+            "depth": 0,
+            "swpc_components": [
+              "民"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Nz",
+                "char": "民"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Nz",
+              "char": "民"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "人",
+          "民"
+        ],
+        "has_word_mapping": true
+      }
+    ],
+    "word_level": [
+      {
+        "word": "未来",
+        "decoded": true,
+        "swc_expression": "{\"op\": \"LEX\", \"expr\": {\"l\": {\"v\": \"未\"}, \"r\": {\"v\": \"来\"}, \"op\": \"DC\", \"delim\": \"/\"}}",
+        "word_structure": {
+          "op": "LEX",
+          "expr": {
+            "l": {
+              "v": "未"
+            },
+            "r": {
+              "v": "来"
+            },
+            "op": "DC",
+            "delim": "/"
+          }
+        },
+        "characters": [
+          {
+            "char": "未",
+            "depth": 0,
+            "swpc_components": [
+              "未"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Fy",
+                "char": "未"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Fy",
+              "char": "未"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "来",
+            "depth": 0,
+            "swpc_components": [
+              "来"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Go",
+                "char": "来"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Go",
+              "char": "来"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "未",
+          "来"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "发展",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"发\"}, \"r\": {\"v\": \"展\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "发"
+          },
+          "r": {
+            "v": "展"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "发",
+            "depth": 0,
+            "swpc_components": [
+              "发"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Vz",
+                "char": "发"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Vz",
+              "char": "发"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "展",
+            "depth": 0,
+            "swpc_components": [
+              "展"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Na",
+                "char": "展"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Na",
+              "char": "展"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "发",
+          "展"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "属于",
+        "decoded": true,
+        "swc_expression": "{\"op\": \"LEX\", \"expr\": {\"l\": {\"v\": \"属\"}, \"r\": {\"v\": \"于\"}, \"op\": \"SUF\", \"delim\": \"/\"}}",
+        "word_structure": {
+          "op": "LEX",
+          "expr": {
+            "l": {
+              "v": "属"
+            },
+            "r": {
+              "v": "于"
+            },
+            "op": "SUF",
+            "delim": "/"
+          }
+        },
+        "characters": [
+          {
+            "char": "属",
+            "depth": 0,
+            "swpc_components": [
+              "尸",
+              "禹"
+            ],
+            "swpc_structure": {
+              "op": "DT",
+              "delim": null,
+              "d": {
+                "v": {
+                  "code": "Nd",
+                  "char": "尸"
+                }
+              },
+              "t": {
+                "v": {
+                  "code": "Ei",
+                  "char": "禹"
+                }
+              }
+            },
+            "structure_tree": {
+              "type": "operation",
+              "operator": "DT",
+              "delimiter": null,
+              "children": [
+                {
+                  "position": "t",
+                  "node": {
+                    "type": "component",
+                    "code": "Ei",
+                    "char": "禹"
+                  }
+                }
+              ]
+            },
+            "component_count": 2,
+            "decoded": true,
+            "children": [
+              {
+                "char": "尸",
+                "depth": 1,
+                "swpc_components": [
+                  "尸"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Nd",
+                    "char": "尸"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Nd",
+                  "char": "尸"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              },
+              {
+                "char": "禹",
+                "depth": 1,
+                "swpc_components": [
+                  "禹"
+                ],
+                "swpc_structure": {
+                  "v": {
+                    "code": "Ei",
+                    "char": "禹"
+                  }
+                },
+                "structure_tree": {
+                  "type": "component",
+                  "code": "Ei",
+                  "char": "禹"
+                },
+                "component_count": 1,
+                "decoded": true,
+                "children": [],
+                "cycle_detected": false,
+                "max_depth_reached": false
+              }
+            ],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "于",
+            "depth": 0,
+            "swpc_components": [
+              "于"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Gf",
+                "char": "于"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Gf",
+              "char": "于"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "尸",
+          "禹",
+          "于"
+        ],
+        "has_word_mapping": true
+      },
+      {
+        "word": "人民",
+        "decoded": true,
+        "swc_expression": "{\"l\": {\"v\": \"人\"}, \"r\": {\"v\": \"民\"}, \"op\": \"CO-SYN\", \"delim\": \"/\"}",
+        "word_structure": {
+          "l": {
+            "v": "人"
+          },
+          "r": {
+            "v": "民"
+          },
+          "op": "CO-SYN",
+          "delim": "/"
+        },
+        "characters": [
+          {
+            "char": "人",
+            "depth": 0,
+            "swpc_components": [
+              "人"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Wz",
+                "char": "人"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Wz",
+              "char": "人"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "民",
+            "depth": 0,
+            "swpc_components": [
+              "民"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Nz",
+                "char": "民"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Nz",
+              "char": "民"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "swpc_components": [
+          "人",
+          "民"
+        ],
+        "has_word_mapping": true
+      }
+    ],
+    "character_level": [
+      {
+        "position": 0,
+        "char": "未",
+        "depth": 0,
+        "swpc_components": [
+          "未"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Fy",
+            "char": "未"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Fy",
+          "char": "未"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 1,
+        "char": "来",
+        "depth": 0,
+        "swpc_components": [
+          "来"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Go",
+            "char": "来"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Go",
+          "char": "来"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 2,
+        "char": "发",
+        "depth": 0,
+        "swpc_components": [
+          "发"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Vz",
+            "char": "发"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Vz",
+          "char": "发"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 3,
+        "char": "展",
+        "depth": 0,
+        "swpc_components": [
+          "展"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Na",
+            "char": "展"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Na",
+          "char": "展"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 4,
+        "char": "属",
+        "depth": 0,
+        "swpc_components": [
+          "尸",
+          "禹"
+        ],
+        "swpc_structure": {
+          "op": "DT",
+          "delim": null,
+          "d": {
+            "v": {
+              "code": "Nd",
+              "char": "尸"
+            }
+          },
+          "t": {
+            "v": {
+              "code": "Ei",
+              "char": "禹"
+            }
+          }
+        },
+        "structure_tree": {
+          "type": "operation",
+          "operator": "DT",
+          "delimiter": null,
+          "children": [
+            {
+              "position": "t",
+              "node": {
+                "type": "component",
+                "code": "Ei",
+                "char": "禹"
+              }
+            }
+          ]
+        },
+        "component_count": 2,
+        "decoded": true,
+        "children": [
+          {
+            "char": "尸",
+            "depth": 1,
+            "swpc_components": [
+              "尸"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Nd",
+                "char": "尸"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Nd",
+              "char": "尸"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          },
+          {
+            "char": "禹",
+            "depth": 1,
+            "swpc_components": [
+              "禹"
+            ],
+            "swpc_structure": {
+              "v": {
+                "code": "Ei",
+                "char": "禹"
+              }
+            },
+            "structure_tree": {
+              "type": "component",
+              "code": "Ei",
+              "char": "禹"
+            },
+            "component_count": 1,
+            "decoded": true,
+            "children": [],
+            "cycle_detected": false,
+            "max_depth_reached": false
+          }
+        ],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 5,
+        "char": "于",
+        "depth": 0,
+        "swpc_components": [
+          "于"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Gf",
+            "char": "于"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Gf",
+          "char": "于"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 6,
+        "char": "人",
+        "depth": 0,
+        "swpc_components": [
+          "人"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Wz",
+            "char": "人"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Wz",
+          "char": "人"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      },
+      {
+        "position": 7,
+        "char": "民",
+        "depth": 0,
+        "swpc_components": [
+          "民"
+        ],
+        "swpc_structure": {
+          "v": {
+            "code": "Nz",
+            "char": "民"
+          }
+        },
+        "structure_tree": {
+          "type": "component",
+          "code": "Nz",
+          "char": "民"
+        },
+        "component_count": 1,
+        "decoded": true,
+        "children": [],
+        "cycle_detected": false,
+        "max_depth_reached": false
+      }
+    ],
+    "word_count": 4,
+    "character_count": 8,
+    "decoded_word_count": 4
+  }
+}

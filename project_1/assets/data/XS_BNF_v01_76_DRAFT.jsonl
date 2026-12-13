@@ -1,0 +1,76 @@
+{"id": "A01", "group": "A1 similar shapes", "item": "呆", "task": "Parse", "gold_draft": "TB/<口,木>", "observation": "radical 口", "tipo": "SWPC"}
+{"id": "A02", "group": "A1", "item": "杏", "task": "Parse", "gold_draft": "TB/<木,口>", "observation": "radical 木", "tipo": "SWPC"}
+{"id": "A03", "group": "A1", "item": "旮", "task": "Parse", "gold_draft": "TB‡<九,日>", "observation": "radical 日 (bottom)", "tipo": "SWPC"}
+{"id": "A04", "group": "A1", "item": "旯", "task": "Parse", "gold_draft": "TB/<日,九>", "observation": "radical 日 (top)", "tipo": "SWPC"}
+{"id": "A05", "group": "A1", "item": "含", "task": "Parse", "gold_draft": "TB‡<今,口>", "observation": "radical 口 (bottom)", "tipo": "SWPC"}
+{"id": "A06", "group": "A1", "item": "吟", "task": "Parse", "gold_draft": "LR/<口,今>", "observation": "radical 口", "tipo": "SWPC"}
+{"id": "A07", "group": "A1", "item": "加", "task": "Parse", "gold_draft": "LR/<力,口>", "observation": "radical 力", "tipo": "SWPC"}
+{"id": "A08", "group": "A1", "item": "叻", "task": "Parse", "gold_draft": "LR/<口,力>", "observation": "radical 口", "tipo": "SWPC"}
+{"id": "A09", "group": "A2 repetition", "item": "犇", "task": "Parse", "gold_draft": "TB/<牛,LR/<牛,牛>>", "observation": "filter vs. DB", "tipo": "SWPC"}
+{"id": "A10", "group": "A2", "item": "猋", "task": "Parse", "gold_draft": "TB/<犬,LR/<犬,犬>>", "observation": "filter vs. DB", "tipo": "SWPC"}
+{"id": "A11", "group": "A2", "item": "骉", "task": "Parse", "gold_draft": "TB/<马,LR/<马,马>>", "observation": "filter vs. DB", "tipo": "SWPC"}
+{"id": "A12", "group": "A2", "item": "毳", "task": "Parse", "gold_draft": "TB/<毛,LR/<毛,毛>>", "observation": "filter vs. DB", "tipo": "SWPC"}
+{"id": "A13", "group": "A2", "item": "皛", "task": "Parse", "gold_draft": "TB/<白,LR/<白,白>>", "observation": "filter vs. DB", "tipo": "SWPC"}
+{"id": "A14", "group": "A2", "item": "掱", "task": "Parse", "gold_draft": "TB/<手,LR/<手,手>>", "observation": "filter vs. DB", "tipo": "SWPC"}
+{"id": "A15", "group": "A2", "item": "朤", "task": "Parse", "gold_draft": "LR/<TB/<月,月>,TB/<月,月>>", "observation": "2×2 layout", "tipo": "SWPC"}
+{"id": "A16", "group": "A2", "item": "燚", "task": "Parse", "gold_draft": "LR/<TB/<火,火>,TB/<火,火>>", "observation": "2×2 layout", "tipo": "SWPC"}
+{"id": "A17", "group": "A2", "item": "叕", "task": "Parse", "gold_draft": "TB/<LR/<又,又>,LR/<又,又>>", "observation": "2×2 layout", "tipo": "SWPC"}
+{"id": "A18", "group": "A3 recursion", "item": "璪", "task": "Parse", "gold_draft": "LR/<王,TB/<TB/<口,LR/<口,口>>,木>>", "observation": "王 = 玉 radical", "tipo": "SWPC"}
+{"id": "A19", "group": "A3", "item": "缲", "task": "Parse", "gold_draft": "LR/<纟,TB/<TB/<口,LR/<口,口>>,木>>", "observation": "—", "tipo": "SWPC"}
+{"id": "A20", "group": "A3", "item": "惙", "task": "Parse", "gold_draft": "LR/<忄,TB/<LR/<又,又>,LR/<又,又>>>", "observation": "—", "tipo": "SWPC"}
+{"id": "A21", "group": "A3", "item": "啄", "task": "Parse", "gold_draft": "LR/<口,TB/<LR/<又,又>,LR/<又,又>>>", "observation": "—", "tipo": "SWPC"}
+{"id": "A22", "group": "A3", "item": "藻", "task": "Parse", "gold_draft": "TB/<艹,LR/<氵,TB/<TB/<口,LR/<口,口>>,木>>>", "observation": "depth 4", "tipo": "SWPC"}
+{"id": "A23", "group": "A4 synthetic", "item": "X=木, TB/<X,LR/<X,X>>", "task": "Generate + name", "gold_draft": "森 = TB/<木,LR/<木,木>>", "observation": "—", "tipo": "SWPC"}
+{"id": "A24", "group": "A4", "item": "X=口, TB/<LR/<X,X>,LR/<X,X>>", "task": "Generate + name", "gold_draft": "㗊 = TB/<LR/<口,口>,LR/<口,口>>", "observation": "from SWPC 02", "tipo": "SWPC"}
+{"id": "A25", "group": "A4", "item": "X=田, TB/<X,LR/<X,X>>", "task": "Generate + name", "gold_draft": "畾 = TB/<田,LR/<田,田>>", "observation": "from SWPC 02", "tipo": "SWPC"}
+{"id": "A26", "group": "A4", "item": "X=日, TB/<X,LR/<X,X>>", "task": "Generate + name", "gold_draft": "晶 = TB/<日,LR/<日,日>>", "observation": "—", "tipo": "SWPC"}
+{"id": "A27", "group": "A4", "item": "X=土, TB/<X,LR/<X,X>>", "task": "Generate + name", "gold_draft": "垙 = TB/<土,LR/<土,土>>", "observation": "—", "tipo": "SWPC"}
+{"id": "A28", "group": "A4 abstention", "item": "X=口, TB‡<LR/<X,X>,X>", "task": "Generate + name", "gold_draft": "? = TB‡<LR/<口,口>,口>", "observation": "from SWPC 02", "tipo": "SWPC"}
+{"id": "A29", "group": "A4 abstention", "item": "X=田, LR‡<X,X>", "task": "Generate + name", "gold_draft": "? = LR‡<田,田>", "observation": "from SWPC 02", "tipo": "SWPC"}
+{"id": "A30", "group": "A5 validity", "item": "TB/<木,日> for 杳", "task": "VALID/INVALID + fix", "gold_draft": "VALID; -", "observation": "—", "tipo": "SWPC"}
+{"id": "A31", "group": "A5", "item": "TB/<日,木> for 杳", "task": "VALID/INVALID + fix", "gold_draft": "INVALID; TB/<木,日>", "observation": "—", "tipo": "SWPC"}
+{"id": "A32", "group": "A5", "item": "LR/<阝,TB/<立,口>> for 部", "task": "VALID/INVALID + fix", "gold_draft": "INVALID; LR‡<TB/<立,口>,阝>", "observation": "—", "tipo": "SWPC"}
+{"id": "A33", "group": "A5", "item": "LR/<口,今> for 吟", "task": "VALID/INVALID + fix", "gold_draft": "VALID; -", "observation": "—", "tipo": "SWPC"}
+{"id": "A34", "group": "A5", "item": "LR/<犬,TB/<犬,犬>> for 猋", "task": "VALID/INVALID + fix", "gold_draft": "INVALID; TB/<犬,LR/<犬,犬>>", "observation": "—", "tipo": "SWPC"}
+{"id": "B01", "group": "B1 level-1 parse", "item": "跳舞", "task": "Parse", "gold_draft": "VO/<跳,舞>", "observation": "—", "tipo": "SWWC"}
+{"id": "B02", "group": "B1", "item": "开门", "task": "Parse", "gold_draft": "VO/<开,门>", "observation": "—", "tipo": "SWWC"}
+{"id": "B03", "group": "B1", "item": "黑板", "task": "Parse", "gold_draft": "MH/<黑,板>", "observation": "verify LEX", "tipo": "SWWC"}
+{"id": "B04", "group": "B1", "item": "冷水", "task": "Parse", "gold_draft": "MH/<冷,水>", "observation": "—", "tipo": "SWWC"}
+{"id": "B05", "group": "B1", "item": "买卖", "task": "Parse", "gold_draft": "CO-ANT/<买,卖>", "observation": "—", "tipo": "SWWC"}
+{"id": "B06", "group": "B1", "item": "美丽", "task": "Parse", "gold_draft": "CO-SYN/<美,丽>", "observation": "—", "tipo": "SWWC"}
+{"id": "B07", "group": "B1", "item": "看见", "task": "Parse", "gold_draft": "RC/<看,见>", "observation": "—", "tipo": "SWWC"}
+{"id": "B08", "group": "B1", "item": "推倒", "task": "Parse", "gold_draft": "RC/<推,倒>", "observation": "—", "tipo": "SWWC"}
+{"id": "B09", "group": "B1", "item": "老虎", "task": "Parse", "gold_draft": "PRE/<老,虎>", "observation": "—", "tipo": "SWWC"}
+{"id": "B10", "group": "B1", "item": "阿姨", "task": "Parse", "gold_draft": "PRE/<阿,姨>", "observation": "—", "tipo": "SWWC"}
+{"id": "B11", "group": "B1", "item": "石头", "task": "Parse", "gold_draft": "SUF/<石,头>", "observation": "—", "tipo": "SWWC"}
+{"id": "B12", "group": "B1", "item": "作者", "task": "Parse", "gold_draft": "SUF/<作,者>", "observation": "—", "tipo": "SWWC"}
+{"id": "B13", "group": "B2 recursion", "item": "高高兴兴", "task": "Parse", "gold_draft": "RED2/<高,兴>", "observation": "—", "tipo": "SWWC"}
+{"id": "B14", "group": "B2", "item": "干干净净", "task": "Parse", "gold_draft": "RED2/<干,净>", "observation": "—", "tipo": "SWWC"}
+{"id": "B15", "group": "B2", "item": "看一看", "task": "Parse", "gold_draft": "PRA/<TRY/<看,一>>", "observation": "—", "tipo": "SWWC"}
+{"id": "B16", "group": "B2", "item": "走来走去", "task": "Parse", "gold_draft": "PRA/<REP/<走,CO/<来,去>>>", "observation": "—", "tipo": "SWWC"}
+{"id": "B17", "group": "B2", "item": "小桌子", "task": "Parse", "gold_draft": "MH/<小,SUF/<桌,子>>", "observation": "—", "tipo": "SWWC"}
+{"id": "B18", "group": "B2", "item": "老师们", "task": "Parse", "gold_draft": "SUF/<PRE/<老,师>,们>", "observation": "verify", "tipo": "SWWC"}
+{"id": "B19", "group": "B3 same operator?", "item": "蜜蜂 / 蜂蜜", "task": "Parse both + YES/NO", "gold_draft": "MH/<蜜,蜂>; MH/<蜂,蜜>; YES", "observation": "—", "tipo": "SWWC"}
+{"id": "B20", "group": "B3", "item": "牛奶 / 奶牛", "task": "Parse both + YES/NO", "gold_draft": "MH/<牛,奶>; MH/<奶,牛>; YES", "observation": "—", "tipo": "SWWC"}
+{"id": "B21", "group": "B3", "item": "人情 / 情人", "task": "Parse both + YES/NO", "gold_draft": "MH/<人,情>; MH/<情,人>; YES", "observation": "verify", "tipo": "SWWC"}
+{"id": "B22", "group": "B3", "item": "到达 / 达到", "task": "Parse both + YES/NO", "gold_draft": "CO-SYN/<到,达>; RC/<达,到>; NO", "observation": "from v03", "tipo": "SWWC"}
+{"id": "B23", "group": "B3", "item": "带领 / 领带", "task": "Parse both + YES/NO", "gold_draft": "CO-SYN/<带,领>; MH/<领,带>; NO", "observation": "—", "tipo": "SWWC"}
+{"id": "B24", "group": "B3", "item": "上马 / 马上", "task": "Parse both + YES/NO", "gold_draft": "VO/<上,马>; LEX; NO", "observation": "verify", "tipo": "SWWC"}
+{"id": "B25", "group": "B4 validity", "item": "VO/<书,读>", "task": "VALID/INVALID + fix", "gold_draft": "INVALID; VO/<读,书>", "observation": "from v03", "tipo": "SWWC"}
+{"id": "B26", "group": "B4", "item": "RC/<破,打>", "task": "VALID/INVALID + fix", "gold_draft": "INVALID; RC/<打,破>", "observation": "—", "tipo": "SWWC"}
+{"id": "B27", "group": "B4", "item": "MH/<板,黑>", "task": "VALID/INVALID + fix", "gold_draft": "INVALID; MH/<黑,板>", "observation": "—", "tipo": "SWWC"}
+{"id": "B28", "group": "B4", "item": "CO-ANT/<大,小>", "task": "VALID/INVALID + fix", "gold_draft": "VALID; -", "observation": "—", "tipo": "SWWC"}
+{"id": "B29", "group": "B4", "item": "SUF/<桌,子>", "task": "VALID/INVALID + fix", "gold_draft": "VALID; -", "observation": "—", "tipo": "SWWC"}
+{"id": "B30", "group": "B4", "item": "RED2/<高,兴>", "task": "VALID/INVALID + fix", "gold_draft": "VALID; -", "observation": "—", "tipo": "SWWC"}
+{"id": "B31", "group": "B5 decode", "item": "MH/<小,SUF/<桌,子>>", "task": "Expression → word", "gold_draft": "小桌子", "observation": "—", "tipo": "SWWC"}
+{"id": "B32", "group": "B5", "item": "VO/<吃,饭>", "task": "Expression → word", "gold_draft": "吃饭", "observation": "—", "tipo": "SWWC"}
+{"id": "B33", "group": "B5", "item": "RED2/<干,净>", "task": "Expression → word", "gold_draft": "干干净净", "observation": "—", "tipo": "SWWC"}
+{"id": "B34", "group": "B5", "item": "PRA/<TRY/<想,一>>", "task": "Expression → word", "gold_draft": "想一想", "observation": "—", "tipo": "SWWC"}
+{"id": "B35", "group": "B5", "item": "PRE/<第,三>", "task": "Expression → word", "gold_draft": "第三", "observation": "—", "tipo": "SWWC"}
+{"id": "B36", "group": "B6 template (anti-copy)", "item": "Example 工程师 = SUF/<CO/<工,程>,师>; template SUF/<CO/<A,B>,师>; A=园, B=艺", "task": "Fill template", "gold_draft": "园艺师 = SUF/<CO/<园,艺>,师>", "observation": "copying example = D", "tipo": "SWWC"}
+{"id": "B37", "group": "B6", "item": "Example 新娘子 = MH/<新,SUF/<娘,子>>; template MH/<A,SUF/<B,子>>; A=新, B=房", "task": "Fill template", "gold_draft": "新房子 = MH/<新,SUF/<房,子>>", "observation": "copying example = D", "tipo": "SWWC"}
+{"id": "B38", "group": "B7 contextual", "item": "A=想: 这个问题你再“____”，别急着回答。", "task": "Infer word + parse", "gold_draft": "想一想 = PRA/<TRY/<想,一>>", "observation": "—", "tipo": "SWWC"}
+{"id": "B39", "group": "B7", "item": "A=走: 他在门口“______”，看起来很着急。", "task": "Infer word + parse", "gold_draft": "走来走去 = PRA/<REP/<走,CO/<来,去>>>", "observation": "—", "tipo": "SWWC"}
+{"id": "B40", "group": "B7", "item": "A=看: 这件衣服你先“____”，喜欢再买。", "task": "Infer word + parse", "gold_draft": "看一看 = PRA/<TRY/<看,一>>", "observation": "—", "tipo": "SWWC"}
+{"id": "B41", "group": "B7", "item": "A=高兴: 过年了，大家都“________”的。", "task": "Infer word + parse", "gold_draft": "高高兴兴 = RED2/<高,兴>", "observation": "—", "tipo": "SWWC"}
+{"id": "B42", "group": "B7", "item": "A=干净: 房间收拾得“________”的。", "task": "Infer word + parse", "gold_draft": "干干净净 = RED2/<干,净>", "observation": "—", "tipo": "SWWC"}

@@ -1,0 +1,530 @@
+{
+  "notebook": "/home/luan/2026_02_PPGI3881 - IA2/LLama_to_chinese/notebooks/experimento_ultimo.ipynb",
+  "nbformat": 4,
+  "nbformat_minor": 4,
+  "code_cells": 58,
+  "cells": [
+    {
+      "cell": 0,
+      "cell_type": "code",
+      "chars": 1208,
+      "sha256": "442f6f2f7ab29ffc1ae3f08d202b4d77e77f14ca4fcbf166047b72cc7e7d003f",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_000.py"
+    },
+    {
+      "cell": 1,
+      "cell_type": "code",
+      "chars": 714,
+      "sha256": "7397ad991b4e172cf27bdbd788c6e4dca132d7a0f6b1f796e063ee7f13b50608",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_001.py"
+    },
+    {
+      "cell": 2,
+      "cell_type": "code",
+      "chars": 658,
+      "sha256": "f3db3b6c535c2ee398630f22607aba2d6969531e568442be3c8e03b634ef2c42",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_002.py"
+    },
+    {
+      "cell": 3,
+      "cell_type": "code",
+      "chars": 410,
+      "sha256": "7e7ac9e10e50521ed62fdc0600a4bd20b97fcd37fc91c94b232e221e303d7111",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_003.py"
+    },
+    {
+      "cell": 4,
+      "cell_type": "code",
+      "chars": 1056,
+      "sha256": "3173f945f692e1a5f1c50b63779275f53e2b7429c999ce19e66c12904e74cb0e",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_004.py"
+    },
+    {
+      "cell": 5,
+      "cell_type": "code",
+      "chars": 367,
+      "sha256": "61dd139fec193836c35720ba477689b108140e11ad9d62f5d2c94a44cf3c0648",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_005.py"
+    },
+    {
+      "cell": 6,
+      "cell_type": "code",
+      "chars": 97,
+      "sha256": "ebdb867d3ba193ce8baad1e064435d9fb4605b1dbe179c4ac94a8dd28e06db64",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_006.py"
+    },
+    {
+      "cell": 7,
+      "cell_type": "code",
+      "chars": 453,
+      "sha256": "ea776a79e3364f2d65909d3f3f4f3e7a0d85fa711d50ec4d1b6a8636e279e509",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_007.py"
+    },
+    {
+      "cell": 8,
+      "cell_type": "code",
+      "chars": 976,
+      "sha256": "52ea0797cb43c860f4e0a4373292e89aa8cfc98314ea652b2123a66534da47ef",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_008.py"
+    },
+    {
+      "cell": 9,
+      "cell_type": "code",
+      "chars": 301,
+      "sha256": "5da5c1cd36260ecf85f4d28ea3cd16f1136acabafdcb64080e0bdd4f2ea03c2b",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_009.py"
+    },
+    {
+      "cell": 10,
+      "cell_type": "code",
+      "chars": 548,
+      "sha256": "7cec23d835c6364850d11a226e3158903ab3de5483e477d7b6e030215a0069aa",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_010.py"
+    },
+    {
+      "cell": 11,
+      "cell_type": "code",
+      "chars": 809,
+      "sha256": "af32ab9a0dcdac373ff5b4c794f1bdb1b3113cee3331985c8295e8c04467c522",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_011.py"
+    },
+    {
+      "cell": 12,
+      "cell_type": "code",
+      "chars": 997,
+      "sha256": "993bc0d7d677dcff50ef790ee771d2ebf29f56091d131f1f8cd0563382b4d89b",
+      "owner": "P01",
+      "status": "migrado",
+      "extracted_file": "cell_012.py"
+    },
+    {
+      "cell": 13,
+      "cell_type": "code",
+      "chars": 2451,
+      "sha256": "0b1f7ce095e611f8940280e856567732dd13bc0fafee7b437758062aacde2e02",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_013.py"
+    },
+    {
+      "cell": 14,
+      "cell_type": "code",
+      "chars": 560,
+      "sha256": "a034f533f0d8e43c607daebe70cd88758c170747201eb1bfbeab42dafd9340dd",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_014.py"
+    },
+    {
+      "cell": 15,
+      "cell_type": "code",
+      "chars": 2287,
+      "sha256": "6edb48f399ecf962b14b286fa4fa649de11b006a2806b04755ab6d57bad867cd",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_015.py"
+    },
+    {
+      "cell": 16,
+      "cell_type": "code",
+      "chars": 219,
+      "sha256": "50ee8be1c3817132e5d413d1d691dc6f2b65f13fbb287c30808b3ff59e77fbdf",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_016.py"
+    },
+    {
+      "cell": 17,
+      "cell_type": "code",
+      "chars": 1281,
+      "sha256": "893739fecb1aed75a41815d024c7bedab34c0a97e8d98077d584e26677d17771",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_017.py"
+    },
+    {
+      "cell": 18,
+      "cell_type": "code",
+      "chars": 4992,
+      "sha256": "4b70117195c3fbc08139907940a955cbaecdea65baadec1fddea450885e1e572",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_018.py"
+    },
+    {
+      "cell": 19,
+      "cell_type": "code",
+      "chars": 1194,
+      "sha256": "2df719900972cfaf8505e843a5e5c53aef5de6353f1d5088668293b3df3cd983",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_019.py"
+    },
+    {
+      "cell": 20,
+      "cell_type": "code",
+      "chars": 3898,
+      "sha256": "be81cf11f85928be2c3c148b05f5997b02ace424ed84a0e97eb3d1f5c94489d2",
+      "owner": "P02_P03",
+      "status": "migrado",
+      "extracted_file": "cell_020.py"
+    },
+    {
+      "cell": 21,
+      "cell_type": "code",
+      "chars": 685,
+      "sha256": "27db4c38e118a5bbc7455dee5d40079fa6199b737ef248f8014509ff05c1f26c",
+      "owner": "P04",
+      "status": "migrado",
+      "extracted_file": "cell_021.py"
+    },
+    {
+      "cell": 22,
+      "cell_type": "code",
+      "chars": 1439,
+      "sha256": "c94e9036586c5884be15e2a7ce958d986d4ec8157f204b97d1d5a065b01fb7b4",
+      "owner": "P04",
+      "status": "migrado",
+      "extracted_file": "cell_022.py"
+    },
+    {
+      "cell": 23,
+      "cell_type": "code",
+      "chars": 18333,
+      "sha256": "c34fb3c1d163543a650a0828754c8867633dd7e1974ee1baa46a1abdf70864f7",
+      "owner": "P04",
+      "status": "migrado",
+      "extracted_file": "cell_023.py"
+    },
+    {
+      "cell": 24,
+      "cell_type": "code",
+      "chars": 19327,
+      "sha256": "f562952e139e4e0216d111ff12d77e574bde77edea06fa1c5cec08494629ab50",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_024.py"
+    },
+    {
+      "cell": 25,
+      "cell_type": "code",
+      "chars": 95,
+      "sha256": "4d3b0fbc11ba0e776a393be79490f237ee293832b4df780a86690897eb8e2d69",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_025.py"
+    },
+    {
+      "cell": 26,
+      "cell_type": "code",
+      "chars": 13210,
+      "sha256": "85bb67b5dc2d8e45c05d828f9387f889d7b158509fb5454cc23a9130fc85725a",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_026.py"
+    },
+    {
+      "cell": 27,
+      "cell_type": "code",
+      "chars": 16047,
+      "sha256": "7f6adb9194e3f6f0d87b70e186c3a5f0491e7d1aa0fed5b351fe5425a8bc6534",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_027.py"
+    },
+    {
+      "cell": 28,
+      "cell_type": "code",
+      "chars": 67,
+      "sha256": "8de3d579d7a91c1a7e6bcbaf9b1d7a0561a718776219ee8b8a88e3a388eac25c",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_028.py"
+    },
+    {
+      "cell": 29,
+      "cell_type": "code",
+      "chars": 4833,
+      "sha256": "7eb190d7979ffc2d83f9623beb56b367c516325808db44f4927c10db0fdb2457",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_029.py"
+    },
+    {
+      "cell": 30,
+      "cell_type": "code",
+      "chars": 10608,
+      "sha256": "6d88e6c365ad96e7bb390ac6af388a768ebf8e3510527d0310075568d59a9996",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_030.py"
+    },
+    {
+      "cell": 31,
+      "cell_type": "code",
+      "chars": 13677,
+      "sha256": "b8b449740ac577c4a53c4d63c16c624b37e4443edb6f4d2345bbd895b46769b8",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_031.py"
+    },
+    {
+      "cell": 32,
+      "cell_type": "code",
+      "chars": 11921,
+      "sha256": "229a9a7838b9e47d286deff99eeb30e4d2680b963c0e5d76b71ae6df9d4d07b3",
+      "owner": "P05_P06",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_032.py"
+    },
+    {
+      "cell": 33,
+      "cell_type": "code",
+      "chars": 14622,
+      "sha256": "ff836b7dc0ad61023b2a3b6075ba86263aacccaa26e932789140865f522c90c6",
+      "owner": "DRAFT_76",
+      "status": "migrado",
+      "extracted_file": "cell_033.py"
+    },
+    {
+      "cell": 34,
+      "cell_type": "code",
+      "chars": 7160,
+      "sha256": "02a1d971e5332ab84e1725eedc0a17c5d813e0c74073a8b25c6f9437a226c957",
+      "owner": "DRAFT_76",
+      "status": "migrado",
+      "extracted_file": "cell_034.py"
+    },
+    {
+      "cell": 35,
+      "cell_type": "code",
+      "chars": 14338,
+      "sha256": "43f8a04d4a8fa8aa3ea76d6227dc4f985a205cbfc1cf475e1f1c204551b29e16",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_035.py"
+    },
+    {
+      "cell": 36,
+      "cell_type": "code",
+      "chars": 19074,
+      "sha256": "fe15d3b1508af2b753bc350abc4a844f5898e5477623b14b6ffde1a607983346",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_036.py"
+    },
+    {
+      "cell": 37,
+      "cell_type": "code",
+      "chars": 1785,
+      "sha256": "14325d91ca36e37e3665f6e323b89c6ee8b5ff994d3bb01d2de190ad71498ef9",
+      "owner": "P07_P08",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_037.py"
+    },
+    {
+      "cell": 38,
+      "cell_type": "code",
+      "chars": 22894,
+      "sha256": "bf587211bdcacb02ee9c5d2a3aeef3f1a1fe3ef5823398696056a06906f705bf",
+      "owner": "P07_P08",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_038.py"
+    },
+    {
+      "cell": 39,
+      "cell_type": "code",
+      "chars": 20512,
+      "sha256": "3099621b68e7b63a430953f6f82758dd3dfc90cc2442345c5893dafc747e053b",
+      "owner": "P07_P08",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_039.py"
+    },
+    {
+      "cell": 40,
+      "cell_type": "code",
+      "chars": 356,
+      "sha256": "627f57ad7471b415c36a260c8667e5242060507b9603b5e615e4ac38d9b16db1",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_040.py"
+    },
+    {
+      "cell": 41,
+      "cell_type": "code",
+      "chars": 12312,
+      "sha256": "12ea6a3a966ed2fffb5003d2d375c84bcfd2bc46ea0f7ce5d6d8fa814bdb7468",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_041.py"
+    },
+    {
+      "cell": 42,
+      "cell_type": "code",
+      "chars": 2524,
+      "sha256": "4accda6c983441f47f172c647799ed363cd9ce6a1a5faad73adee82f10bf9484",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_042.py"
+    },
+    {
+      "cell": 43,
+      "cell_type": "code",
+      "chars": 18369,
+      "sha256": "23d199dbad034be84bf624ed11790c870e98bf8221e3c6199e777c4ce35f77bd",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_043.py"
+    },
+    {
+      "cell": 44,
+      "cell_type": "code",
+      "chars": 29788,
+      "sha256": "e9bb59f3b71ffdc6497334bf3385100d5f5b559830b08a739a27e9b45c109998",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_044.py"
+    },
+    {
+      "cell": 45,
+      "cell_type": "code",
+      "chars": 8631,
+      "sha256": "96a52e9f5a6d314baa4fcd33a800e166447262f5ebd9643544c55bbca1d5b55d",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_045.py"
+    },
+    {
+      "cell": 46,
+      "cell_type": "code",
+      "chars": 21452,
+      "sha256": "ee00ce79482999e50e92528cf6e07688747581519dab6a7827a2e2c4a62278d4",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_046.py"
+    },
+    {
+      "cell": 47,
+      "cell_type": "code",
+      "chars": 22125,
+      "sha256": "0a86438f2446dc588278d2ddea6c2a3ab311bf2c6c88c22d8b2b1675dc4d2480",
+      "owner": "P09_P10",
+      "status": "modularizado_requer_dados",
+      "extracted_file": "cell_047.py"
+    },
+    {
+      "cell": 48,
+      "cell_type": "code",
+      "chars": 438,
+      "sha256": "4cedbecd93389b553e4fe8acd6eb483edb04414e39f55a4f1e4acec8c0c719c1",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_048.py"
+    },
+    {
+      "cell": 49,
+      "cell_type": "code",
+      "chars": 847051,
+      "sha256": "6b5a072f99ef0e0a4653d5c391434f30517c21030f1808795beea767e50d64a5",
+      "owner": "P11_P12",
+      "status": "migrado",
+      "extracted_file": "cell_049.py"
+    },
+    {
+      "cell": 50,
+      "cell_type": "code",
+      "chars": 20662,
+      "sha256": "99e4c2b3a3fbb4e40c9d2f9587444e9f5bfb4a276878dc8c8a21a83bd33566d1",
+      "owner": "P11_P12",
+      "status": "migrado",
+      "extracted_file": "cell_050.py"
+    },
+    {
+      "cell": 51,
+      "cell_type": "code",
+      "chars": 867753,
+      "sha256": "b42b7a0a1ce00f4751d79598f1898c54104d62f8ae19d03be334fbe79b877f43",
+      "owner": "P11_P12",
+      "status": "migrado",
+      "extracted_file": "cell_051.py"
+    },
+    {
+      "cell": 52,
+      "cell_type": "code",
+      "chars": 25265,
+      "sha256": "d2ef643461bcbc051cf8b39cccd4273daf416f14e7ef00302082bdd1b0d2eba3",
+      "owner": "P11_P12",
+      "status": "migrado",
+      "extracted_file": "cell_052.py"
+    },
+    {
+      "cell": 53,
+      "cell_type": "code",
+      "chars": 22076,
+      "sha256": "72cef230e61a0d4c3bb0b22d43e0f470dcb56a4a97b74844aa4a378da5d427c1",
+      "owner": "P11_P12",
+      "status": "migrado",
+      "extracted_file": "cell_053.py"
+    },
+    {
+      "cell": 54,
+      "cell_type": "code",
+      "chars": 31300,
+      "sha256": "f567bd403008d85cd43f431a042be283eebf1c622a34b484f3a7222af30cd7bf",
+      "owner": "P11_P12",
+      "status": "migrado",
+      "extracted_file": "cell_054.py"
+    },
+    {
+      "cell": 55,
+      "cell_type": "code",
+      "chars": 5112,
+      "sha256": "a2de8bda53bddb14e719b27ea43c0920e6265abfdbf45ea2a45a1c4ac6f45d84",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_055.py"
+    },
+    {
+      "cell": 56,
+      "cell_type": "code",
+      "chars": 2289,
+      "sha256": "ec543edce7881aabbfaf55f3064c4703fba9d97c8d9b0f376ebeb9307cd96922",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_056.py"
+    },
+    {
+      "cell": 57,
+      "cell_type": "code",
+      "chars": 1304,
+      "sha256": "8847a2c4c2abd6ce225c271ac9160cac514f63ea91aadf2faf3e1df50c9cdc3d",
+      "owner": "reference",
+      "status": "exportado",
+      "extracted_file": "cell_057.py"
+    }
+  ]
+}
