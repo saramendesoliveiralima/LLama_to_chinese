@@ -1,0 +1,16 @@
+{
+  "experiment": "P14",
+  "base_model": "meta-llama/Llama-3.1-8B-Instruct",
+  "source_experiment": "P13",
+  "data_location": "/kaggle/input/datasets/gabrielgasg/p09-swwc-ampliado-1800-treino-100-validacao",
+  "train_sha256": "a173e426cfdf6a3dd44c5820dedebc214279f1fbaf29e3dfc70b9431b3c1746a",
+  "val_sha256": "fecd7e4b2b24ab4bf6090e660498f61a60a62eba632f93045c16441aaa81b451",
+  "train_words": 1800,
+  "train_prompts": 3600,
+  "validation_words": 100,
+  "validation_prompts": 200,
+  "training_seed": 20261211,
+  "validation_seed": 20261206,
+  "purpose": "Isolar diferenca Llama 3 8B vs Llama 3.1 8B, mantendo exemplos e hiperparametros.",
+  "limit": "Validacao interna reutilizada do P09 e usada durante treinamento para escolha do checkpoint; nao e conjunto independente T2-T5."
+}

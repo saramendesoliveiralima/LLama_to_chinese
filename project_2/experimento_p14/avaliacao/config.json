@@ -1,0 +1,22 @@
+{
+  "experiment": "P14_SWWC_LLAMA31",
+  "base_model": "meta-llama/Llama-3.1-8B-Instruct",
+  "data_origin_experiment": "P13",
+  "train_sha256": "a173e426cfdf6a3dd44c5820dedebc214279f1fbaf29e3dfc70b9431b3c1746a",
+  "validation_sha256": "fecd7e4b2b24ab4bf6090e660498f61a60a62eba632f93045c16441aaa81b451",
+  "adapter_sha256": "3af70817b321fbe8aed58a657cafc294fd88bd5f8748585e529013cdea950232",
+  "conditions": [
+    "base_free",
+    "base_xgrammar",
+    "qlora_free",
+    "qlora_xgrammar"
+  ],
+  "n_validation_prompts": 200,
+  "expected_predictions": 800,
+  "seed": 20261206,
+  "max_new_tokens": 512,
+  "decoding": "greedy; do_sample=False",
+  "same_scorer_as": "P13 SWWC 11122026",
+  "status": "validacao interna exploratoria; nao equivale a T2-T5",
+  "signature": "96d01b43307e8dac2cdf0eceb5e47e9a788daab513a138174d8b72aaa946f4aa"
+}

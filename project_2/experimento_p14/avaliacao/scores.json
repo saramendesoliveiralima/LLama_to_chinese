@@ -1,0 +1,186 @@
+{
+  "experiment": "P14",
+  "complete": true,
+  "n_done": 800,
+  "n_expected": 800,
+  "conditions": {
+    "base_free": {
+      "correct": 34,
+      "n": 200,
+      "accuracy": 0.17,
+      "wilson_95": [
+        0.124278,
+        0.22816
+      ],
+      "F": 54,
+      "D": 29,
+      "by_task": {
+        "parse": {
+          "correct": 0,
+          "n": 100,
+          "accuracy": 0.0,
+          "wilson_95": [
+            0,
+            0.036995
+          ]
+        },
+        "decode": {
+          "correct": 29,
+          "n": 51,
+          "accuracy": 0.5686274509803921,
+          "wilson_95": [
+            0.432651,
+            0.69499
+          ]
+        },
+        "validity": {
+          "correct": 5,
+          "n": 49,
+          "accuracy": 0.10204081632653061,
+          "wilson_95": [
+            0.044379,
+            0.217566
+          ]
+        }
+      }
+    },
+    "base_xgrammar": {
+      "correct": 38,
+      "n": 200,
+      "accuracy": 0.19,
+      "wilson_95": [
+        0.141671,
+        0.250014
+      ],
+      "F": 200,
+      "D": 1,
+      "by_task": {
+        "parse": {
+          "correct": 0,
+          "n": 100,
+          "accuracy": 0.0,
+          "wilson_95": [
+            0,
+            0.036995
+          ]
+        },
+        "decode": {
+          "correct": 32,
+          "n": 51,
+          "accuracy": 0.6274509803921569,
+          "wilson_95": [
+            0.49025,
+            0.746797
+          ]
+        },
+        "validity": {
+          "correct": 6,
+          "n": 49,
+          "accuracy": 0.12244897959183673,
+          "wilson_95": [
+            0.057347,
+            0.242447
+          ]
+        }
+      }
+    },
+    "qlora_free": {
+      "correct": 137,
+      "n": 200,
+      "accuracy": 0.685,
+      "wilson_95": [
+        0.617649,
+        0.745378
+      ],
+      "F": 199,
+      "D": 0,
+      "by_task": {
+        "parse": {
+          "correct": 40,
+          "n": 100,
+          "accuracy": 0.4,
+          "wilson_95": [
+            0.3094,
+            0.497999
+          ]
+        },
+        "decode": {
+          "correct": 50,
+          "n": 51,
+          "accuracy": 0.9803921568627451,
+          "wilson_95": [
+            0.896952,
+            0.99653
+          ]
+        },
+        "validity": {
+          "correct": 47,
+          "n": 49,
+          "accuracy": 0.9591836734693877,
+          "wilson_95": [
+            0.862867,
+            0.988735
+          ]
+        }
+      }
+    },
+    "qlora_xgrammar": {
+      "correct": 137,
+      "n": 200,
+      "accuracy": 0.685,
+      "wilson_95": [
+        0.617649,
+        0.745378
+      ],
+      "F": 200,
+      "D": 0,
+      "by_task": {
+        "parse": {
+          "correct": 40,
+          "n": 100,
+          "accuracy": 0.4,
+          "wilson_95": [
+            0.3094,
+            0.497999
+          ]
+        },
+        "decode": {
+          "correct": 50,
+          "n": 51,
+          "accuracy": 0.9803921568627451,
+          "wilson_95": [
+            0.896952,
+            0.99653
+          ]
+        },
+        "validity": {
+          "correct": 47,
+          "n": 49,
+          "accuracy": 0.9591836734693877,
+          "wilson_95": [
+            0.862867,
+            0.988735
+          ]
+        }
+      }
+    }
+  },
+  "mcnemar_base_free_vs_qlora_free": {
+    "A_only": 0,
+    "B_only": 103,
+    "discordant": 103,
+    "p_exact_two_sided": 1.9721522630525295e-31
+  },
+  "mcnemar_base_xgrammar_vs_qlora_xgrammar": {
+    "A_only": 0,
+    "B_only": 99,
+    "discordant": 99,
+    "p_exact_two_sided": 3.1554436208840472e-30
+  },
+  "mcnemar_qlora_free_vs_qlora_xgrammar": {
+    "A_only": 0,
+    "B_only": 0,
+    "discordant": 0,
+    "p_exact_two_sided": 1.0
+  }
+}

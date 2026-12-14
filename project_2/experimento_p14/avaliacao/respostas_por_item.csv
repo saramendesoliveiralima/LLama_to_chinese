@@ -1,0 +1,902 @@
+﻿index,condition,task,item,gold,raw_output,extracted,exact,S,C,J,F,D,n_tokens,hit_limit
+0,base_free,parse,性质,"性质 = CO-SYN/<性,质>",性质 = 名词.,性质 = 名词.,0,,,,0,0,7,False
+1,base_free,validity,性质,"INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<质,性> -> CO-SYN/<质,性> | CO-SYN/<性,质>",,0,,,,0,0,29,False
+2,base_free,parse,专业,"专业 = MH/<专,业>",专业 = Zì + yè + zhǒng.,专业 = Zì + yè + zhǒng.,0,,,,0,0,14,False
+3,base_free,validity,专业,"INVALID; MH/<专,业>","INVALID; MH/<业,专> -> MH/<业,专>/MH/<业,专>",,0,,,,0,0,22,False
+4,base_free,parse,带来,"带来 = DC/<带,来>","带来 = 名词 + 动词 + 方向助词
+带来 = 名词 + 动词 + 来",带来 = 名词 + 动词 + 方向助词,0,,,,0,0,25,False
+5,base_free,validity,带来,VALID; -,"INVALID; DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来> -> DC/<带,来>",,0,,,,0,1,512,True
+6,base_free,parse,典型,"典型 = MH-ATT/<典,型>",典型 = 名詞 (典 + 型),典型 = 名詞 (典 + 型),0,,,,0,0,12,False
+7,base_free,decode,典型,典型,典型,典型,1,,1,,1,0,3,False
+8,base_free,parse,外国,"外国 = MH-CLS/<外,国>",外国 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,外国 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+9,base_free,decode,外国,外国,外国,外国,1,,1,,1,0,3,False
+10,base_free,parse,听到,"听到 = RC/<听,到>","听到 = Noun + Verb
+Noun = ""听"" (listen)
+Verb = ""到"" (reach, arrive)",听到 = Noun + Verb,0,,,,0,0,28,False
+11,base_free,decode,听到,听到,听见,听见,0,,0,,1,0,3,False
+12,base_free,parse,分布,"分布 = VO/<分,布>",分布 = 表 + 分 + 布 + 置,分布 = 表 + 分 + 布 + 置,0,,,,0,0,11,False
+13,base_free,decode,分布,分布,分布,分布,1,,1,,1,0,3,False
+14,base_free,parse,从而,"从而 = PRE/<从,而>",从而 = N N,从而 = N N,0,,,,0,0,6,False
+15,base_free,decode,从而,从而,从而不,从而不,0,,0,,1,0,4,False
+16,base_free,parse,中央,"中央 = CO/<中,央>",中央 = N ( Zhōng  +  yang ),中央 = N ( Zhōng  +  yang ),0,,,,0,0,13,False
+17,base_free,decode,中央,中央,zhōng,,0,,,,0,0,4,False
+18,base_free,parse,空中,"空中 = MH-LOC/<空,中>","空中 = N N
+
+其中 N 为名词，空中为一个合成词，表示空中。",空中 = N N,0,,,,0,0,25,False
+19,base_free,decode,空中,空中,中午,中午,0,,0,,1,0,3,False
+20,base_free,parse,头脑,"头脑 = CO-CAT/<头,脑>",头脑 = 头 + 脑,头脑 = 头 + 脑,0,,,,0,0,9,False
+21,base_free,decode,头脑,头脑,头脑,头脑,1,,1,,1,0,3,False
+22,base_free,parse,兄弟,"兄弟 = CO-ANT/<兄,弟>",兄弟 = 兄 + 弟.,兄弟 = 兄 + 弟.,0,,,,0,0,9,False
+23,base_free,validity,兄弟,"INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<弟,兄> -> CO-ANT/<兄,弟>",,0,,,,0,0,20,False
+24,base_free,parse,微微,微微 = RED-DEG/<微>,微微 = <b>微</b><b>微</b>,微微 = <b>微</b><b>微</b>,0,,,,0,0,17,False
+25,base_free,validity,微微,VALID; -,INVALID; RED-DEG/<微>1/RED-DEG/<微>,,0,,,,0,0,19,False
+26,base_free,parse,姐姐,姐姐 = RED-KIN/<姐>,"姐姐 = N N
+
+其中 N 为名词词类，表示姐姐这个人名。",姐姐 = N N,0,,,,0,0,22,False
+27,base_free,validity,姐姐,VALID; -,"INVALID; 
+-RED-KIN/<姐> should be RED-KIN/<姐> Reply VALID; - or RED-KIN/<姐> Reply INVALID; -",,0,,,,0,0,34,False
+28,base_free,parse,优势,"优势 = CO-SYN/<优,势>",优势 = 名词 + (的 | ) + 名词,优势 = 名词 + (的 | ) + 名词,0,,,,0,0,13,False
+29,base_free,decode,优势,优势,优势,优势,1,,1,,1,0,3,False
+30,base_free,parse,心情,"心情 = MH/<心,情>",心情 = N.,心情 = N.,0,,,,0,0,6,False
+31,base_free,decode,心情,心情,心情,心情,1,,1,,1,0,3,False
+32,base_free,parse,希望,"希望 = VO/<希,望>",希望 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,希望 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+33,base_free,validity,希望,"INVALID; VO/<希,望>","INVALID; VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希> -> VO/<望,希>",,0,,,,0,1,512,True
+34,base_free,parse,科研,"科研 = MH-CLS/<科,研>",科研 = N.,科研 = N.,0,,,,0,0,6,False
+35,base_free,validity,科研,VALID; -,"INVALID; MH-CLS/<科,研> -> MH-CLS/<科,研>/MH-CLS/<科,研>",,0,,,,0,0,28,False
+36,base_free,parse,也就是说,"也就是说 = MH-ADV/<也就是,说>",也就是说 = 也 (助词) + 就是 (助词) + 说 (动词),也就是说 = 也 (助词) + 就是 (助词) + 说 (动词),0,,,,0,0,23,False
+37,base_free,decode,也就是说,也就是说,就是说,就是说,0,,0,,1,0,3,False
+38,base_free,parse,写出,"写出 = RC/<写,出>",写出 = 名詞 (X) → /writ2/ (M) → /xu3/ (T),写出 = 名詞 (X) → /writ2/ (M) → /xu3/ (T),0,,,,0,0,27,False
+39,base_free,decode,写出,写出,写出,写出,1,,1,,1,0,3,False
+40,base_free,parse,国营,"国营 = MH-ATT/<国,营>",国营 = N N.,国营 = N N.,0,,,,0,0,7,False
+41,base_free,validity,国营,"INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<营,国> -> MH-ATT/<国,营>",,0,,,,0,0,20,False
+42,base_free,parse,海上,"海上 = MH-LOC/<海,上>",海上 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,海上 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+43,base_free,decode,海上,海上,海上,海上,1,,1,,1,0,3,False
+44,base_free,parse,行动,"行动 = CO/<行,动>",行动 = 名词,行动 = 名词,0,,,,0,0,5,False
+45,base_free,validity,行动,VALID; -,"INVALID; CO/<行,动> -> CO/<行>/CO/<动>",,0,,,,0,0,18,False
+46,base_free,parse,提出,"提出 = DC/<提,出>",提出 = C C C C.,提出 = C C C C.,0,,,,0,0,9,False
+47,base_free,validity,提出,VALID; -,"INVALID; 
+DC/<提,出> should be DC/<提,>出>",,0,,,,0,0,19,False
+48,base_free,parse,实验,"实验 = CO-SYN/<实,验>",实验 = 表达式,实验 = 表达式,0,,,,0,0,6,False
+49,base_free,decode,实验,实验,实验,实验,1,,1,,1,0,3,False
+50,base_free,parse,模型,"模型 = MH/<模,型>",expressão → *模型,,0,,,,0,0,6,False
+51,base_free,decode,模型,模型,形态,形态,0,,0,,1,0,3,False
+52,base_free,parse,进口,"进口 = VO/<进,口>","进口 = N ( '进' , '口' ).","进口 = N ( '进' , '口' ).",0,,,,0,0,14,False
+53,base_free,validity,进口,VALID; -,"INVALID; VO/<进,口> -> VO/<进> + <口>",,0,,,,0,0,18,False
+54,base_free,parse,土壤,"土壤 = CO-CAT/<土,壤>",土壤 = Noun | 土 Noun | 壤 Noun | 土壤 = Noun 土 Noun 壤 Noun | 土壤 = Noun 土 Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = N,土壤 = Noun | 土 Noun | 壤 Noun | 土壤 = Noun 土 Noun 壤 Noun | 土壤 = Noun 土 Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = Noun | 土壤 = Noun | 土 = Noun | 壤 = N,0,,,,0,1,512,True
+55,base_free,decode,土壤,土壤,土壤,土壤,1,,1,,1,0,4,False
+56,base_free,parse,原料,"原料 = MH-CLS/<原,料>",原料 = 名詞 (yīn líào),原料 = 名詞 (yīn líào),0,,,,0,0,13,False
+57,base_free,validity,原料,"INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原> MH-CLS/<料,原> -> MH-CLS/<料,原>",,0,,,,0,1,512,True
+58,base_free,parse,秩序,"秩序 = CO-SYN/<秩,序>",秩序 = 秩 + 序.,秩序 = 秩 + 序.,0,,,,0,0,11,False
+59,base_free,decode,秩序,秩序,秩序,秩序,1,,1,,1,0,4,False
+60,base_free,parse,正在,"正在 = MH-ADV/<正,在>",正在 = N + V + Z + G,正在 = N + V + Z + G,0,,,,0,0,10,False
+61,base_free,decode,正在,正在,在此,在此,0,,0,,1,0,3,False
+62,base_free,parse,看到,"看到 = RC/<看,到>",看見 = <見><看>,看見 = <見><看>,0,,,,0,0,9,False
+63,base_free,decode,看到,看到,看見,看見,0,,0,,1,0,3,False
+64,base_free,parse,直线,"直线 = MH-ATT/<直,线>",直线 = 平 + 线,直线 = 平 + 线,0,,,,0,0,8,False
+65,base_free,validity,直线,VALID; -,"INVALID; MH-ATT/<直,线> -> MH-ATT/<直,線>",,0,,,,0,0,20,False
+66,base_free,parse,男女,"男女 = CO-ANT/<男,女>",男女 = N N.,男女 = N N.,0,,,,0,0,7,False
+67,base_free,decode,男女,男女,男女,男女,1,,1,,1,0,3,False
+68,base_free,parse,四十,"四十 = MH/<四,十>","四十 = <NUM> ""quarenta""","四十 = <NUM> ""quarenta""",0,,,,0,0,12,False
+69,base_free,validity,四十,VALID; -,"INVALID; MH/<四,十> should be MH/<四,十>/4*10",,0,,,,0,0,20,False
+70,base_free,parse,门口,"门口 = MH-LOC/<门,口>",门口 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,门口 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+71,base_free,decode,门口,门口,门口,门口,1,,1,,1,0,3,False
+72,base_free,parse,所谓,"所谓 = PRE/<所,谓>","所谓 = 名词词组 = 名词词 + ""所谓"" + 名词词","所谓 = 名词词组 = 名词词 + ""所谓"" + 名词词",0,,,,0,0,21,False
+73,base_free,decode,所谓,所谓,所谓,所谓,1,,1,,1,0,3,False
+74,base_free,parse,道路,"道路 = CO/<道,路>",道路 = 道 + 路.,道路 = 道 + 路.,0,,,,0,0,8,False
+75,base_free,validity,道路,VALID; -,"INVALID; <道,路> should be <道,路> -> 道路",,0,,,,0,0,18,False
+76,base_free,parse,离开,"离开 = DC/<离,开>","离开 = Noun | 离 + 开 
+
+Noun = 离开 
+离 = Prefix 
+开 = Root",离开 = Noun | 离 + 开,0,,,,0,0,26,False
+77,base_free,decode,离开,离开,离开 (lí kāi),,0,,,,0,0,8,False
+78,base_free,parse,适宜,"适宜 = CO-SYN/<适,宜>",适宜 = N N.,适宜 = N N.,0,,,,0,0,7,False
+79,base_free,decode,适宜,适宜,适宜,适宜,1,,1,,1,0,3,False
+80,base_free,parse,好好,好好 = RED-DEG/<好>,好好 = N N.,好好 = N N.,0,,,,0,0,7,False
+81,base_free,decode,好好,好好,好看,好看,0,,0,,1,0,3,False
+82,base_free,parse,里面,"里面 = SUF/<里,面>",里面 = N + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P,里面 = N + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P) + (M | P,0,,,,0,1,512,True
+83,base_free,decode,里面,里面,里面,里面,1,,1,,1,0,3,False
+84,base_free,parse,垄断,"垄断 = VO/<垄,断>",垄断 = N N.,垄断 = N N.,0,,,,0,0,8,False
+85,base_free,validity,垄断,"INVALID; VO/<垄,断>","INVALID; VO/<断,垄> -> VO/<断, VO/垄>",,0,,,,0,0,20,False
+86,base_free,parse,政府,"政府 = MH-CLS/<政,府>",政府 = 政府 → 政府 = 政府 | 政府,政府 = 政府 → 政府 = 政府 | 政府,0,,,,0,0,14,False
+87,base_free,validity,政府,"INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,政> -> MH-CLS/<府,",,0,,,,0,1,512,True
+88,base_free,parse,可以说,"可以说 = MH-ADV/<可以,说>","可 以 说 = NP + VP
+
+onde:
+- NP = 名词短语 (名词词组)
+- VP = 动词短语 (动词词组)",,0,,,,0,0,37,False
+89,base_free,validity,可以说,"INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<说,可以> -> MH-ADV/<可以,说>",,0,,,,0,0,20,False
+90,base_free,parse,加快,"加快 = RC/<加,快>",加快 = 加 + 快,加快 = 加 + 快,0,,,,0,0,7,False
+91,base_free,validity,加快,"INVALID; RC/<加,快>","INVALID; RC/<加,快>","INVALID; RC/<加,快>",1,1,,1,1,0,9,False
+92,base_free,parse,奶奶,奶奶 = RED-KIN/<奶>,奶奶 = N N,奶奶 = N N,0,,,,0,0,6,False
+93,base_free,validity,奶奶,INVALID; RED-KIN/<奶>,"INVALID; 
+RED-KIN/<奶 -> RED-KIN/<Nai Reply VALID;",,0,,,,0,0,19,False
+94,base_free,parse,许多,"许多 = MH/<许,多>",许多 = N N*,许多 = N N*,0,,,,0,0,6,False
+95,base_free,validity,许多,VALID; -,"INVALID; MH/<许,多> -> MH/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多> -> M/<许,多>",,0,,,,0,1,512,True
+96,base_free,parse,言语,"言语 = CO-SYN/<言,语>","言语 = 名词词组
+名词词组 = 名词 + 语助词 + 名词
+名词 = 词根 + 词尾
+语助词 = 的
+词根 = 言
+词尾 = 語",言语 = 名词词组,0,,,,0,0,52,False
+97,base_free,validity,言语,"INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>",1,1,,1,1,0,11,False
+98,base_free,parse,少量,"少量 = MH-ATT/<少,量>",少量 = <量詞><量詞><量詞>,少量 = <量詞><量詞><量詞>,0,,,,0,0,14,False
+99,base_free,validity,少量,VALID; -,"INVALID; MH-ATT/<少,量> → MH-ATT/<量,少>",,0,,,,0,0,20,False
+100,base_free,parse,句子,"句子 = SUF/<句,子>",句子 = 句 + 子.,句子 = 句 + 子.,0,,,,0,0,9,False
+101,base_free,decode,句子,句子,子,子,0,,0,,1,0,2,False
+102,base_free,parse,下午,"下午 = MH-LOC/<下,午>",下午 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,下午 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+103,base_free,validity,下午,"INVALID; MH-LOC/<下,午>","INVALID; MH-LOC/<午,下> -> MH-LOC/<下,午>",,0,,,,0,0,20,False
+104,base_free,parse,区别,"区别 = VO/<区,别>",区别 = C C C C.,区别 = C C C C.,0,,,,0,0,9,False
+105,base_free,validity,区别,"INVALID; VO/<区,别>","INVALID; 
+区/区-别",,0,,,,0,0,9,False
+106,base_free,parse,战争,"战争 = CO/<战,争>",战争 = <Z1><Z2><Z3><Z4><Z5><Z6><Z7><Z8><Z9><Z10><Z11><Z12><Z13><Z14><Z15><Z16><Z17><Z18><Z19><Z20><Z21><Z22><Z23><Z24><Z25><Z26><Z27><Z28><Z29><Z30><Z31><Z32><Z33><Z34><Z35><Z36><Z37><Z38><Z39><Z40><Z41><Z42><Z43><Z44><Z45><Z46><Z47><Z48><Z49><Z50><Z51><Z52><Z53><Z54><Z55><Z56><Z57><Z58><Z59><Z60><Z61><Z62><Z63><Z64><Z65><Z66><Z67><Z68><Z69><Z70><Z71><Z72><Z73><Z74><Z75><Z76><Z77><Z78><Z79><Z80><Z81><Z82><Z83><Z84><Z85><Z86><Z87><Z88><Z89><Z90><Z91><Z92><Z93><Z94><Z95><Z96><Z97><Z98><Z99><Z100><Z101><Z102><Z103><Z104><Z105><Z106><Z107><Z108><Z109><Z110><Z111><Z112><Z113><Z114><Z115><Z116><Z117><Z118><Z119><Z120><Z121><Z122><Z123><Z124><Z125><Z126><Z127><Z128><Z129><Z130><Z131><Z132><Z133><Z134><Z135><Z136><Z137><Z138><Z139><Z140><Z141><Z142><Z143><Z144><Z145><Z146><Z147><Z148><Z149><Z150><Z151><Z152><Z153><Z154><Z155><Z156><Z157><Z158><Z159><Z160><Z161><Z162><Z163><Z164><Z165><Z166><Z167><Z168><Z169><Z170,战争 = <Z1><Z2><Z3><Z4><Z5><Z6><Z7><Z8><Z9><Z10><Z11><Z12><Z13><Z14><Z15><Z16><Z17><Z18><Z19><Z20><Z21><Z22><Z23><Z24><Z25><Z26><Z27><Z28><Z29><Z30><Z31><Z32><Z33><Z34><Z35><Z36><Z37><Z38><Z39><Z40><Z41><Z42><Z43><Z44><Z45><Z46><Z47><Z48><Z49><Z50><Z51><Z52><Z53><Z54><Z55><Z56><Z57><Z58><Z59><Z60><Z61><Z62><Z63><Z64><Z65><Z66><Z67><Z68><Z69><Z70><Z71><Z72><Z73><Z74><Z75><Z76><Z77><Z78><Z79><Z80><Z81><Z82><Z83><Z84><Z85><Z86><Z87><Z88><Z89><Z90><Z91><Z92><Z93><Z94><Z95><Z96><Z97><Z98><Z99><Z100><Z101><Z102><Z103><Z104><Z105><Z106><Z107><Z108><Z109><Z110><Z111><Z112><Z113><Z114><Z115><Z116><Z117><Z118><Z119><Z120><Z121><Z122><Z123><Z124><Z125><Z126><Z127><Z128><Z129><Z130><Z131><Z132><Z133><Z134><Z135><Z136><Z137><Z138><Z139><Z140><Z141><Z142><Z143><Z144><Z145><Z146><Z147><Z148><Z149><Z150><Z151><Z152><Z153><Z154><Z155><Z156><Z157><Z158><Z159><Z160><Z161><Z162><Z163><Z164><Z165><Z166><Z167><Z168><Z169><Z170,0,,,,0,1,512,True
+107,base_free,decode,战争,战争,战争,战争,1,,1,,1,0,2,False
+108,base_free,parse,宇宙,"宇宙 = CO-CAT/<宇,宙>",宇宙 = <S>宇<Z>宙<Z>,宇宙 = <S>宇<Z>宙<Z>,0,,,,0,0,15,False
+109,base_free,decode,宇宙,宇宙,宇宙,宇宙,1,,1,,1,0,3,False
+110,base_free,parse,四川,"四川 = MH/<四,川>","四川 = S S S W W C B-NF
+
+其中：
+- S：表示声母（四川的四字）
+- W：表示韵母（川的韵母）
+- C：表示韵尾（川的韵尾）
+- B-NF：表示不确定的声调（四川的声调）",四川 = S S S W W C B-NF,0,,,,0,0,75,False
+111,base_free,validity,四川,VALID; -,"INVALID; MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川> -> MH/<四,川>",,0,,,,0,1,512,True
+112,base_free,parse,小说,"小说 = MH-CLS/<小,说>",小说 = <XIAO> <YAN>,小说 = <XIAO> <YAN>,0,,,,0,0,12,False
+113,base_free,validity,小说,"INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小> MH-CLS/<说,小> -> MH-CLS/<说,小>",,0,,,,0,1,512,True
+114,base_free,parse,向前,"向前 = DC/<向,前>",向前 = <XIANQIAN>,向前 = <XIANQIAN>,0,,,,0,0,10,False
+115,base_free,decode,向前,向前,向前,向前,1,,1,,1,0,3,False
+116,base_free,parse,形式,"形式 = CO-SYN/<形,式>",形式 = 表达式,形式 = 表达式,0,,,,0,0,6,False
+117,base_free,decode,形式,形式,形式,形式,1,,1,,1,0,3,False
+118,base_free,parse,相对,"相对 = MH-ADV/<相,对>","相对 = N (X) -> ""相"" N (X) -> ""对""","相对 = N (X) -> ""相"" N (X) -> ""对""",0,,,,0,0,20,False
+119,base_free,validity,相对,VALID; -,"INVALID; MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,对> -> MH-ADV/<相,",,0,,,,0,1,512,True
+120,base_free,parse,走到,"走到 = RC/<走,到>",走到 = N V.,走到 = N V.,0,,,,0,0,7,False
+121,base_free,decode,走到,走到,走到,走到,1,,1,,1,0,3,False
+122,base_free,parse,两者,"两者 = SUF/<两,者>",两者 = N N.,两者 = N N.,0,,,,0,0,7,False
+123,base_free,decode,两者,两者,两者,两者,1,,1,,1,0,3,False
+124,base_free,parse,小孩,"小孩 = MH-ATT/<小,孩>",小孩 = N (xíng) N (hái),小孩 = N (xíng) N (hái),0,,,,0,0,15,False
+125,base_free,validity,小孩,"INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小> MH-ATT/<孩,小> -> MH-ATT/<孩,小>",,0,,,,0,1,512,True
+126,base_free,parse,呼吸,"呼吸 = CO-ANT/<呼,吸>",呼吸 = Noun | xhū (呼) + shí (息) + píng (平),呼吸 = Noun | xhū (呼) + shí (息) + píng (平),0,,,,0,0,26,False
+127,base_free,decode,呼吸,呼吸,呼吸,呼吸,1,,1,,1,0,3,False
+128,base_free,parse,生产,"生产 = CO-SYN/<生,产>",生产 = N + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V +,生产 = N + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V + V +,0,,,,0,1,512,True
+129,base_free,validity,生产,VALID; -,"INVALID; <生,产> should be <生,产> -> 生*产",,0,,,,0,0,19,False
+130,base_free,parse,这次,"这次 = MH/<这,次>",这次 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,这次 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+131,base_free,validity,这次,VALID; -,"INVALID; MH/<这,次> → MH/<这,次> → M/<这,次> → M/<这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次> → M/这,次>",,0,,,,0,1,512,True
+132,base_free,parse,拥有,"拥有 = VO/<拥,有>",拥有 = N + (有 + N),拥有 = N + (有 + N),0,,,,0,0,10,False
+133,base_free,validity,拥有,"INVALID; VO/<拥,有>","INVALID; VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥> -> VO/<有,拥>",,0,,,,0,1,512,True
+134,base_free,parse,旁边,"旁边 = MH-LOC/<旁,边>",旁边 = N N.,旁边 = N N.,0,,,,0,0,7,False
+135,base_free,decode,旁边,旁边,边境,边境,0,,0,,1,0,3,False
+136,base_free,parse,二氧化碳,"二氧化碳 = MH-CLS/<二氧化,碳>",二氧化碳 = N N '氧化' N.,二氧化碳 = N N '氧化' N.,0,,,,0,0,15,False
+137,base_free,validity,二氧化碳,"INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<碳,二氧化碳>","INVALID; MH-CLS/<碳,二氧化碳>",0,0,,1,1,0,16,False
+138,base_free,parse,很少,"很少 = MH-ADV/<很,少>",很少 = <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M,很少 = <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M> <M,0,,,,0,1,512,True
+139,base_free,validity,很少,"INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>",1,1,,1,1,0,11,False
+140,base_free,parse,制成,"制成 = RC/<制,成>",制成 = N (制) + V (成).,制成 = N (制) + V (成).,0,,,,0,0,13,False
+141,base_free,validity,制成,"INVALID; RC/<制,成>","INVALID; RC/<制,成>","INVALID; RC/<制,成>",1,1,,1,1,0,9,False
+142,base_free,parse,尽管,"尽管 = PRE/<尽,管>",尽管 = N (Jiàn + Gān).,尽管 = N (Jiàn + Gān).,0,,,,0,0,13,False
+143,base_free,decode,尽管,尽管,不管事,不管事,0,,0,,1,0,4,False
+144,base_free,parse,资源,"资源 = CO/<资,源>",资源 = 名词,资源 = 名词,0,,,,0,0,5,False
+145,base_free,validity,资源,"INVALID; CO/<资,源>","INVALID; CO/<资,源>","INVALID; CO/<资,源>",1,1,,1,1,0,9,False
+146,base_free,parse,坐下,"坐下 = DC/<坐,下>","坐下 = N V
+
+onde:
+- N = 名詞 (坐, 下)
+- V = 動詞 (下)",坐下 = N V,0,,,,0,0,28,False
+147,base_free,decode,坐下,坐下,下坐,下坐,0,,0,,1,0,3,False
+148,base_free,parse,支配,"支配 = CO-SYN/<支,配>",支配 = N.,支配 = N.,0,,,,0,0,6,False
+149,base_free,validity,支配,VALID; -,"INVALID; <支,配> -> <支,> <,配>",,0,,,,0,0,17,False
+150,base_free,parse,大大,大大 = RED-DEG/<大>,大大 = X X.,大大 = X X.,0,,,,0,0,7,False
+151,base_free,validity,大大,VALID; -,INVALID; RED-DEG/<大>1/<大>,,0,,,,0,0,14,False
+152,base_free,parse,例子,"例子 = SUF/<例,子>",例子 = 名詞,例子 = 名詞,0,,,,0,0,6,False
+153,base_free,decode,例子,例子,子例,子例,0,,0,,1,0,3,False
+154,base_free,parse,实际,"实际 = MH/<实,际>",实际 = N.,实际 = N.,0,,,,0,0,5,False
+155,base_free,validity,实际,"INVALID; MH/<实,际>","INVALID; MH/<际,实> -> MH/<实,际>",,0,,,,0,0,16,False
+156,base_free,parse,绿色,"绿色 = MH-ATT/<绿,色>",绿色 = <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z,绿色 = <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z> <X> <Z,0,,,,0,1,512,True
+157,base_free,decode,绿色,绿色,绿色,绿色,1,,1,,1,0,3,False
+158,base_free,parse,说道,"说道 = VO/<说,道>",说道 = 说 + 到 + 吗,说道 = 说 + 到 + 吗,0,,,,0,0,9,False
+159,base_free,decode,说道,说道,说,说,0,,0,,1,0,2,False
+160,base_free,parse,戏剧,"戏剧 = CO-CAT/<戏,剧>",戏剧 = Xǔjué.,戏剧 = Xǔjué.,0,,,,0,0,10,False
+161,base_free,validity,戏剧,VALID; -,"INVALID; CO-CAT/<戏,剧> -> CO-CAT/<戏,剧> -> COMPOUND/<戏,剧>",,0,,,,0,0,29,False
+162,base_free,parse,社会主义社会,"社会主义社会 = MH-CLS/<社会主义,社会>",社会主义社会 = <社会主义><社会>,社会主义社会 = <社会主义><社会>,0,,,,0,0,11,False
+163,base_free,decode,社会主义社会,社会主义社会,社会主义,社会主义,0,,0,,1,0,3,False
+164,base_free,parse,教学,"教学 = CO-SYN/<教,学>","教 = 名詞
+学 = 形容詞",教 = 名詞,0,,,,0,0,12,False
+165,base_free,validity,教学,VALID; -,"INVALID; CO-SYN/<教,学> -> CO-SYN/<教,> CO-SYN/<,学>",,0,,,,0,0,26,False
+166,base_free,parse,没有,"没有 = MH-ADV/<没,有>",没有 = N + V + M + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N +,没有 = N + V + M + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N + P + M + N +,0,,,,0,1,512,True
+167,base_free,decode,没有,没有,没有,没有,1,,1,,1,0,2,False
+168,base_free,parse,当地,"当地 = MH-LOC/<当,地>",当地 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,当地 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+169,base_free,decode,当地,当地,当地,当地,1,,1,,1,0,3,False
+170,base_free,parse,平均,"平均 = RC/<平,均>",平均 = 平 + 均,平均 = 平 + 均,0,,,,0,0,8,False
+171,base_free,decode,平均,平均,平均,平均,1,,1,,1,0,3,False
+172,base_free,parse,叔叔,叔叔 = RED-KIN/<叔>,叔叔 = N N,叔叔 = N N,0,,,,0,0,6,False
+173,base_free,validity,叔叔,INVALID; RED-KIN/<叔>,"INVALID; 
+RED-KIN/<叔 = RED-KIN/<(xiōng xiōng)",,0,,,,0,0,22,False
+174,base_free,parse,去年,"去年 = MH/<去,年>",去年 = N N N N | 去 | 年 | 去年,去年 = N N N N | 去 | 年 | 去年,0,,,,0,0,17,False
+175,base_free,validity,去年,"INVALID; MH/<去,年>","INVALID; MH/<年,去> -> MH/<去,年>",,0,,,,0,0,16,False
+176,base_free,parse,天然,"天然 = SUF/<天,然>",天然 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,天然 = N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N N,0,,,,0,1,512,True
+177,base_free,decode,天然,天然,天然,天然,1,,1,,1,0,3,False
+178,base_free,parse,意见,"意见 = CO/<意,见>","意见 = N N 
+
+onde:
+- N = <nome>",意见 = N N,0,,,,0,0,15,False
+179,base_free,decode,意见,意见,看見,看見,0,,0,,1,0,3,False
+180,base_free,parse,进入,"进入 = DC/<进,入>",进入 = N (1) N (2) V.,进入 = N (1) N (2) V.,0,,,,0,0,13,False
+181,base_free,decode,进入,进入,進入,進入,0,,0,,1,0,3,False
+182,base_free,parse,规则,"规则 = CO-SYN/<规,则>",规则 = 名词.,规则 = 名词.,0,,,,0,0,7,False
+183,base_free,validity,规则,VALID; -,"INVALID; 
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则
+<规,则> = 规则",,0,,,,0,1,512,True
+184,base_free,parse,有机,"有机 = VO/<有,机>",有机 = N N C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C,有机 = N N C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C,0,,,,0,1,512,True
+185,base_free,validity,有机,"INVALID; VO/<有,机>","INVALID; VO/<机,有> -> 有/<机,有>",,0,,,,0,0,16,False
+186,base_free,parse,生动,"生动 = MH-ATT/<生,动>","生动 = N N
+
+Onde:
+- N = Nome (raiz do substantivo)
+- N = Nome (sufixo de formação de adjetivos)",生动 = N N,0,,,,0,0,37,False
+187,base_free,validity,生动,VALID; -,"INVALID; MH-ATT/<生,动> → MH-ATT/<生> MH-ATT/<动>",,0,,,,0,0,24,False
+188,base_free,parse,工程,"工程 = MH-CLS/<工,程>",工程 = gōngchéng = gōng + chéng.,工程 = gōngchéng = gōng + chéng.,0,,,,0,0,17,False
+189,base_free,decode,工程,工程,工程,工程,1,,1,,1,0,3,False
+190,base_free,parse,西北,"西北 = CO-ANT/<西,北>",西北 = N N N,西北 = N N N,0,,,,0,0,7,False
+191,base_free,validity,西北,"INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<北,西> -> CO-ANT/<西,北>",,0,,,,0,0,20,False
+192,base_free,parse,另一方面,"另一方面 = SUF/<MH/<另一,方>,面>",另一方面 = <S> → <T1><T2><T3><T4><T5><T6><T7><T8><T9><T10><T11><T12><T13><T14><T15><T16><T17><T18><T19><T20><T21><T22><T23><T24><T25><T26><T27><T28><T29><T30><T31><T32><T33><T34><T35><T36><T37><T38><T39><T40><T41><T42><T43><T44><T45><T46><T47><T48><T49><T50><T51><T52><T53><T54><T55><T56><T57><T58><T59><T60><T61><T62><T63><T64><T65><T66><T67><T68><T69><T70><T71><T72><T73><T74><T75><T76><T77><T78><T79><T80><T81><T82><T83><T84><T85><T86><T87><T88><T89><T90><T91><T92><T93><T94><T95><T96><T97><T98><T99><T100><T101><T102><T103><T104><T105><T106><T107><T108><T109><T110><T111><T112><T113><T114><T115><T116><T117><T118><T119><T120><T121><T122><T123><T124><T125><T126><T127><T128><T129><T130><T131><T132><T133><T134><T135><T136><T137><T138><T139><T140><T141><T142><T143><T144><T145><T146><T147><T148><T149><T150><T151><T152><T153><T154><T155><T156><T157><T158><T159><T160><T161><T162><T163><T164><T165><T166><T167><T168,另一方面 = <S> → <T1><T2><T3><T4><T5><T6><T7><T8><T9><T10><T11><T12><T13><T14><T15><T16><T17><T18><T19><T20><T21><T22><T23><T24><T25><T26><T27><T28><T29><T30><T31><T32><T33><T34><T35><T36><T37><T38><T39><T40><T41><T42><T43><T44><T45><T46><T47><T48><T49><T50><T51><T52><T53><T54><T55><T56><T57><T58><T59><T60><T61><T62><T63><T64><T65><T66><T67><T68><T69><T70><T71><T72><T73><T74><T75><T76><T77><T78><T79><T80><T81><T82><T83><T84><T85><T86><T87><T88><T89><T90><T91><T92><T93><T94><T95><T96><T97><T98><T99><T100><T101><T102><T103><T104><T105><T106><T107><T108><T109><T110><T111><T112><T113><T114><T115><T116><T117><T118><T119><T120><T121><T122><T123><T124><T125><T126><T127><T128><T129><T130><T131><T132><T133><T134><T135><T136><T137><T138><T139><T140><T141><T142><T143><T144><T145><T146><T147><T148><T149><T150><T151><T152><T153><T154><T155><T156><T157><T158><T159><T160><T161><T162><T163><T164><T165><T166><T167><T168,0,,,,0,1,512,True
+193,base_free,decode,另一方面,另一方面,面对,面对,0,,0,,1,0,3,False
+194,base_free,parse,一方面,"一方面 = SUF/<MH/<一,方>,面>","一方面 = 名词短语
+  名词短语 = 名词 + 副词
+    名词 = 一
+    副词 = 方面",一方面 = 名词短语,0,,,,0,0,35,False
+195,base_free,validity,一方面,"INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<一,方>,面/MH/<面>",,0,,,,0,0,16,False
+196,base_free,parse,不能不,"不能不 = MH-ADV/<不,MH-ADV/<能,不>>","不能不 = <不能><不>.
+
+Explanation: 
+- <不能> is the SWWC-BNF expression for the word ""不能"" which is a verb meaning ""cannot"" or ""not able to"".
+- <不> is the SWWC-BNF expression for the word ""不"" which is a negative particle.",不能不 = <不能><不>.,0,,,,0,0,66,False
+197,base_free,decode,不能不,不能不,不能,不能,0,,0,,1,0,2,False
+198,base_free,parse,资本主义,"资本主义 = SUF/<CO-SYN/<资,本>,主义>",资本主义 = N N N N N N.,资本主义 = N N N N N N.,0,,,,0,0,12,False
+199,base_free,decode,资本主义,资本主义,Marxism,,0,,,,0,0,4,False
+0,base_xgrammar,parse,性质,"性质 = CO-SYN/<性,质>","性质 = SUF/<li,li>","性质 = SUF/<li,li>",0,0,1,,1,0,11,False
+1,base_xgrammar,validity,性质,"INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<质,性>","INVALID; CO-SYN/<质,性>",0,0,,1,1,0,11,False
+2,base_xgrammar,parse,专业,"专业 = MH/<专,业>","专业 = SUF/<SZ,LI>","专业 = SUF/<SZ,LI>",0,0,1,,1,0,11,False
+3,base_xgrammar,validity,专业,"INVALID; MH/<专,业>","INVALID; MH/<业,专>","INVALID; MH/<业,专>",0,0,,1,1,0,9,False
+4,base_xgrammar,parse,带来,"带来 = DC/<带,来>","带来 = SUF/<Xi,带>","带来 = SUF/<Xi,带>",0,0,1,,1,0,12,False
+5,base_xgrammar,validity,带来,VALID; -,"INVALID; DC/<带,来>","INVALID; DC/<带,来>",0,0,,0,1,0,9,False
+6,base_xgrammar,parse,典型,"典型 = MH-ATT/<典,型>","典型 = CO-SEQ/<NF,典>","典型 = CO-SEQ/<NF,典>",0,0,1,,1,0,15,False
+7,base_xgrammar,decode,典型,典型,典型,典型,1,,1,,1,0,3,False
+8,base_xgrammar,parse,外国,"外国 = MH-CLS/<外,国>","外国 = SUF/<li,国>","外国 = SUF/<li,国>",0,0,1,,1,0,11,False
+9,base_xgrammar,decode,外国,外国,外国,外国,1,,1,,1,0,3,False
+10,base_xgrammar,parse,听到,"听到 = RC/<听,到>","听到 = SUF/<Xu,do>","听到 = SUF/<Xu,do>",0,0,1,,1,0,12,False
+11,base_xgrammar,decode,听到,听到,听见,听见,0,,0,,1,0,3,False
+12,base_xgrammar,parse,分布,"分布 = VO/<分,布>","分布 = DISJ/<fj,fb>","分布 = DISJ/<fj,fb>",0,0,1,,1,0,12,False
+13,base_xgrammar,decode,分布,分布,分布,分布,1,,1,,1,0,3,False
+14,base_xgrammar,parse,从而,"从而 = PRE/<从,而>","从而 = SUF/<Xu,We>","从而 = SUF/<Xu,We>",0,0,1,,1,0,12,False
+15,base_xgrammar,decode,从而,从而,从而不,从而不,0,,0,,1,0,4,False
+16,base_xgrammar,parse,中央,"中央 = CO/<中,央>","中央 = CO-ANT/<DZ,NT>","中央 = CO-ANT/<DZ,NT>",0,0,1,,1,0,14,False
+17,base_xgrammar,decode,中央,中央,中央,中央,1,,1,,1,0,3,False
+18,base_xgrammar,parse,空中,"空中 = MH-LOC/<空,中>","空中 = SUF/<方位词后缀,中>","空中 = SUF/<方位词后缀,中>",0,0,1,,1,0,17,False
+19,base_xgrammar,decode,空中,空中,中午,中午,0,,0,,1,0,3,False
+20,base_xgrammar,parse,头脑,"头脑 = CO-CAT/<头,脑>","头脑 = CO-CAT/<Ni,Mo>","头脑 = CO-CAT/<Ni,Mo>",0,0,1,,1,0,15,False
+21,base_xgrammar,decode,头脑,头脑,头脑,头脑,1,,1,,1,0,3,False
+22,base_xgrammar,parse,兄弟,"兄弟 = CO-ANT/<兄,弟>","兄弟 = CO-ANT/<Xi,Di>","兄弟 = CO-ANT/<Xi,Di>",0,0,1,,1,0,14,False
+23,base_xgrammar,validity,兄弟,"INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<弟,兄>","INVALID; CO-ANT/<弟,兄>",0,0,,1,1,0,11,False
+24,base_xgrammar,parse,微微,微微 = RED-DEG/<微>,"微微 = MH-CLS/<MH-CLS/<Mx,Mx>,Mx>","微微 = MH-CLS/<MH-CLS/<Mx,Mx>,Mx>",0,0,1,,1,0,25,False
+25,base_xgrammar,validity,微微,VALID; -,INVALID; RED-DEG/<微>,INVALID; RED-DEG/<微>,0,0,,0,1,0,10,False
+26,base_xgrammar,parse,姐姐,姐姐 = RED-KIN/<姐>,"姐姐 = SUF/<Xi,Ge>","姐姐 = SUF/<Xi,Ge>",0,0,1,,1,0,12,False
+27,base_xgrammar,validity,姐姐,VALID; -,INVALID; RED-KIN/<姐>,INVALID; RED-KIN/<姐>,0,0,,0,1,0,9,False
+28,base_xgrammar,parse,优势,"优势 = CO-SYN/<优,势>","优势 = SUF/<Xi,Sh>","优势 = SUF/<Xi,Sh>",0,0,1,,1,0,11,False
+29,base_xgrammar,decode,优势,优势,优势,优势,1,,1,,1,0,3,False
+30,base_xgrammar,parse,心情,"心情 = MH/<心,情>","心情 = CO-ANT/<Xi,nt>","心情 = CO-ANT/<Xi,nt>",0,0,1,,1,0,15,False
+31,base_xgrammar,decode,心情,心情,心情,心情,1,,1,,1,0,3,False
+32,base_xgrammar,parse,希望,"希望 = VO/<希,望>","希望 = SUF/<Xi,望>","希望 = SUF/<Xi,望>",0,0,1,,1,0,11,False
+33,base_xgrammar,validity,希望,"INVALID; VO/<希,望>","INVALID; VO/<望,希>","INVALID; VO/<望,希>",0,0,,1,1,0,9,False
+34,base_xgrammar,parse,科研,"科研 = MH-CLS/<科,研>","科研 = CO-ANT/<Xi,研究>","科研 = CO-ANT/<Xi,研究>",0,0,1,,1,0,15,False
+35,base_xgrammar,validity,科研,VALID; -,"INVALID; MH-CLS/<科,研>","INVALID; MH-CLS/<科,研>",0,0,,0,1,0,11,False
+36,base_xgrammar,parse,也就是说,"也就是说 = MH-ADV/<也就是,说>","也就是说 = SUF/<SUF/<SUF/<SUF/<SUF/<SUF/<SUF/<Sj,也就是说>,Sj>,Zj>,Zj>,Zj>,Zj>,Zj>","也就是说 = SUF/<SUF/<SUF/<SUF/<SUF/<SUF/<SUF/<Sj,也就是说>,Sj>,Zj>,Zj>,Zj>,Zj>,Zj>",0,0,1,,1,0,57,False
+37,base_xgrammar,decode,也就是说,也就是说,就是说,就是说,0,,0,,1,0,3,False
+38,base_xgrammar,parse,写出,"写出 = RC/<写,出>","写出 = SUF/<wr,wr>","写出 = SUF/<wr,wr>",0,0,1,,1,0,12,False
+39,base_xgrammar,decode,写出,写出,写出,写出,1,,1,,1,0,3,False
+40,base_xgrammar,parse,国营,"国营 = MH-ATT/<国,营>","国营 = CO-CAT/<gj,yn>","国营 = CO-CAT/<gj,yn>",0,0,1,,1,0,15,False
+41,base_xgrammar,validity,国营,"INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<营,国>","INVALID; MH-ATT/<营,国>",0,0,,1,1,0,11,False
+42,base_xgrammar,parse,海上,"海上 = MH-LOC/<海,上>","海上 = SUF/<Xi,Sh>","海上 = SUF/<Xi,Sh>",0,0,1,,1,0,12,False
+43,base_xgrammar,decode,海上,海上,海上,海上,1,,1,,1,0,3,False
+44,base_xgrammar,parse,行动,"行动 = CO/<行,动>","行动 = CO-CAT/<NP,VP>","行动 = CO-CAT/<NP,VP>",0,0,1,,1,0,14,False
+45,base_xgrammar,validity,行动,VALID; -,"INVALID; CO/<行,动>","INVALID; CO/<行,动>",0,0,,0,1,0,9,False
+46,base_xgrammar,parse,提出,"提出 = DC/<提,出>","提出 = CO-ANT/<Xi,Sh>","提出 = CO-ANT/<Xi,Sh>",0,0,1,,1,0,15,False
+47,base_xgrammar,validity,提出,VALID; -,"INVALID; DC/<提,出>","INVALID; DC/<提,出>",0,0,,0,1,0,9,False
+48,base_xgrammar,parse,实验,"实验 = CO-SYN/<实,验>","实验 = REP/<Xi,表>","实验 = REP/<Xi,表>",0,0,1,,1,0,11,False
+49,base_xgrammar,decode,实验,实验,实验,实验,1,,1,,1,0,3,False
+50,base_xgrammar,parse,模型,"模型 = MH/<模,型>","模型 = MH-CLS/<NF,CL>","模型 = MH-CLS/<NF,CL>",0,0,1,,1,0,14,False
+51,base_xgrammar,decode,模型,模型,形态,形态,0,,0,,1,0,3,False
+52,base_xgrammar,parse,进口,"进口 = VO/<进,口>","进口 = SUF/<Ji,ku>","进口 = SUF/<Ji,ku>",0,0,1,,1,0,12,False
+53,base_xgrammar,validity,进口,VALID; -,"INVALID; VO/<进,口>","INVALID; VO/<进,口>",0,0,,0,1,0,9,False
+54,base_xgrammar,parse,土壤,"土壤 = CO-CAT/<土,壤>","土壤 = SUF/<NP,土>","土壤 = SUF/<NP,土>",0,0,1,,1,0,13,False
+55,base_xgrammar,decode,土壤,土壤,土壤,土壤,1,,1,,1,0,4,False
+56,base_xgrammar,parse,原料,"原料 = MH-CLS/<原,料>","原料 = SUF/<li,li>","原料 = SUF/<li,li>",0,0,1,,1,0,11,False
+57,base_xgrammar,validity,原料,"INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<料,原>","INVALID; MH-CLS/<料,原>",0,0,,1,1,0,11,False
+58,base_xgrammar,parse,秩序,"秩序 = CO-SYN/<秩,序>","秩序 = CO-ANT/<gj,rd>","秩序 = CO-ANT/<gj,rd>",0,0,1,,1,0,16,False
+59,base_xgrammar,decode,秩序,秩序,秩序,秩序,1,,1,,1,0,4,False
+60,base_xgrammar,parse,正在,"正在 = MH-ADV/<正,在>","正在 = SUF/<BZ,正>","正在 = SUF/<BZ,正>",0,0,1,,1,0,11,False
+61,base_xgrammar,decode,正在,正在,在此,在此,0,,0,,1,0,3,False
+62,base_xgrammar,parse,看到,"看到 = RC/<看,到>","看到 = VO/<VT,看>","看到 = VO/<VT,看>",0,0,1,,1,0,12,False
+63,base_xgrammar,decode,看到,看到,看見,看見,0,,0,,1,0,3,False
+64,base_xgrammar,parse,直线,"直线 = MH-ATT/<直,线>","直线 = SUF/<Mu,Sh>","直线 = SUF/<Mu,Sh>",0,0,1,,1,0,13,False
+65,base_xgrammar,validity,直线,VALID; -,"INVALID; MH-ATT/<直,线>","INVALID; MH-ATT/<直,线>",0,0,,0,1,0,11,False
+66,base_xgrammar,parse,男女,"男女 = CO-ANT/<男,女>","男女 = SUF/<li,li>","男女 = SUF/<li,li>",0,0,1,,1,0,11,False
+67,base_xgrammar,decode,男女,男女,男女,男女,1,,1,,1,0,3,False
+68,base_xgrammar,parse,四十,"四十 = MH/<四,十>","四十 = SUF/<Ji,Sh>","四十 = SUF/<Ji,Sh>",0,0,1,,1,0,12,False
+69,base_xgrammar,validity,四十,VALID; -,"INVALID; MH/<四,十>","INVALID; MH/<四,十>",0,0,,0,1,0,9,False
+70,base_xgrammar,parse,门口,"门口 = MH-LOC/<门,口>","门口 = MH-CLS/<MH-CLS/<Mh,CL>,Mh>","门口 = MH-CLS/<MH-CLS/<Mh,CL>,Mh>",0,0,1,,1,0,25,False
+71,base_xgrammar,decode,门口,门口,门口,门口,1,,1,,1,0,3,False
+72,base_xgrammar,parse,所谓,"所谓 = PRE/<所,谓>","所谓 = SUF/<Xu,xi>","所谓 = SUF/<Xu,xi>",0,0,1,,1,0,12,False
+73,base_xgrammar,decode,所谓,所谓,所谓,所谓,1,,1,,1,0,3,False
+74,base_xgrammar,parse,道路,"道路 = CO/<道,路>","道路 = SUF/<wu,lu>","道路 = SUF/<wu,lu>",0,0,1,,1,0,12,False
+75,base_xgrammar,validity,道路,VALID; -,"INVALID; CO/<道,路>","INVALID; CO/<道,路>",0,0,,0,1,0,9,False
+76,base_xgrammar,parse,离开,"离开 = DC/<离,开>","离开 = SUF/<li,PRE/<qy,PRE/<qk,PRE/<qg,PRE/<qf,PRE/<qz,PRE/<qy,PR>>>>>>>","离开 = SUF/<li,PRE/<qy,PRE/<qk,PRE/<qg,PRE/<qf,PRE/<qz,PRE/<qy,PR>>>>>>>",0,0,1,,1,0,48,False
+77,base_xgrammar,decode,离开,离开,离开,离开,1,,1,,1,0,2,False
+78,base_xgrammar,parse,适宜,"适宜 = CO-SYN/<适,宜>","适宜 = SUF/<Xi,宜>","适宜 = SUF/<Xi,宜>",0,0,1,,1,0,12,False
+79,base_xgrammar,decode,适宜,适宜,适宜,适宜,1,,1,,1,0,3,False
+80,base_xgrammar,parse,好好,好好 = RED-DEG/<好>,"好好 = SUF/<Xu,好>","好好 = SUF/<Xu,好>",0,0,1,,1,0,12,False
+81,base_xgrammar,decode,好好,好好,好看,好看,0,,0,,1,0,3,False
+82,base_xgrammar,parse,里面,"里面 = SUF/<里,面>","里面 = SUF/<li,PRE/<mi,PRE/<mi,PRE/<mi,PRE/<mi,PRE/<mi,PRE/<mi,PR>>>>>>>","里面 = SUF/<li,PRE/<mi,PRE/<mi,PRE/<mi,PRE/<mi,PRE/<mi,PRE/<mi,PR>>>>>>>",0,0,1,,1,0,46,False
+83,base_xgrammar,decode,里面,里面,里面,里面,1,,1,,1,0,3,False
+84,base_xgrammar,parse,垄断,"垄断 = VO/<垄,断>","垄断 = CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO>>>>>>>","垄断 = CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO-SEQ/<lD,CO>>>>>>>",0,0,1,,1,1,77,False
+85,base_xgrammar,validity,垄断,"INVALID; VO/<垄,断>","INVALID; VO/<断,垄>","INVALID; VO/<断,垄>",0,0,,1,1,0,10,False
+86,base_xgrammar,parse,政府,"政府 = MH-CLS/<政,府>","政府 = SUF/<DG,政府>","政府 = SUF/<DG,政府>",0,0,1,,1,0,11,False
+87,base_xgrammar,validity,政府,"INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<府,政>","INVALID; MH-CLS/<府,政>",0,0,,1,1,0,11,False
+88,base_xgrammar,parse,可以说,"可以说 = MH-ADV/<可以,说>","可以说 = SUF/<NP,VP>","可以说 = SUF/<NP,VP>",0,0,1,,1,0,13,False
+89,base_xgrammar,validity,可以说,"INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<说,可以>","INVALID; MH-ADV/<说,可以>",0,0,,1,1,0,11,False
+90,base_xgrammar,parse,加快,"加快 = RC/<加,快>","加快 = SUF/<Xu,加>","加快 = SUF/<Xu,加>",0,0,1,,1,0,12,False
+91,base_xgrammar,validity,加快,"INVALID; RC/<加,快>","INVALID; RC/<加,快>","INVALID; RC/<加,快>",1,1,,1,1,0,9,False
+92,base_xgrammar,parse,奶奶,奶奶 = RED-KIN/<奶>,"奶奶 = CO-CAT/<Ni,ni>","奶奶 = CO-CAT/<Ni,ni>",0,0,1,,1,0,15,False
+93,base_xgrammar,validity,奶奶,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶奶>,INVALID; RED-KIN/<奶奶>,0,0,,1,1,0,10,False
+94,base_xgrammar,parse,许多,"许多 = MH/<许,多>","许多 = SUF/<li,多>","许多 = SUF/<li,多>",0,0,1,,1,0,10,False
+95,base_xgrammar,validity,许多,VALID; -,"INVALID; MH/<许,多>","INVALID; MH/<许,多>",0,0,,0,1,0,9,False
+96,base_xgrammar,parse,言语,"言语 = CO-SYN/<言,语>","言语 = REP/<言,语>","言语 = REP/<言,语>",0,0,1,,1,0,12,False
+97,base_xgrammar,validity,言语,"INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>",1,1,,1,1,0,11,False
+98,base_xgrammar,parse,少量,"少量 = MH-ATT/<少,量>","少量 = SUF/<li,QU>","少量 = SUF/<li,QU>",0,0,1,,1,0,11,False
+99,base_xgrammar,validity,少量,VALID; -,"INVALID; MH-ATT/<少,量>","INVALID; MH-ATT/<少,量>",0,0,,0,1,0,11,False
+100,base_xgrammar,parse,句子,"句子 = SUF/<句,子>","句子 = SUF/<CN,句>","句子 = SUF/<CN,句>",0,0,1,,1,0,12,False
+101,base_xgrammar,decode,句子,句子,子,子,0,,0,,1,0,2,False
+102,base_xgrammar,parse,下午,"下午 = MH-LOC/<下,午>","下午 = SUF/<午,PRE/<下,PRE/<下,PRE/<下,PRE/<下,PRE/<下,PRE/<下,NU>>>>>>>","下午 = SUF/<午,PRE/<下,PRE/<下,PRE/<下,PRE/<下,PRE/<下,PRE/<下,NU>>>>>>>",0,0,1,,1,0,48,False
+103,base_xgrammar,validity,下午,"INVALID; MH-LOC/<下,午>","INVALID; MH-LOC/<午,下>","INVALID; MH-LOC/<午,下>",0,0,,1,1,0,11,False
+104,base_xgrammar,parse,区别,"区别 = VO/<区,别>","区别 = CO-SEQ/<Xi,bi>","区别 = CO-SEQ/<Xi,bi>",0,0,1,,1,0,15,False
+105,base_xgrammar,validity,区别,"INVALID; VO/<区,别>","INVALID; VO/<别,区>","INVALID; VO/<别,区>",0,0,,1,1,0,9,False
+106,base_xgrammar,parse,战争,"战争 = CO/<战,争>","战争 = CO-SEQ/<zh,hu>","战争 = CO-SEQ/<zh,hu>",0,0,1,,1,0,14,False
+107,base_xgrammar,decode,战争,战争,战争,战争,1,,1,,1,0,2,False
+108,base_xgrammar,parse,宇宙,"宇宙 = CO-CAT/<宇,宙>","宇宙 = SUF/<tq,宇>","宇宙 = SUF/<tq,宇>",0,0,1,,1,0,13,False
+109,base_xgrammar,decode,宇宙,宇宙,宇宙,宇宙,1,,1,,1,0,3,False
+110,base_xgrammar,parse,四川,"四川 = MH/<四,川>","四川 = SUF/<wu,川>","四川 = SUF/<wu,川>",0,0,1,,1,0,13,False
+111,base_xgrammar,validity,四川,VALID; -,"INVALID; MH/<四,川>","INVALID; MH/<四,川>",0,0,,0,1,0,9,False
+112,base_xgrammar,parse,小说,"小说 = MH-CLS/<小,说>","小说 = SUF/<wu,说>","小说 = SUF/<wu,说>",0,0,1,,1,0,11,False
+113,base_xgrammar,validity,小说,"INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<说,小>","INVALID; MH-CLS/<说,小>",0,0,,1,1,0,11,False
+114,base_xgrammar,parse,向前,"向前 = DC/<向,前>","向前 = SUF/<Xi,xi>","向前 = SUF/<Xi,xi>",0,0,1,,1,0,12,False
+115,base_xgrammar,decode,向前,向前,向前,向前,1,,1,,1,0,3,False
+116,base_xgrammar,parse,形式,"形式 = CO-SYN/<形,式>","形式 = REP/<Xi,zi>","形式 = REP/<Xi,zi>",0,0,1,,1,0,11,False
+117,base_xgrammar,decode,形式,形式,形式,形式,1,,1,,1,0,3,False
+118,base_xgrammar,parse,相对,"相对 = MH-ADV/<相,对>","相对 = CO-SEQ/<NP,形容词>","相对 = CO-SEQ/<NP,形容词>",0,0,1,,1,0,17,False
+119,base_xgrammar,validity,相对,VALID; -,"INVALID; MH-ADV/<相,对>","INVALID; MH-ADV/<相,对>",0,0,,0,1,0,11,False
+120,base_xgrammar,parse,走到,"走到 = RC/<走,到>","走到 = CO-CAT/<Xu,Sh>","走到 = CO-CAT/<Xu,Sh>",0,0,1,,1,0,15,False
+121,base_xgrammar,decode,走到,走到,走到,走到,1,,1,,1,0,3,False
+122,base_xgrammar,parse,两者,"两者 = SUF/<两,者>","两者 = CO-ANT/<li,li>","两者 = CO-ANT/<li,li>",0,0,1,,1,0,14,False
+123,base_xgrammar,decode,两者,两者,两者,两者,1,,1,,1,0,3,False
+124,base_xgrammar,parse,小孩,"小孩 = MH-ATT/<小,孩>","小孩 = SUF/<Xi,zi>","小孩 = SUF/<Xi,zi>",0,0,1,,1,0,12,False
+125,base_xgrammar,validity,小孩,"INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<孩,小>","INVALID; MH-ATT/<孩,小>",0,0,,1,1,0,11,False
+126,base_xgrammar,parse,呼吸,"呼吸 = CO-ANT/<呼,吸>","呼吸 = SUF/<呼吸,呼吸>","呼吸 = SUF/<呼吸,呼吸>",0,0,1,,1,0,14,False
+127,base_xgrammar,decode,呼吸,呼吸,呼吸,呼吸,1,,1,,1,0,3,False
+128,base_xgrammar,parse,生产,"生产 = CO-SYN/<生,产>","生产 = SUF/<Xu,Sh>","生产 = SUF/<Xu,Sh>",0,0,1,,1,0,12,False
+129,base_xgrammar,validity,生产,VALID; -,"INVALID; CO-SYN/<生,产>","INVALID; CO-SYN/<生,产>",0,0,,0,1,0,11,False
+130,base_xgrammar,parse,这次,"这次 = MH/<这,次>","这次 = SUF/<IM,CI>","这次 = SUF/<IM,CI>",0,0,1,,1,0,11,False
+131,base_xgrammar,validity,这次,VALID; -,"INVALID; MH/<这,次>","INVALID; MH/<这,次>",0,0,,0,1,0,9,False
+132,base_xgrammar,parse,拥有,"拥有 = VO/<拥,有>","拥有 = SUF/<Ji,有>","拥有 = SUF/<Ji,有>",0,0,1,,1,0,11,False
+133,base_xgrammar,validity,拥有,"INVALID; VO/<拥,有>","INVALID; VO/<有,拥>","INVALID; VO/<有,拥>",0,0,,1,1,0,9,False
+134,base_xgrammar,parse,旁边,"旁边 = MH-LOC/<旁,边>","旁边 = SUF/<fj,di>","旁边 = SUF/<fj,di>",0,0,1,,1,0,12,False
+135,base_xgrammar,decode,旁边,旁边,边境,边境,0,,0,,1,0,3,False
+136,base_xgrammar,parse,二氧化碳,"二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = CO-ANT/<Ni,Mo>","二氧化碳 = CO-ANT/<Ni,Mo>",0,0,1,,1,0,18,False
+137,base_xgrammar,validity,二氧化碳,"INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<碳,二氧化碳>","INVALID; MH-CLS/<碳,二氧化碳>",0,0,,1,1,0,16,False
+138,base_xgrammar,parse,很少,"很少 = MH-ADV/<很,少>","很少 = MH-ADV/<QC,MC>","很少 = MH-ADV/<QC,MC>",0,0,1,,1,0,15,False
+139,base_xgrammar,validity,很少,"INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>",1,1,,1,1,0,11,False
+140,base_xgrammar,parse,制成,"制成 = RC/<制,成>","制成 = SUF/<Xi,Sh>","制成 = SUF/<Xi,Sh>",0,0,1,,1,0,12,False
+141,base_xgrammar,validity,制成,"INVALID; RC/<制,成>","INVALID; RC/<制,成>","INVALID; RC/<制,成>",1,1,,1,1,0,9,False
+142,base_xgrammar,parse,尽管,"尽管 = PRE/<尽,管>","尽管 = SUF/<wu,gu>","尽管 = SUF/<wu,gu>",0,0,1,,1,0,12,False
+143,base_xgrammar,decode,尽管,尽管,不管事,不管事,0,,0,,1,0,4,False
+144,base_xgrammar,parse,资源,"资源 = CO/<资,源>","资源 = CO-SEQ/<资源,资源>","资源 = CO-SEQ/<资源,资源>",0,0,1,,1,0,14,False
+145,base_xgrammar,validity,资源,"INVALID; CO/<资,源>","INVALID; CO/<资,源>","INVALID; CO/<资,源>",1,1,,1,1,0,9,False
+146,base_xgrammar,parse,坐下,"坐下 = DC/<坐,下>","坐下 = SUF/<DZ,下>","坐下 = SUF/<DZ,下>",0,0,1,,1,0,12,False
+147,base_xgrammar,decode,坐下,坐下,下坐,下坐,0,,0,,1,0,3,False
+148,base_xgrammar,parse,支配,"支配 = CO-SYN/<支,配>","支配 = SUF/<Xi,zi>","支配 = SUF/<Xi,zi>",0,0,1,,1,0,12,False
+149,base_xgrammar,validity,支配,VALID; -,"INVALID; CO-SYN/<支,派>","INVALID; CO-SYN/<支,派>",0,0,,0,1,0,11,False
+150,base_xgrammar,parse,大大,大大 = RED-DEG/<大>,"大大 = SUF/<Xi,da>","大大 = SUF/<Xi,da>",0,0,1,,1,0,12,False
+151,base_xgrammar,validity,大大,VALID; -,INVALID; RED-DEG/<大>,INVALID; RED-DEG/<大>,0,0,,0,1,0,10,False
+152,base_xgrammar,parse,例子,"例子 = SUF/<例,子>","例子 = SUF/<li,xi>","例子 = SUF/<li,xi>",0,0,1,,1,0,11,False
+153,base_xgrammar,decode,例子,例子,子例,子例,0,,0,,1,0,3,False
+154,base_xgrammar,parse,实际,"实际 = MH/<实,际>","实际 = SUF/<li,li>","实际 = SUF/<li,li>",0,0,1,,1,0,10,False
+155,base_xgrammar,validity,实际,"INVALID; MH/<实,际>","INVALID; MH/<际,实>","INVALID; MH/<际,实>",0,0,,1,1,0,9,False
+156,base_xgrammar,parse,绿色,"绿色 = MH-ATT/<绿,色>","绿色 = CO-SEQ/<zh,lu>","绿色 = CO-SEQ/<zh,lu>",0,0,1,,1,0,15,False
+157,base_xgrammar,decode,绿色,绿色,绿色,绿色,1,,1,,1,0,3,False
+158,base_xgrammar,parse,说道,"说道 = VO/<说,道>","说道 = SUF/<Xu,说>","说道 = SUF/<Xu,说>",0,0,1,,1,0,11,False
+159,base_xgrammar,decode,说道,说道,说,说,0,,0,,1,0,2,False
+160,base_xgrammar,parse,戏剧,"戏剧 = CO-CAT/<戏,剧>","戏剧 = SUF/<Xi,ju>","戏剧 = SUF/<Xi,ju>",0,0,1,,1,0,13,False
+161,base_xgrammar,validity,戏剧,VALID; -,"INVALID; CO-CAT/<戏,剧>","INVALID; CO-CAT/<戏,剧>",0,0,,0,1,0,11,False
+162,base_xgrammar,parse,社会主义社会,"社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = SUF/<Xi,Sh>","社会主义社会 = SUF/<Xi,Sh>",0,0,1,,1,0,13,False
+163,base_xgrammar,decode,社会主义社会,社会主义社会,社会主义,社会主义,0,,0,,1,0,3,False
+164,base_xgrammar,parse,教学,"教学 = CO-SYN/<教,学>","教学 = SUF/<Xu,Te>","教学 = SUF/<Xu,Te>",0,0,1,,1,0,12,False
+165,base_xgrammar,validity,教学,VALID; -,"INVALID; CO-SYN/<教,学>","INVALID; CO-SYN/<教,学>",0,0,,0,1,0,11,False
+166,base_xgrammar,parse,没有,"没有 = MH-ADV/<没,有>","没有 = MH-ADV/<NH,有>","没有 = MH-ADV/<NH,有>",0,0,1,,1,0,14,False
+167,base_xgrammar,decode,没有,没有,没有,没有,1,,1,,1,0,2,False
+168,base_xgrammar,parse,当地,"当地 = MH-LOC/<当,地>","当地 = SUF/<li,地>","当地 = SUF/<li,地>",0,0,1,,1,0,11,False
+169,base_xgrammar,decode,当地,当地,当地,当地,1,,1,,1,0,3,False
+170,base_xgrammar,parse,平均,"平均 = RC/<平,均>","平均 = SUF/<Ji,平>","平均 = SUF/<Ji,平>",0,0,1,,1,0,12,False
+171,base_xgrammar,decode,平均,平均,平均,平均,1,,1,,1,0,3,False
+172,base_xgrammar,parse,叔叔,叔叔 = RED-KIN/<叔>,"叔叔 = SUF/<Xi,xi>","叔叔 = SUF/<Xi,xi>",0,0,1,,1,0,12,False
+173,base_xgrammar,validity,叔叔,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,1,1,,1,1,0,9,False
+174,base_xgrammar,parse,去年,"去年 = MH/<去,年>","去年 = SUF/<Ni,去>","去年 = SUF/<Ni,去>",0,0,1,,1,0,12,False
+175,base_xgrammar,validity,去年,"INVALID; MH/<去,年>","INVALID; MH/<年,去>","INVALID; MH/<年,去>",0,0,,1,1,0,9,False
+176,base_xgrammar,parse,天然,"天然 = SUF/<天,然>","天然 = SUF/<tj,yn>","天然 = SUF/<tj,yn>",0,0,1,,1,0,12,False
+177,base_xgrammar,decode,天然,天然,天然,天然,1,,1,,1,0,3,False
+178,base_xgrammar,parse,意见,"意见 = CO/<意,见>",意见 = PRA/<yf>,意见 = PRA/<yf>,0,0,1,,1,0,11,False
+179,base_xgrammar,decode,意见,意见,看見,看見,0,,0,,1,0,3,False
+180,base_xgrammar,parse,进入,"进入 = DC/<进,入>","进入 = VO/<NV,入>","进入 = VO/<NV,入>",0,0,1,,1,0,11,False
+181,base_xgrammar,decode,进入,进入,進入,進入,0,,0,,1,0,3,False
+182,base_xgrammar,parse,规则,"规则 = CO-SYN/<规,则>",规则 = PRA/<QW>,规则 = PRA/<QW>,0,0,1,,1,0,11,False
+183,base_xgrammar,validity,规则,VALID; -,"INVALID; CO-SYN/<规,则>","INVALID; CO-SYN/<规,则>",0,0,,0,1,0,12,False
+184,base_xgrammar,parse,有机,"有机 = VO/<有,机>","有机 = SUF/<有,機>","有机 = SUF/<有,機>",0,0,1,,1,0,12,False
+185,base_xgrammar,validity,有机,"INVALID; VO/<有,机>","INVALID; VO/<机,有>","INVALID; VO/<机,有>",0,0,,1,1,0,9,False
+186,base_xgrammar,parse,生动,"生动 = MH-ATT/<生,动>","生动 = CO-CAT/<Ni,动>","生动 = CO-CAT/<Ni,动>",0,0,1,,1,0,15,False
+187,base_xgrammar,validity,生动,VALID; -,"INVALID; MH-ATT/<生,动>","INVALID; MH-ATT/<生,动>",0,0,,0,1,0,11,False
+188,base_xgrammar,parse,工程,"工程 = MH-CLS/<工,程>","工程 = CO-ANT/<gj,ge>","工程 = CO-ANT/<gj,ge>",0,0,1,,1,0,14,False
+189,base_xgrammar,decode,工程,工程,工程,工程,1,,1,,1,0,3,False
+190,base_xgrammar,parse,西北,"西北 = CO-ANT/<西,北>","西北 = SUF/<Xi,Be>","西北 = SUF/<Xi,Be>",0,0,1,,1,0,12,False
+191,base_xgrammar,validity,西北,"INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<北,西>","INVALID; CO-ANT/<北,西>",0,0,,1,1,0,11,False
+192,base_xgrammar,parse,另一方面,"另一方面 = SUF/<MH/<另一,方>,面>","另一方面 = SUF/<li,PH>","另一方面 = SUF/<li,PH>",0,0,1,,1,0,12,False
+193,base_xgrammar,decode,另一方面,另一方面,面对,面对,0,,0,,1,0,3,False
+194,base_xgrammar,parse,一方面,"一方面 = SUF/<MH/<一,方>,面>","一方面 = PRE/<一,方面>","一方面 = PRE/<一,方面>",0,0,1,,1,0,12,False
+195,base_xgrammar,validity,一方面,"INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<一,方>","INVALID; SUF/<一,方>",0,0,,1,1,0,10,False
+196,base_xgrammar,parse,不能不,"不能不 = MH-ADV/<不,MH-ADV/<能,不>>","不能不 = CO-ANT/<NF,PF>","不能不 = CO-ANT/<NF,PF>",0,0,1,,1,0,15,False
+197,base_xgrammar,decode,不能不,不能不,不能,不能,0,,0,,1,0,2,False
+198,base_xgrammar,parse,资本主义,"资本主义 = SUF/<CO-SYN/<资,本>,主义>","资本主义 = CO-CAT/<IJ,IP>","资本主义 = CO-CAT/<IJ,IP>",0,0,1,,1,0,16,False
+199,base_xgrammar,decode,资本主义,资本主义,资本主义,资本主义,1,,1,,1,0,4,False
+0,qlora_free,parse,性质,"性质 = CO-SYN/<性,质>","性质 = CO-SYN/<性,质>","性质 = CO-SYN/<性,质>",1,1,1,,1,0,12,False
+1,qlora_free,validity,性质,"INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<性,质>",1,1,,1,1,0,11,False
+2,qlora_free,parse,专业,"专业 = MH/<专,业>","专业 = MH-ATT/<专,业>","专业 = MH-ATT/<专,业>",0,0,1,,1,0,11,False
+3,qlora_free,validity,专业,"INVALID; MH/<专,业>","INVALID; MH/<专,业>","INVALID; MH/<专,业>",1,1,,1,1,0,9,False
+4,qlora_free,parse,带来,"带来 = DC/<带,来>","带来 = DC/<带,来>","带来 = DC/<带,来>",1,1,1,,1,0,10,False
+5,qlora_free,validity,带来,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+6,qlora_free,parse,典型,"典型 = MH-ATT/<典,型>","典型 = CO-SYN/<典,型>","典型 = CO-SYN/<典,型>",0,0,1,,1,0,12,False
+7,qlora_free,decode,典型,典型,典型,典型,1,,1,,1,0,3,False
+8,qlora_free,parse,外国,"外国 = MH-CLS/<外,国>","外国 = MH-ATT/<外,国>","外国 = MH-ATT/<外,国>",0,0,1,,1,0,12,False
+9,qlora_free,decode,外国,外国,外国,外国,1,,1,,1,0,3,False
+10,qlora_free,parse,听到,"听到 = RC/<听,到>","听到 = RC/<听,到>","听到 = RC/<听,到>",1,1,1,,1,0,9,False
+11,qlora_free,decode,听到,听到,听到,听到,1,,1,,1,0,2,False
+12,qlora_free,parse,分布,"分布 = VO/<分,布>","分布 = CO-SYN/<分,布>","分布 = CO-SYN/<分,布>",0,0,1,,1,0,11,False
+13,qlora_free,decode,分布,分布,分布,分布,1,,1,,1,0,2,False
+14,qlora_free,parse,从而,"从而 = PRE/<从,而>","从而 = MH-ADV/<从,而>","从而 = MH-ADV/<从,而>",0,0,1,,1,0,12,False
+15,qlora_free,decode,从而,从而,从而,从而,1,,1,,1,0,3,False
+16,qlora_free,parse,中央,"中央 = CO/<中,央>","中央 = MH-LOC/<中,央>","中央 = MH-LOC/<中,央>",0,0,1,,1,0,11,False
+17,qlora_free,decode,中央,中央,中央,中央,1,,1,,1,0,2,False
+18,qlora_free,parse,空中,"空中 = MH-LOC/<空,中>","空中 = MH-LOC/<空,中>","空中 = MH-LOC/<空,中>",1,1,1,,1,0,12,False
+19,qlora_free,decode,空中,空中,空中,空中,1,,1,,1,0,3,False
+20,qlora_free,parse,头脑,"头脑 = CO-CAT/<头,脑>","头脑 = CO-SYN/<头,脑>","头脑 = CO-SYN/<头,脑>",0,0,1,,1,0,12,False
+21,qlora_free,decode,头脑,头脑,头脑,头脑,1,,1,,1,0,3,False
+22,qlora_free,parse,兄弟,"兄弟 = CO-ANT/<兄,弟>","兄弟 = CO-SYN/<兄,弟>","兄弟 = CO-SYN/<兄,弟>",0,0,1,,1,0,11,False
+23,qlora_free,validity,兄弟,"INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<兄,弟>",1,1,,1,1,0,11,False
+24,qlora_free,parse,微微,微微 = RED-DEG/<微>,微微 = RED-DEG/<微>,微微 = RED-DEG/<微>,1,1,1,,1,0,11,False
+25,qlora_free,validity,微微,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+26,qlora_free,parse,姐姐,姐姐 = RED-KIN/<姐>,姐姐 = RED-KIN/<姐>,姐姐 = RED-KIN/<姐>,1,1,1,,1,0,10,False
+27,qlora_free,validity,姐姐,VALID; -,INVALID; RED-KIN/<姐>,INVALID; RED-KIN/<姐>,0,0,,0,1,0,9,False
+28,qlora_free,parse,优势,"优势 = CO-SYN/<优,势>","优势 = CO-SYN/<优,势>","优势 = CO-SYN/<优,势>",1,1,1,,1,0,11,False
+29,qlora_free,decode,优势,优势,优势,优势,1,,1,,1,0,2,False
+30,qlora_free,parse,心情,"心情 = MH/<心,情>","心情 = CO-SYN/<心,情>","心情 = CO-SYN/<心,情>",0,0,1,,1,0,12,False
+31,qlora_free,decode,心情,心情,心情,心情,1,,1,,1,0,3,False
+32,qlora_free,parse,希望,"希望 = VO/<希,望>","希望 = CO-SYN/<希,望>","希望 = CO-SYN/<希,望>",0,0,1,,1,0,11,False
+33,qlora_free,validity,希望,"INVALID; VO/<希,望>","INVALID; VO/<希,望>","INVALID; VO/<希,望>",1,1,,1,1,0,9,False
+34,qlora_free,parse,科研,"科研 = MH-CLS/<科,研>","科研 = CO-SYN/<科,研>","科研 = CO-SYN/<科,研>",0,0,1,,1,0,12,False
+35,qlora_free,validity,科研,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+36,qlora_free,parse,也就是说,"也就是说 = MH-ADV/<也就是,说>","也就是说 = MH-ADV/<也,就是说>","也就是说 = MH-ADV/<也,就是说>",0,0,1,,1,0,14,False
+37,qlora_free,decode,也就是说,也就是说,也就是说,也就是说,1,,1,,1,0,4,False
+38,qlora_free,parse,写出,"写出 = RC/<写,出>","写出 = RC/<写,出>","写出 = RC/<写,出>",1,1,1,,1,0,10,False
+39,qlora_free,decode,写出,写出,写出,写出,1,,1,,1,0,3,False
+40,qlora_free,parse,国营,"国营 = MH-ATT/<国,营>","国营 = MH-ATT/<国,营>","国营 = MH-ATT/<国,营>",1,1,1,,1,0,12,False
+41,qlora_free,validity,国营,"INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<国,营>",1,1,,1,1,0,11,False
+42,qlora_free,parse,海上,"海上 = MH-LOC/<海,上>","海上 = MH-LOC/<海,上>","海上 = MH-LOC/<海,上>",1,1,1,,1,0,12,False
+43,qlora_free,decode,海上,海上,海上,海上,1,,1,,1,0,3,False
+44,qlora_free,parse,行动,"行动 = CO/<行,动>","行动 = CO-SYN/<行,动>","行动 = CO-SYN/<行,动>",0,0,1,,1,0,11,False
+45,qlora_free,validity,行动,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+46,qlora_free,parse,提出,"提出 = DC/<提,出>","提出 = RC/<提,出>","提出 = RC/<提,出>",0,0,1,,1,0,9,False
+47,qlora_free,validity,提出,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+48,qlora_free,parse,实验,"实验 = CO-SYN/<实,验>","实验 = CO-SYN/<试,验>","实验 = CO-SYN/<试,验>",0,0,1,,1,0,11,False
+49,qlora_free,decode,实验,实验,实验,实验,1,,1,,1,0,3,False
+50,qlora_free,parse,模型,"模型 = MH/<模,型>","模型 = CO-SYN/<模,型>","模型 = CO-SYN/<模,型>",0,0,1,,1,0,11,False
+51,qlora_free,decode,模型,模型,模型,模型,1,,1,,1,0,2,False
+52,qlora_free,parse,进口,"进口 = VO/<进,口>","进口 = CO-SYN/<进,口>","进口 = CO-SYN/<进,口>",0,0,1,,1,0,12,False
+53,qlora_free,validity,进口,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+54,qlora_free,parse,土壤,"土壤 = CO-CAT/<土,壤>","土壤 = CO-SYN/<土,壤>","土壤 = CO-SYN/<土,壤>",0,0,1,,1,0,14,False
+55,qlora_free,decode,土壤,土壤,土壤,土壤,1,,1,,1,0,4,False
+56,qlora_free,parse,原料,"原料 = MH-CLS/<原,料>","原料 = MH-CLS/<原,料>","原料 = MH-CLS/<原,料>",1,1,1,,1,0,12,False
+57,qlora_free,validity,原料,"INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<原,料>",1,1,,1,1,0,11,False
+58,qlora_free,parse,秩序,"秩序 = CO-SYN/<秩,序>","秩序 = CO-SYN/<秩,序>","秩序 = CO-SYN/<秩,序>",1,1,1,,1,0,14,False
+59,qlora_free,decode,秩序,秩序,秩序,秩序,1,,1,,1,0,4,False
+60,qlora_free,parse,正在,"正在 = MH-ADV/<正,在>","正在 = MH-ADV/<正,在>","正在 = MH-ADV/<正,在>",1,1,1,,1,0,11,False
+61,qlora_free,decode,正在,正在,正在,正在,1,,1,,1,0,2,False
+62,qlora_free,parse,看到,"看到 = RC/<看,到>","看到 = RC/<看,到>","看到 = RC/<看,到>",1,1,1,,1,0,9,False
+63,qlora_free,decode,看到,看到,看到,看到,1,,1,,1,0,2,False
+64,qlora_free,parse,直线,"直线 = MH-ATT/<直,线>","直线 = MH-CLS/<直,线>","直线 = MH-CLS/<直,线>",0,0,1,,1,0,12,False
+65,qlora_free,validity,直线,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+66,qlora_free,parse,男女,"男女 = CO-ANT/<男,女>","男女 = CO/<男,女>","男女 = CO/<男,女>",0,0,1,,1,0,10,False
+67,qlora_free,decode,男女,男女,男女,男女,1,,1,,1,0,3,False
+68,qlora_free,parse,四十,"四十 = MH/<四,十>","四十 = MH/<四,十>","四十 = MH/<四,十>",1,1,1,,1,0,10,False
+69,qlora_free,validity,四十,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+70,qlora_free,parse,门口,"门口 = MH-LOC/<门,口>","门口 = MH-LOC/<门,口>","门口 = MH-LOC/<门,口>",1,1,1,,1,0,12,False
+71,qlora_free,decode,门口,门口,门口,门口,1,,1,,1,0,3,False
+72,qlora_free,parse,所谓,"所谓 = PRE/<所,谓>","所谓 = MH/<所,谓>","所谓 = MH/<所,谓>",0,0,1,,1,0,10,False
+73,qlora_free,decode,所谓,所谓,所谓,所谓,1,,1,,1,0,3,False
+74,qlora_free,parse,道路,"道路 = CO/<道,路>","道路 = CO-SYN/<道,路>","道路 = CO-SYN/<道,路>",0,0,1,,1,0,11,False
+75,qlora_free,validity,道路,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+76,qlora_free,parse,离开,"离开 = DC/<离,开>","离开 = CO-SYN/<离,开>","离开 = CO-SYN/<离,开>",0,0,1,,1,0,11,False
+77,qlora_free,decode,离开,离开,离开,离开,1,,1,,1,0,2,False
+78,qlora_free,parse,适宜,"适宜 = CO-SYN/<适,宜>","适宜 = CO-SYN/<适,宜>","适宜 = CO-SYN/<适,宜>",1,1,1,,1,0,12,False
+79,qlora_free,decode,适宜,适宜,适宜,适宜,1,,1,,1,0,3,False
+80,qlora_free,parse,好好,好好 = RED-DEG/<好>,好好 = RED-DEG/<好>,好好 = RED-DEG/<好>,1,1,1,,1,0,11,False
+81,qlora_free,decode,好好,好好,好好,好好,1,,1,,1,0,3,False
+82,qlora_free,parse,里面,"里面 = SUF/<里,面>","里面 = MH-LOC/<里,面>","里面 = MH-LOC/<里,面>",0,0,1,,1,0,11,False
+83,qlora_free,decode,里面,里面,里面,里面,1,,1,,1,0,2,False
+84,qlora_free,parse,垄断,"垄断 = VO/<垄,断>","垄断 = CO-SYN/<垄,断>","垄断 = CO-SYN/<垄,断>",0,0,1,,1,0,14,False
+85,qlora_free,validity,垄断,"INVALID; VO/<垄,断>","INVALID; VO/<垄,断>","INVALID; VO/<垄,断>",1,1,,1,1,0,10,False
+86,qlora_free,parse,政府,"政府 = MH-CLS/<政,府>","政府 = CO-SYN/<政,府>","政府 = CO-SYN/<政,府>",0,0,1,,1,0,11,False
+87,qlora_free,validity,政府,"INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<政,府>",1,1,,1,1,0,11,False
+88,qlora_free,parse,可以说,"可以说 = MH-ADV/<可以,说>","可以说 = MH-ADV/<可以,说>","可以说 = MH-ADV/<可以,说>",1,1,1,,1,0,12,False
+89,qlora_free,validity,可以说,"INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<可以,说>",1,1,,1,1,0,11,False
+90,qlora_free,parse,加快,"加快 = RC/<加,快>","加快 = RC/<加,快>","加快 = RC/<加,快>",1,1,1,,1,0,10,False
+91,qlora_free,validity,加快,"INVALID; RC/<加,快>","INVALID; RC/<加,快>","INVALID; RC/<加,快>",1,1,,1,1,0,9,False
+92,qlora_free,parse,奶奶,奶奶 = RED-KIN/<奶>,奶奶 = RED-KIN/<奶>,奶奶 = RED-KIN/<奶>,1,1,1,,1,0,10,False
+93,qlora_free,validity,奶奶,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶>,1,1,,1,1,0,9,False
+94,qlora_free,parse,许多,"许多 = MH/<许,多>","许多 = MH/<多,数>","许多 = MH/<多,数>",0,0,1,,1,0,9,False
+95,qlora_free,validity,许多,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+96,qlora_free,parse,言语,"言语 = CO-SYN/<言,语>","言语 = CO-SYN/<言,语>","言语 = CO-SYN/<言,语>",1,1,1,,1,0,12,False
+97,qlora_free,validity,言语,"INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>",1,1,,1,1,0,11,False
+98,qlora_free,parse,少量,"少量 = MH-ATT/<少,量>","少量 = MH/<少,量>","少量 = MH/<少,量>",0,0,1,,1,0,10,False
+99,qlora_free,validity,少量,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+100,qlora_free,parse,句子,"句子 = SUF/<句,子>","句子 = CO-SYN/<句,子>","句子 = CO-SYN/<句,子>",0,0,1,,1,0,12,False
+101,qlora_free,decode,句子,句子,句子,句子,1,,1,,1,0,3,False
+102,qlora_free,parse,下午,"下午 = MH-LOC/<下,午>","下午 = MH/<下,午>","下午 = MH/<下,午>",0,0,1,,1,0,10,False
+103,qlora_free,validity,下午,"INVALID; MH-LOC/<下,午>",VALID; -,VALID; -,0,0,,0,1,0,4,False
+104,qlora_free,parse,区别,"区别 = VO/<区,别>","区别 = CO-SYN/<区,别>","区别 = CO-SYN/<区,别>",0,0,1,,1,0,12,False
+105,qlora_free,validity,区别,"INVALID; VO/<区,别>","INVALID; VO/<区,别>","INVALID; VO/<区,别>",1,1,,1,1,0,9,False
+106,qlora_free,parse,战争,"战争 = CO/<战,争>","战争 = CO-SYN/<战,争>","战争 = CO-SYN/<战,争>",0,0,1,,1,0,11,False
+107,qlora_free,decode,战争,战争,战争,战争,1,,1,,1,0,2,False
+108,qlora_free,parse,宇宙,"宇宙 = CO-CAT/<宇,宙>","宇宙 = MH/<宇,宙>","宇宙 = MH/<宇,宙>",0,0,1,,1,0,10,False
+109,qlora_free,decode,宇宙,宇宙,宇宙,宇宙,1,,1,,1,0,3,False
+110,qlora_free,parse,四川,"四川 = MH/<四,川>","四川 = MH-CLS/<四,川>","四川 = MH-CLS/<四,川>",0,0,1,,1,0,12,False
+111,qlora_free,validity,四川,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+112,qlora_free,parse,小说,"小说 = MH-CLS/<小,说>","小说 = MH-CLS/<小,说>","小说 = MH-CLS/<小,说>",1,1,1,,1,0,11,False
+113,qlora_free,validity,小说,"INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<小,说>",1,1,,1,1,0,11,False
+114,qlora_free,parse,向前,"向前 = DC/<向,前>","向前 = DC/<向,前>","向前 = DC/<向,前>",1,1,1,,1,0,10,False
+115,qlora_free,decode,向前,向前,向前,向前,1,,1,,1,0,3,False
+116,qlora_free,parse,形式,"形式 = CO-SYN/<形,式>","形式 = CO-SYN/<形,式>","形式 = CO-SYN/<形,式>",1,1,1,,1,0,11,False
+117,qlora_free,decode,形式,形式,形式,形式,1,,1,,1,0,2,False
+118,qlora_free,parse,相对,"相对 = MH-ADV/<相,对>","相对 = MH/<相,对>","相对 = MH/<相,对>",0,0,1,,1,0,10,False
+119,qlora_free,validity,相对,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+120,qlora_free,parse,走到,"走到 = RC/<走,到>","走到 = DC/<走,到>","走到 = DC/<走,到>",0,0,1,,1,0,10,False
+121,qlora_free,decode,走到,走到,走到,走到,1,,1,,1,0,3,False
+122,qlora_free,parse,两者,"两者 = SUF/<两,者>","两者 = SUF/<两,者>","两者 = SUF/<两,者>",1,1,1,,1,0,11,False
+123,qlora_free,decode,两者,两者,两者,两者,1,,1,,1,0,3,False
+124,qlora_free,parse,小孩,"小孩 = MH-ATT/<小,孩>","小孩 = SUF/<小,孩>","小孩 = SUF/<小,孩>",0,0,1,,1,0,11,False
+125,qlora_free,validity,小孩,"INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<小,孩>",1,1,,1,1,0,11,False
+126,qlora_free,parse,呼吸,"呼吸 = CO-ANT/<呼,吸>","呼吸 = CO-SYN/<呼,吸>","呼吸 = CO-SYN/<呼,吸>",0,0,1,,1,0,12,False
+127,qlora_free,decode,呼吸,呼吸,呼吸,呼吸,1,,1,,1,0,3,False
+128,qlora_free,parse,生产,"生产 = CO-SYN/<生,产>","生产 = CO-SYN/<生,产>","生产 = CO-SYN/<生,产>",1,1,1,,1,0,11,False
+129,qlora_free,validity,生产,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+130,qlora_free,parse,这次,"这次 = MH/<这,次>","这次 = MH/<这,次>","这次 = MH/<这,次>",1,1,1,,1,0,10,False
+131,qlora_free,validity,这次,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+132,qlora_free,parse,拥有,"拥有 = VO/<拥,有>","拥有 = VO/<有,拥有>","拥有 = VO/<有,拥有>",0,0,1,,1,0,9,False
+133,qlora_free,validity,拥有,"INVALID; VO/<拥,有>","INVALID; VO/<拥,有>","INVALID; VO/<拥,有>",1,1,,1,1,0,9,False
+134,qlora_free,parse,旁边,"旁边 = MH-LOC/<旁,边>","旁边 = MH-LOC/<旁,边>","旁边 = MH-LOC/<旁,边>",1,1,1,,1,0,12,False
+135,qlora_free,decode,旁边,旁边,旁边,旁边,1,,1,,1,0,3,False
+136,qlora_free,parse,二氧化碳,"二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = MH-CLS/<二氧化,碳>",1,1,1,,1,0,18,False
+137,qlora_free,validity,二氧化碳,"INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<二氧化,碳>",1,1,,1,1,0,14,False
+138,qlora_free,parse,很少,"很少 = MH-ADV/<很,少>","很少 = MH/<很,少>","很少 = MH/<很,少>",0,0,1,,1,0,10,False
+139,qlora_free,validity,很少,"INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>",1,1,,1,1,0,11,False
+140,qlora_free,parse,制成,"制成 = RC/<制,成>","制成 = RC/<制,成>","制成 = RC/<制,成>",1,1,1,,1,0,10,False
+141,qlora_free,validity,制成,"INVALID; RC/<制,成>","INVALID; RC/<制,成>","INVALID; RC/<制,成>",1,1,,1,1,0,9,False
+142,qlora_free,parse,尽管,"尽管 = PRE/<尽,管>","尽管 = MH-ADV/<尽,管>","尽管 = MH-ADV/<尽,管>",0,0,1,,1,0,11,False
+143,qlora_free,decode,尽管,尽管,尽管,尽管,1,,1,,1,0,2,False
+144,qlora_free,parse,资源,"资源 = CO/<资,源>","资源 = CO-SYN/<资,源>","资源 = CO-SYN/<资,源>",0,0,1,,1,0,11,False
+145,qlora_free,validity,资源,"INVALID; CO/<资,源>","INVALID; CO/<资,源>","INVALID; CO/<资,源>",1,1,,1,1,0,9,False
+146,qlora_free,parse,坐下,"坐下 = DC/<坐,下>","坐下 = DC/<坐,下>","坐下 = DC/<坐,下>",1,1,1,,1,0,10,False
+147,qlora_free,decode,坐下,坐下,坐下,坐下,1,,1,,1,0,3,False
+148,qlora_free,parse,支配,"支配 = CO-SYN/<支,配>","支配 = CO-SYN/<支,配>","支配 = CO-SYN/<支,配>",1,1,1,,1,0,12,False
+149,qlora_free,validity,支配,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+150,qlora_free,parse,大大,大大 = RED-DEG/<大>,大大 = RED-DEG/<大>,大大 = RED-DEG/<大>,1,1,1,,1,0,11,False
+151,qlora_free,validity,大大,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+152,qlora_free,parse,例子,"例子 = SUF/<例,子>","例子 = CO-SYN/<例,子>","例子 = CO-SYN/<例,子>",0,0,1,,1,0,12,False
+153,qlora_free,decode,例子,例子,例子,例子,1,,1,,1,0,3,False
+154,qlora_free,parse,实际,"实际 = MH/<实,际>","实际 = MH-ATT/<实,际>","实际 = MH-ATT/<实,际>",0,0,1,,1,0,11,False
+155,qlora_free,validity,实际,"INVALID; MH/<实,际>","INVALID; MH/<实,际>","INVALID; MH/<实,际>",1,1,,1,1,0,9,False
+156,qlora_free,parse,绿色,"绿色 = MH-ATT/<绿,色>","绿色 = CO-SYN/<绿,色>","绿色 = CO-SYN/<绿,色>",0,0,1,,1,0,12,False
+157,qlora_free,decode,绿色,绿色,绿色,绿色,1,,1,,1,0,3,False
+158,qlora_free,parse,说道,"说道 = VO/<说,道>","说道 = VO/<说,到>","说道 = VO/<说,到>",0,0,1,,1,0,9,False
+159,qlora_free,decode,说道,说道,说道,说道,1,,1,,1,0,2,False
+160,qlora_free,parse,戏剧,"戏剧 = CO-CAT/<戏,剧>","戏剧 = MH-CLS/<戏,剧>","戏剧 = MH-CLS/<戏,剧>",0,0,1,,1,0,12,False
+161,qlora_free,validity,戏剧,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+162,qlora_free,parse,社会主义社会,"社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = MH-CLS/<社会主义,社会>",1,1,1,,1,0,14,False
+163,qlora_free,decode,社会主义社会,社会主义社会,社会主义社会,社会主义社会,1,,1,,1,0,4,False
+164,qlora_free,parse,教学,"教学 = CO-SYN/<教,学>","教学 = CO-SYN/<教,学>","教学 = CO-SYN/<教,学>",1,1,1,,1,0,11,False
+165,qlora_free,validity,教学,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+166,qlora_free,parse,没有,"没有 = MH-ADV/<没,有>","没有 = MH-ADV/<无,有>","没有 = MH-ADV/<无,有>",0,0,1,,1,0,11,False
+167,qlora_free,decode,没有,没有,没有,没有,1,,1,,1,0,2,False
+168,qlora_free,parse,当地,"当地 = MH-LOC/<当,地>","当地 = MH-LOC/<当,地>","当地 = MH-LOC/<当,地>",1,1,1,,1,0,12,False
+169,qlora_free,decode,当地,当地,当地,当地,1,,1,,1,0,3,False
+170,qlora_free,parse,平均,"平均 = RC/<平,均>","平均 = CO-SYN/<平,均>","平均 = CO-SYN/<平,均>",0,0,1,,1,0,11,False
+171,qlora_free,decode,平均,平均,平均,平均,1,,1,,1,0,2,False
+172,qlora_free,parse,叔叔,叔叔 = RED-KIN/<叔>,叔叔 = RED-ATT/<叔>,叔叔 = RED-ATT/<叔>,0,,,,0,0,10,False
+173,qlora_free,validity,叔叔,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,1,1,,1,1,0,9,False
+174,qlora_free,parse,去年,"去年 = MH/<去,年>","去年 = MH/<去,年>","去年 = MH/<去,年>",1,1,1,,1,0,10,False
+175,qlora_free,validity,去年,"INVALID; MH/<去,年>","INVALID; MH/<去,年>","INVALID; MH/<去,年>",1,1,,1,1,0,9,False
+176,qlora_free,parse,天然,"天然 = SUF/<天,然>","天然 = MH-ATT/<天,然>","天然 = MH-ATT/<天,然>",0,0,1,,1,0,12,False
+177,qlora_free,decode,天然,天然,天然,天然,1,,1,,1,0,3,False
+178,qlora_free,parse,意见,"意见 = CO/<意,见>","意见 = CO-SYN/<意,见>","意见 = CO-SYN/<意,见>",0,0,1,,1,0,11,False
+179,qlora_free,decode,意见,意见,意思,意思,0,,0,,1,0,2,False
+180,qlora_free,parse,进入,"进入 = DC/<进,入>","进入 = DC/<进,入>","进入 = DC/<进,入>",1,1,1,,1,0,9,False
+181,qlora_free,decode,进入,进入,进入,进入,1,,1,,1,0,2,False
+182,qlora_free,parse,规则,"规则 = CO-SYN/<规,则>","规则 = CO-SYN/<规,则>","规则 = CO-SYN/<规,则>",1,1,1,,1,0,12,False
+183,qlora_free,validity,规则,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+184,qlora_free,parse,有机,"有机 = VO/<有,机>","有机 = MH-ATT/<有,机>","有机 = MH-ATT/<有,机>",0,0,1,,1,0,12,False
+185,qlora_free,validity,有机,"INVALID; VO/<有,机>","INVALID; VO/<有,机>","INVALID; VO/<有,机>",1,1,,1,1,0,9,False
+186,qlora_free,parse,生动,"生动 = MH-ATT/<生,动>","生动 = CO-SYN/<生,动>","生动 = CO-SYN/<生,动>",0,0,1,,1,0,12,False
+187,qlora_free,validity,生动,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+188,qlora_free,parse,工程,"工程 = MH-CLS/<工,程>","工程 = CO-SYN/<工,程>","工程 = CO-SYN/<工,程>",0,0,1,,1,0,11,False
+189,qlora_free,decode,工程,工程,工程,工程,1,,1,,1,0,3,False
+190,qlora_free,parse,西北,"西北 = CO-ANT/<西,北>","西北 = MH-LOC/<西,北>","西北 = MH-LOC/<西,北>",0,0,1,,1,0,12,False
+191,qlora_free,validity,西北,"INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<西,北>",1,1,,1,1,0,11,False
+192,qlora_free,parse,另一方面,"另一方面 = SUF/<MH/<另一,方>,面>","另一方面 = MH-LOC/<另一,方面>","另一方面 = MH-LOC/<另一,方面>",0,0,1,,1,0,12,False
+193,qlora_free,decode,另一方面,另一方面,另一方面,另一方面,1,,1,,1,0,3,False
+194,qlora_free,parse,一方面,"一方面 = SUF/<MH/<一,方>,面>","一方面 = MH/<一,方面>","一方面 = MH/<一,方面>",0,0,1,,1,0,10,False
+195,qlora_free,validity,一方面,"INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<MH/<一,方>,面>",1,1,,1,1,0,14,False
+196,qlora_free,parse,不能不,"不能不 = MH-ADV/<不,MH-ADV/<能,不>>","不能不 = MH-ADV/<不能,不>","不能不 = MH-ADV/<不能,不>",0,0,1,,1,0,12,False
+197,qlora_free,decode,不能不,不能不,不能不,不能不,1,,1,,1,0,3,False
+198,qlora_free,parse,资本主义,"资本主义 = SUF/<CO-SYN/<资,本>,主义>","资本主义 = MH-CLS/<资本,主义>","资本主义 = MH-CLS/<资本,主义>",0,0,1,,1,0,14,False
+199,qlora_free,decode,资本主义,资本主义,资本主义,资本主义,1,,1,,1,0,4,False
+0,qlora_xgrammar,parse,性质,"性质 = CO-SYN/<性,质>","性质 = CO-SYN/<性,质>","性质 = CO-SYN/<性,质>",1,1,1,,1,0,12,False
+1,qlora_xgrammar,validity,性质,"INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<性,质>","INVALID; CO-SYN/<性,质>",1,1,,1,1,0,11,False
+2,qlora_xgrammar,parse,专业,"专业 = MH/<专,业>","专业 = MH-ATT/<专,业>","专业 = MH-ATT/<专,业>",0,0,1,,1,0,11,False
+3,qlora_xgrammar,validity,专业,"INVALID; MH/<专,业>","INVALID; MH/<专,业>","INVALID; MH/<专,业>",1,1,,1,1,0,9,False
+4,qlora_xgrammar,parse,带来,"带来 = DC/<带,来>","带来 = DC/<带,来>","带来 = DC/<带,来>",1,1,1,,1,0,10,False
+5,qlora_xgrammar,validity,带来,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+6,qlora_xgrammar,parse,典型,"典型 = MH-ATT/<典,型>","典型 = CO-SYN/<典,型>","典型 = CO-SYN/<典,型>",0,0,1,,1,0,12,False
+7,qlora_xgrammar,decode,典型,典型,典型,典型,1,,1,,1,0,3,False
+8,qlora_xgrammar,parse,外国,"外国 = MH-CLS/<外,国>","外国 = MH-ATT/<外,国>","外国 = MH-ATT/<外,国>",0,0,1,,1,0,12,False
+9,qlora_xgrammar,decode,外国,外国,外国,外国,1,,1,,1,0,3,False
+10,qlora_xgrammar,parse,听到,"听到 = RC/<听,到>","听到 = RC/<听,到>","听到 = RC/<听,到>",1,1,1,,1,0,9,False
+11,qlora_xgrammar,decode,听到,听到,听到,听到,1,,1,,1,0,2,False
+12,qlora_xgrammar,parse,分布,"分布 = VO/<分,布>","分布 = CO-SYN/<分,布>","分布 = CO-SYN/<分,布>",0,0,1,,1,0,11,False
+13,qlora_xgrammar,decode,分布,分布,分布,分布,1,,1,,1,0,2,False
+14,qlora_xgrammar,parse,从而,"从而 = PRE/<从,而>","从而 = MH-ADV/<从,而>","从而 = MH-ADV/<从,而>",0,0,1,,1,0,12,False
+15,qlora_xgrammar,decode,从而,从而,从而,从而,1,,1,,1,0,3,False
+16,qlora_xgrammar,parse,中央,"中央 = CO/<中,央>","中央 = MH-LOC/<中,央>","中央 = MH-LOC/<中,央>",0,0,1,,1,0,11,False
+17,qlora_xgrammar,decode,中央,中央,中央,中央,1,,1,,1,0,2,False
+18,qlora_xgrammar,parse,空中,"空中 = MH-LOC/<空,中>","空中 = MH-LOC/<空,中>","空中 = MH-LOC/<空,中>",1,1,1,,1,0,12,False
+19,qlora_xgrammar,decode,空中,空中,空中,空中,1,,1,,1,0,3,False
+20,qlora_xgrammar,parse,头脑,"头脑 = CO-CAT/<头,脑>","头脑 = CO-SYN/<头,脑>","头脑 = CO-SYN/<头,脑>",0,0,1,,1,0,12,False
+21,qlora_xgrammar,decode,头脑,头脑,头脑,头脑,1,,1,,1,0,3,False
+22,qlora_xgrammar,parse,兄弟,"兄弟 = CO-ANT/<兄,弟>","兄弟 = CO-SYN/<兄,弟>","兄弟 = CO-SYN/<兄,弟>",0,0,1,,1,0,11,False
+23,qlora_xgrammar,validity,兄弟,"INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<兄,弟>","INVALID; CO-ANT/<兄,弟>",1,1,,1,1,0,11,False
+24,qlora_xgrammar,parse,微微,微微 = RED-DEG/<微>,微微 = RED-DEG/<微>,微微 = RED-DEG/<微>,1,1,1,,1,0,11,False
+25,qlora_xgrammar,validity,微微,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+26,qlora_xgrammar,parse,姐姐,姐姐 = RED-KIN/<姐>,姐姐 = RED-KIN/<姐>,姐姐 = RED-KIN/<姐>,1,1,1,,1,0,10,False
+27,qlora_xgrammar,validity,姐姐,VALID; -,INVALID; RED-KIN/<姐>,INVALID; RED-KIN/<姐>,0,0,,0,1,0,9,False
+28,qlora_xgrammar,parse,优势,"优势 = CO-SYN/<优,势>","优势 = CO-SYN/<优,势>","优势 = CO-SYN/<优,势>",1,1,1,,1,0,11,False
+29,qlora_xgrammar,decode,优势,优势,优势,优势,1,,1,,1,0,2,False
+30,qlora_xgrammar,parse,心情,"心情 = MH/<心,情>","心情 = CO-SYN/<心,情>","心情 = CO-SYN/<心,情>",0,0,1,,1,0,12,False
+31,qlora_xgrammar,decode,心情,心情,心情,心情,1,,1,,1,0,3,False
+32,qlora_xgrammar,parse,希望,"希望 = VO/<希,望>","希望 = CO-SYN/<希,望>","希望 = CO-SYN/<希,望>",0,0,1,,1,0,11,False
+33,qlora_xgrammar,validity,希望,"INVALID; VO/<希,望>","INVALID; VO/<希,望>","INVALID; VO/<希,望>",1,1,,1,1,0,9,False
+34,qlora_xgrammar,parse,科研,"科研 = MH-CLS/<科,研>","科研 = CO-SYN/<科,研>","科研 = CO-SYN/<科,研>",0,0,1,,1,0,12,False
+35,qlora_xgrammar,validity,科研,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+36,qlora_xgrammar,parse,也就是说,"也就是说 = MH-ADV/<也就是,说>","也就是说 = MH-ADV/<也,就是说>","也就是说 = MH-ADV/<也,就是说>",0,0,1,,1,0,14,False
+37,qlora_xgrammar,decode,也就是说,也就是说,也就是说,也就是说,1,,1,,1,0,4,False
+38,qlora_xgrammar,parse,写出,"写出 = RC/<写,出>","写出 = RC/<写,出>","写出 = RC/<写,出>",1,1,1,,1,0,10,False
+39,qlora_xgrammar,decode,写出,写出,写出,写出,1,,1,,1,0,3,False
+40,qlora_xgrammar,parse,国营,"国营 = MH-ATT/<国,营>","国营 = MH-ATT/<国,营>","国营 = MH-ATT/<国,营>",1,1,1,,1,0,12,False
+41,qlora_xgrammar,validity,国营,"INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<国,营>","INVALID; MH-ATT/<国,营>",1,1,,1,1,0,11,False
+42,qlora_xgrammar,parse,海上,"海上 = MH-LOC/<海,上>","海上 = MH-LOC/<海,上>","海上 = MH-LOC/<海,上>",1,1,1,,1,0,12,False
+43,qlora_xgrammar,decode,海上,海上,海上,海上,1,,1,,1,0,3,False
+44,qlora_xgrammar,parse,行动,"行动 = CO/<行,动>","行动 = CO-SYN/<行,动>","行动 = CO-SYN/<行,动>",0,0,1,,1,0,11,False
+45,qlora_xgrammar,validity,行动,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+46,qlora_xgrammar,parse,提出,"提出 = DC/<提,出>","提出 = RC/<提,出>","提出 = RC/<提,出>",0,0,1,,1,0,9,False
+47,qlora_xgrammar,validity,提出,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+48,qlora_xgrammar,parse,实验,"实验 = CO-SYN/<实,验>","实验 = CO-SYN/<试,验>","实验 = CO-SYN/<试,验>",0,0,1,,1,0,11,False
+49,qlora_xgrammar,decode,实验,实验,实验,实验,1,,1,,1,0,3,False
+50,qlora_xgrammar,parse,模型,"模型 = MH/<模,型>","模型 = CO-SYN/<模,型>","模型 = CO-SYN/<模,型>",0,0,1,,1,0,11,False
+51,qlora_xgrammar,decode,模型,模型,模型,模型,1,,1,,1,0,2,False
+52,qlora_xgrammar,parse,进口,"进口 = VO/<进,口>","进口 = CO-SYN/<进,口>","进口 = CO-SYN/<进,口>",0,0,1,,1,0,12,False
+53,qlora_xgrammar,validity,进口,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+54,qlora_xgrammar,parse,土壤,"土壤 = CO-CAT/<土,壤>","土壤 = CO-SYN/<土,壤>","土壤 = CO-SYN/<土,壤>",0,0,1,,1,0,14,False
+55,qlora_xgrammar,decode,土壤,土壤,土壤,土壤,1,,1,,1,0,4,False
+56,qlora_xgrammar,parse,原料,"原料 = MH-CLS/<原,料>","原料 = MH-CLS/<原,料>","原料 = MH-CLS/<原,料>",1,1,1,,1,0,12,False
+57,qlora_xgrammar,validity,原料,"INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<原,料>","INVALID; MH-CLS/<原,料>",1,1,,1,1,0,11,False
+58,qlora_xgrammar,parse,秩序,"秩序 = CO-SYN/<秩,序>","秩序 = CO-SYN/<秩,序>","秩序 = CO-SYN/<秩,序>",1,1,1,,1,0,14,False
+59,qlora_xgrammar,decode,秩序,秩序,秩序,秩序,1,,1,,1,0,4,False
+60,qlora_xgrammar,parse,正在,"正在 = MH-ADV/<正,在>","正在 = MH-ADV/<正,在>","正在 = MH-ADV/<正,在>",1,1,1,,1,0,11,False
+61,qlora_xgrammar,decode,正在,正在,正在,正在,1,,1,,1,0,2,False
+62,qlora_xgrammar,parse,看到,"看到 = RC/<看,到>","看到 = RC/<看,到>","看到 = RC/<看,到>",1,1,1,,1,0,9,False
+63,qlora_xgrammar,decode,看到,看到,看到,看到,1,,1,,1,0,2,False
+64,qlora_xgrammar,parse,直线,"直线 = MH-ATT/<直,线>","直线 = MH-CLS/<直,线>","直线 = MH-CLS/<直,线>",0,0,1,,1,0,12,False
+65,qlora_xgrammar,validity,直线,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+66,qlora_xgrammar,parse,男女,"男女 = CO-ANT/<男,女>","男女 = CO/<男,女>","男女 = CO/<男,女>",0,0,1,,1,0,10,False
+67,qlora_xgrammar,decode,男女,男女,男女,男女,1,,1,,1,0,3,False
+68,qlora_xgrammar,parse,四十,"四十 = MH/<四,十>","四十 = MH/<四,十>","四十 = MH/<四,十>",1,1,1,,1,0,10,False
+69,qlora_xgrammar,validity,四十,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+70,qlora_xgrammar,parse,门口,"门口 = MH-LOC/<门,口>","门口 = MH-LOC/<门,口>","门口 = MH-LOC/<门,口>",1,1,1,,1,0,12,False
+71,qlora_xgrammar,decode,门口,门口,门口,门口,1,,1,,1,0,3,False
+72,qlora_xgrammar,parse,所谓,"所谓 = PRE/<所,谓>","所谓 = MH/<所,谓>","所谓 = MH/<所,谓>",0,0,1,,1,0,10,False
+73,qlora_xgrammar,decode,所谓,所谓,所谓,所谓,1,,1,,1,0,3,False
+74,qlora_xgrammar,parse,道路,"道路 = CO/<道,路>","道路 = CO-SYN/<道,路>","道路 = CO-SYN/<道,路>",0,0,1,,1,0,11,False
+75,qlora_xgrammar,validity,道路,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+76,qlora_xgrammar,parse,离开,"离开 = DC/<离,开>","离开 = CO-SYN/<离,开>","离开 = CO-SYN/<离,开>",0,0,1,,1,0,11,False
+77,qlora_xgrammar,decode,离开,离开,离开,离开,1,,1,,1,0,2,False
+78,qlora_xgrammar,parse,适宜,"适宜 = CO-SYN/<适,宜>","适宜 = CO-SYN/<适,宜>","适宜 = CO-SYN/<适,宜>",1,1,1,,1,0,12,False
+79,qlora_xgrammar,decode,适宜,适宜,适宜,适宜,1,,1,,1,0,3,False
+80,qlora_xgrammar,parse,好好,好好 = RED-DEG/<好>,好好 = RED-DEG/<好>,好好 = RED-DEG/<好>,1,1,1,,1,0,11,False
+81,qlora_xgrammar,decode,好好,好好,好好,好好,1,,1,,1,0,3,False
+82,qlora_xgrammar,parse,里面,"里面 = SUF/<里,面>","里面 = MH-LOC/<里,面>","里面 = MH-LOC/<里,面>",0,0,1,,1,0,11,False
+83,qlora_xgrammar,decode,里面,里面,里面,里面,1,,1,,1,0,2,False
+84,qlora_xgrammar,parse,垄断,"垄断 = VO/<垄,断>","垄断 = CO-SYN/<垄,断>","垄断 = CO-SYN/<垄,断>",0,0,1,,1,0,14,False
+85,qlora_xgrammar,validity,垄断,"INVALID; VO/<垄,断>","INVALID; VO/<垄,断>","INVALID; VO/<垄,断>",1,1,,1,1,0,10,False
+86,qlora_xgrammar,parse,政府,"政府 = MH-CLS/<政,府>","政府 = CO-SYN/<政,府>","政府 = CO-SYN/<政,府>",0,0,1,,1,0,11,False
+87,qlora_xgrammar,validity,政府,"INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<政,府>","INVALID; MH-CLS/<政,府>",1,1,,1,1,0,11,False
+88,qlora_xgrammar,parse,可以说,"可以说 = MH-ADV/<可以,说>","可以说 = MH-ADV/<可以,说>","可以说 = MH-ADV/<可以,说>",1,1,1,,1,0,12,False
+89,qlora_xgrammar,validity,可以说,"INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<可以,说>","INVALID; MH-ADV/<可以,说>",1,1,,1,1,0,11,False
+90,qlora_xgrammar,parse,加快,"加快 = RC/<加,快>","加快 = RC/<加,快>","加快 = RC/<加,快>",1,1,1,,1,0,10,False
+91,qlora_xgrammar,validity,加快,"INVALID; RC/<加,快>","INVALID; RC/<加,快>","INVALID; RC/<加,快>",1,1,,1,1,0,9,False
+92,qlora_xgrammar,parse,奶奶,奶奶 = RED-KIN/<奶>,奶奶 = RED-KIN/<奶>,奶奶 = RED-KIN/<奶>,1,1,1,,1,0,10,False
+93,qlora_xgrammar,validity,奶奶,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶>,INVALID; RED-KIN/<奶>,1,1,,1,1,0,9,False
+94,qlora_xgrammar,parse,许多,"许多 = MH/<许,多>","许多 = MH/<多,数>","许多 = MH/<多,数>",0,0,1,,1,0,9,False
+95,qlora_xgrammar,validity,许多,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+96,qlora_xgrammar,parse,言语,"言语 = CO-SYN/<言,语>","言语 = CO-SYN/<言,语>","言语 = CO-SYN/<言,语>",1,1,1,,1,0,12,False
+97,qlora_xgrammar,validity,言语,"INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>","INVALID; CO-SYN/<言,语>",1,1,,1,1,0,11,False
+98,qlora_xgrammar,parse,少量,"少量 = MH-ATT/<少,量>","少量 = MH/<少,量>","少量 = MH/<少,量>",0,0,1,,1,0,10,False
+99,qlora_xgrammar,validity,少量,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+100,qlora_xgrammar,parse,句子,"句子 = SUF/<句,子>","句子 = CO-SYN/<句,子>","句子 = CO-SYN/<句,子>",0,0,1,,1,0,12,False
+101,qlora_xgrammar,decode,句子,句子,句子,句子,1,,1,,1,0,3,False
+102,qlora_xgrammar,parse,下午,"下午 = MH-LOC/<下,午>","下午 = MH/<下,午>","下午 = MH/<下,午>",0,0,1,,1,0,10,False
+103,qlora_xgrammar,validity,下午,"INVALID; MH-LOC/<下,午>",VALID; -,VALID; -,0,0,,0,1,0,4,False
+104,qlora_xgrammar,parse,区别,"区别 = VO/<区,别>","区别 = CO-SYN/<区,别>","区别 = CO-SYN/<区,别>",0,0,1,,1,0,12,False
+105,qlora_xgrammar,validity,区别,"INVALID; VO/<区,别>","INVALID; VO/<区,别>","INVALID; VO/<区,别>",1,1,,1,1,0,9,False
+106,qlora_xgrammar,parse,战争,"战争 = CO/<战,争>","战争 = CO-SYN/<战,争>","战争 = CO-SYN/<战,争>",0,0,1,,1,0,11,False
+107,qlora_xgrammar,decode,战争,战争,战争,战争,1,,1,,1,0,2,False
+108,qlora_xgrammar,parse,宇宙,"宇宙 = CO-CAT/<宇,宙>","宇宙 = MH/<宇,宙>","宇宙 = MH/<宇,宙>",0,0,1,,1,0,10,False
+109,qlora_xgrammar,decode,宇宙,宇宙,宇宙,宇宙,1,,1,,1,0,3,False
+110,qlora_xgrammar,parse,四川,"四川 = MH/<四,川>","四川 = MH-CLS/<四,川>","四川 = MH-CLS/<四,川>",0,0,1,,1,0,12,False
+111,qlora_xgrammar,validity,四川,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+112,qlora_xgrammar,parse,小说,"小说 = MH-CLS/<小,说>","小说 = MH-CLS/<小,说>","小说 = MH-CLS/<小,说>",1,1,1,,1,0,11,False
+113,qlora_xgrammar,validity,小说,"INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<小,说>","INVALID; MH-CLS/<小,说>",1,1,,1,1,0,11,False
+114,qlora_xgrammar,parse,向前,"向前 = DC/<向,前>","向前 = DC/<向,前>","向前 = DC/<向,前>",1,1,1,,1,0,10,False
+115,qlora_xgrammar,decode,向前,向前,向前,向前,1,,1,,1,0,3,False
+116,qlora_xgrammar,parse,形式,"形式 = CO-SYN/<形,式>","形式 = CO-SYN/<形,式>","形式 = CO-SYN/<形,式>",1,1,1,,1,0,11,False
+117,qlora_xgrammar,decode,形式,形式,形式,形式,1,,1,,1,0,2,False
+118,qlora_xgrammar,parse,相对,"相对 = MH-ADV/<相,对>","相对 = MH/<相,对>","相对 = MH/<相,对>",0,0,1,,1,0,10,False
+119,qlora_xgrammar,validity,相对,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+120,qlora_xgrammar,parse,走到,"走到 = RC/<走,到>","走到 = DC/<走,到>","走到 = DC/<走,到>",0,0,1,,1,0,10,False
+121,qlora_xgrammar,decode,走到,走到,走到,走到,1,,1,,1,0,3,False
+122,qlora_xgrammar,parse,两者,"两者 = SUF/<两,者>","两者 = SUF/<两,者>","两者 = SUF/<两,者>",1,1,1,,1,0,11,False
+123,qlora_xgrammar,decode,两者,两者,两者,两者,1,,1,,1,0,3,False
+124,qlora_xgrammar,parse,小孩,"小孩 = MH-ATT/<小,孩>","小孩 = SUF/<小,孩>","小孩 = SUF/<小,孩>",0,0,1,,1,0,11,False
+125,qlora_xgrammar,validity,小孩,"INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<小,孩>","INVALID; MH-ATT/<小,孩>",1,1,,1,1,0,11,False
+126,qlora_xgrammar,parse,呼吸,"呼吸 = CO-ANT/<呼,吸>","呼吸 = CO-SYN/<呼,吸>","呼吸 = CO-SYN/<呼,吸>",0,0,1,,1,0,12,False
+127,qlora_xgrammar,decode,呼吸,呼吸,呼吸,呼吸,1,,1,,1,0,3,False
+128,qlora_xgrammar,parse,生产,"生产 = CO-SYN/<生,产>","生产 = CO-SYN/<生,产>","生产 = CO-SYN/<生,产>",1,1,1,,1,0,11,False
+129,qlora_xgrammar,validity,生产,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+130,qlora_xgrammar,parse,这次,"这次 = MH/<这,次>","这次 = MH/<这,次>","这次 = MH/<这,次>",1,1,1,,1,0,10,False
+131,qlora_xgrammar,validity,这次,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+132,qlora_xgrammar,parse,拥有,"拥有 = VO/<拥,有>","拥有 = VO/<有,拥有>","拥有 = VO/<有,拥有>",0,0,1,,1,0,9,False
+133,qlora_xgrammar,validity,拥有,"INVALID; VO/<拥,有>","INVALID; VO/<拥,有>","INVALID; VO/<拥,有>",1,1,,1,1,0,9,False
+134,qlora_xgrammar,parse,旁边,"旁边 = MH-LOC/<旁,边>","旁边 = MH-LOC/<旁,边>","旁边 = MH-LOC/<旁,边>",1,1,1,,1,0,12,False
+135,qlora_xgrammar,decode,旁边,旁边,旁边,旁边,1,,1,,1,0,3,False
+136,qlora_xgrammar,parse,二氧化碳,"二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = MH-CLS/<二氧化,碳>","二氧化碳 = MH-CLS/<二氧化,碳>",1,1,1,,1,0,18,False
+137,qlora_xgrammar,validity,二氧化碳,"INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<二氧化,碳>","INVALID; MH-CLS/<二氧化,碳>",1,1,,1,1,0,14,False
+138,qlora_xgrammar,parse,很少,"很少 = MH-ADV/<很,少>","很少 = MH/<很,少>","很少 = MH/<很,少>",0,0,1,,1,0,10,False
+139,qlora_xgrammar,validity,很少,"INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>","INVALID; MH-ADV/<很,少>",1,1,,1,1,0,11,False
+140,qlora_xgrammar,parse,制成,"制成 = RC/<制,成>","制成 = RC/<制,成>","制成 = RC/<制,成>",1,1,1,,1,0,10,False
+141,qlora_xgrammar,validity,制成,"INVALID; RC/<制,成>","INVALID; RC/<制,成>","INVALID; RC/<制,成>",1,1,,1,1,0,9,False
+142,qlora_xgrammar,parse,尽管,"尽管 = PRE/<尽,管>","尽管 = MH-ADV/<尽,管>","尽管 = MH-ADV/<尽,管>",0,0,1,,1,0,11,False
+143,qlora_xgrammar,decode,尽管,尽管,尽管,尽管,1,,1,,1,0,2,False
+144,qlora_xgrammar,parse,资源,"资源 = CO/<资,源>","资源 = CO-SYN/<资,源>","资源 = CO-SYN/<资,源>",0,0,1,,1,0,11,False
+145,qlora_xgrammar,validity,资源,"INVALID; CO/<资,源>","INVALID; CO/<资,源>","INVALID; CO/<资,源>",1,1,,1,1,0,9,False
+146,qlora_xgrammar,parse,坐下,"坐下 = DC/<坐,下>","坐下 = DC/<坐,下>","坐下 = DC/<坐,下>",1,1,1,,1,0,10,False
+147,qlora_xgrammar,decode,坐下,坐下,坐下,坐下,1,,1,,1,0,3,False
+148,qlora_xgrammar,parse,支配,"支配 = CO-SYN/<支,配>","支配 = CO-SYN/<支,配>","支配 = CO-SYN/<支,配>",1,1,1,,1,0,12,False
+149,qlora_xgrammar,validity,支配,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+150,qlora_xgrammar,parse,大大,大大 = RED-DEG/<大>,大大 = RED-DEG/<大>,大大 = RED-DEG/<大>,1,1,1,,1,0,11,False
+151,qlora_xgrammar,validity,大大,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+152,qlora_xgrammar,parse,例子,"例子 = SUF/<例,子>","例子 = CO-SYN/<例,子>","例子 = CO-SYN/<例,子>",0,0,1,,1,0,12,False
+153,qlora_xgrammar,decode,例子,例子,例子,例子,1,,1,,1,0,3,False
+154,qlora_xgrammar,parse,实际,"实际 = MH/<实,际>","实际 = MH-ATT/<实,际>","实际 = MH-ATT/<实,际>",0,0,1,,1,0,11,False
+155,qlora_xgrammar,validity,实际,"INVALID; MH/<实,际>","INVALID; MH/<实,际>","INVALID; MH/<实,际>",1,1,,1,1,0,9,False
+156,qlora_xgrammar,parse,绿色,"绿色 = MH-ATT/<绿,色>","绿色 = CO-SYN/<绿,色>","绿色 = CO-SYN/<绿,色>",0,0,1,,1,0,12,False
+157,qlora_xgrammar,decode,绿色,绿色,绿色,绿色,1,,1,,1,0,3,False
+158,qlora_xgrammar,parse,说道,"说道 = VO/<说,道>","说道 = VO/<说,到>","说道 = VO/<说,到>",0,0,1,,1,0,9,False
+159,qlora_xgrammar,decode,说道,说道,说道,说道,1,,1,,1,0,2,False
+160,qlora_xgrammar,parse,戏剧,"戏剧 = CO-CAT/<戏,剧>","戏剧 = MH-CLS/<戏,剧>","戏剧 = MH-CLS/<戏,剧>",0,0,1,,1,0,12,False
+161,qlora_xgrammar,validity,戏剧,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+162,qlora_xgrammar,parse,社会主义社会,"社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = MH-CLS/<社会主义,社会>","社会主义社会 = MH-CLS/<社会主义,社会>",1,1,1,,1,0,14,False
+163,qlora_xgrammar,decode,社会主义社会,社会主义社会,社会主义社会,社会主义社会,1,,1,,1,0,4,False
+164,qlora_xgrammar,parse,教学,"教学 = CO-SYN/<教,学>","教学 = CO-SYN/<教,学>","教学 = CO-SYN/<教,学>",1,1,1,,1,0,11,False
+165,qlora_xgrammar,validity,教学,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+166,qlora_xgrammar,parse,没有,"没有 = MH-ADV/<没,有>","没有 = MH-ADV/<无,有>","没有 = MH-ADV/<无,有>",0,0,1,,1,0,11,False
+167,qlora_xgrammar,decode,没有,没有,没有,没有,1,,1,,1,0,2,False
+168,qlora_xgrammar,parse,当地,"当地 = MH-LOC/<当,地>","当地 = MH-LOC/<当,地>","当地 = MH-LOC/<当,地>",1,1,1,,1,0,12,False
+169,qlora_xgrammar,decode,当地,当地,当地,当地,1,,1,,1,0,3,False
+170,qlora_xgrammar,parse,平均,"平均 = RC/<平,均>","平均 = CO-SYN/<平,均>","平均 = CO-SYN/<平,均>",0,0,1,,1,0,11,False
+171,qlora_xgrammar,decode,平均,平均,平均,平均,1,,1,,1,0,2,False
+172,qlora_xgrammar,parse,叔叔,叔叔 = RED-KIN/<叔>,叔叔 = RED-DEG/<叔>,叔叔 = RED-DEG/<叔>,0,0,1,,1,0,11,False
+173,qlora_xgrammar,validity,叔叔,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,INVALID; RED-KIN/<叔>,1,1,,1,1,0,9,False
+174,qlora_xgrammar,parse,去年,"去年 = MH/<去,年>","去年 = MH/<去,年>","去年 = MH/<去,年>",1,1,1,,1,0,10,False
+175,qlora_xgrammar,validity,去年,"INVALID; MH/<去,年>","INVALID; MH/<去,年>","INVALID; MH/<去,年>",1,1,,1,1,0,9,False
+176,qlora_xgrammar,parse,天然,"天然 = SUF/<天,然>","天然 = MH-ATT/<天,然>","天然 = MH-ATT/<天,然>",0,0,1,,1,0,12,False
+177,qlora_xgrammar,decode,天然,天然,天然,天然,1,,1,,1,0,3,False
+178,qlora_xgrammar,parse,意见,"意见 = CO/<意,见>","意见 = CO-SYN/<意,见>","意见 = CO-SYN/<意,见>",0,0,1,,1,0,11,False
+179,qlora_xgrammar,decode,意见,意见,意思,意思,0,,0,,1,0,2,False
+180,qlora_xgrammar,parse,进入,"进入 = DC/<进,入>","进入 = DC/<进,入>","进入 = DC/<进,入>",1,1,1,,1,0,9,False
+181,qlora_xgrammar,decode,进入,进入,进入,进入,1,,1,,1,0,2,False
+182,qlora_xgrammar,parse,规则,"规则 = CO-SYN/<规,则>","规则 = CO-SYN/<规,则>","规则 = CO-SYN/<规,则>",1,1,1,,1,0,12,False
+183,qlora_xgrammar,validity,规则,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+184,qlora_xgrammar,parse,有机,"有机 = VO/<有,机>","有机 = MH-ATT/<有,机>","有机 = MH-ATT/<有,机>",0,0,1,,1,0,12,False
+185,qlora_xgrammar,validity,有机,"INVALID; VO/<有,机>","INVALID; VO/<有,机>","INVALID; VO/<有,机>",1,1,,1,1,0,9,False
+186,qlora_xgrammar,parse,生动,"生动 = MH-ATT/<生,动>","生动 = CO-SYN/<生,动>","生动 = CO-SYN/<生,动>",0,0,1,,1,0,12,False
+187,qlora_xgrammar,validity,生动,VALID; -,VALID; -,VALID; -,1,1,,1,1,0,4,False
+188,qlora_xgrammar,parse,工程,"工程 = MH-CLS/<工,程>","工程 = CO-SYN/<工,程>","工程 = CO-SYN/<工,程>",0,0,1,,1,0,11,False
+189,qlora_xgrammar,decode,工程,工程,工程,工程,1,,1,,1,0,3,False
+190,qlora_xgrammar,parse,西北,"西北 = CO-ANT/<西,北>","西北 = MH-LOC/<西,北>","西北 = MH-LOC/<西,北>",0,0,1,,1,0,12,False
+191,qlora_xgrammar,validity,西北,"INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<西,北>","INVALID; CO-ANT/<西,北>",1,1,,1,1,0,11,False
+192,qlora_xgrammar,parse,另一方面,"另一方面 = SUF/<MH/<另一,方>,面>","另一方面 = MH-LOC/<另一,方面>","另一方面 = MH-LOC/<另一,方面>",0,0,1,,1,0,12,False
+193,qlora_xgrammar,decode,另一方面,另一方面,另一方面,另一方面,1,,1,,1,0,3,False
+194,qlora_xgrammar,parse,一方面,"一方面 = SUF/<MH/<一,方>,面>","一方面 = MH/<一,方面>","一方面 = MH/<一,方面>",0,0,1,,1,0,10,False
+195,qlora_xgrammar,validity,一方面,"INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<MH/<一,方>,面>","INVALID; SUF/<MH/<一,方>,面>",1,1,,1,1,0,14,False
+196,qlora_xgrammar,parse,不能不,"不能不 = MH-ADV/<不,MH-ADV/<能,不>>","不能不 = MH-ADV/<不能,不>","不能不 = MH-ADV/<不能,不>",0,0,1,,1,0,12,False
+197,qlora_xgrammar,decode,不能不,不能不,不能不,不能不,1,,1,,1,0,3,False
+198,qlora_xgrammar,parse,资本主义,"资本主义 = SUF/<CO-SYN/<资,本>,主义>","资本主义 = MH-CLS/<资本,主义>","资本主义 = MH-CLS/<资本,主义>",0,0,1,,1,0,14,False
+199,qlora_xgrammar,decode,资本主义,资本主义,资本主义,资本主义,1,,1,,1,0,4,False

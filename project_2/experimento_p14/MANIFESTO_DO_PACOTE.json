@@ -1,0 +1,26 @@
+{
+  "experiment": "P14",
+  "name": "P14 SWWC Llama 3.1",
+  "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+  "train_data_sha256": "a173e426cfdf6a3dd44c5820dedebc214279f1fbaf29e3dfc70b9431b3c1746a",
+  "val_data_sha256": "fecd7e4b2b24ab4bf6090e660498f61a60a62eba632f93045c16441aaa81b451",
+  "adapter_sha256": "3af70817b321fbe8aed58a657cafc294fd88bd5f8748585e529013cdea950232",
+  "training": {
+    "words": 1800,
+    "instructions": 3600
+  },
+  "validation": {
+    "words": 100,
+    "instructions": 200
+  },
+  "prediction_conditions": [
+    "base_free",
+    "base_xgrammar",
+    "qlora_free",
+    "qlora_xgrammar"
+  ],
+  "predictions_expected": 800,
+  "predictions_real": 800,
+  "source_data": "/kaggle/input/datasets/gabrielgasg/p09-swwc-ampliado-1800-treino-100-validacao",
+  "artifact_limitation": "Pesos do Llama base nao incluidos."
+}

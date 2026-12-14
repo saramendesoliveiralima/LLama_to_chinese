@@ -1,0 +1,1 @@
+P14 treinou com o mesmo train SHA-256 e val SHA-256 do P13. O dataset de validacao foi reutilizado; avaliacao exploratoria.

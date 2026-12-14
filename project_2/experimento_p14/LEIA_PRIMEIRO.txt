@@ -1,0 +1,6 @@
+P14 — SWWC Llama 3.1 8B Instruct
+treinamento/: 1800 palavras, 3600 instrucoes, adaptador QLoRA, metricas.
+avaliacao/: 800 predições, resultados por item, Wilson 95%, McNemar.
+codigo/: script editavel quando capturado pelo notebook.
+Mesmos 100 alvos do P09/P13. Base Meta nao incluida no ZIP.
+Houve escolha do checkpoint usando a validacao: nao eh um teste independente.

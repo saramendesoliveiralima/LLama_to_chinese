@@ -1,0 +1,12 @@
+{
+  "experiment": "P09_SWWC_1800",
+  "source_sha256": "bc68718bbd9ba3d64f69efbe0968e6869f0041d54a507bd77acff081c9180b86",
+  "train_unique": 1800,
+  "validation_unique": 100,
+  "old_train_reused": 1000,
+  "new_additions": 800,
+  "val_original_unchanged": true,
+  "selection": "N flag, proper grammar-looking formula, concatenated leaves equals target, not in old train/val nor any target occurring in professor draft v0.1; NO official T2–T5 leakage certification",
+  "limitations": "New examples supervised with parse+decode, while old 1000 had parse+decode/validity mixture; hence dataset size and task mix both change. Human validation of novel gold recommended.",
+  "source_xlsx": "FN_SWWC-BNF_3000高频词_v2.2_VC归并后版_18112026 (1).xlsx"
+}
